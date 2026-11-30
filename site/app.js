@@ -77,13 +77,15 @@ function extraOfBlock(cid,date,b){
   if(e.kind==="rev")return b.k==="rev"&&(!sj||lab.indexOf(sj)===0)&&tx&&det.indexOf(tx.slice(0,25))>=0;
   if(!tx||!core)return false;
   return tx.indexOf(core.slice(0,25))===0||core.indexOf(tx.slice(0,25))===0;});
- return m.filter(function(e){return e.kind==="rev"||xDoDay(e)===date;})[0]||m[0]||null;}
+ return m.filter(function(e){return e.kind==="rev"?e.due>=date:xDoDay(e)===date;})[0]||m[0]||null;}
 function xHidden(cid,date,b){
  if(!b.x)return false;
  var e=extraOfBlock(cid,date,b);
  if(!e)return true;
  if(b.xid!=null&&b.xdue&&e.due!==b.xdue)return true;
- if(b.xid==null&&e.kind!=="rev"&&xDoDay(e)!==date&&date>=TODAY&&xDoDay(e)>=TODAY)return true;
+ // ancien bloc (sans identifiant) aujourd'hui ou plus tard : la synchro ne place une mission que le jour où la faire ;
+ // une mission du même texte datée d'un autre jour (ex. celle de la semaine dernière) ne le garde donc pas affiché
+ if(b.xid==null&&date>=TODAY&&(e.kind==="rev"?e.due<date:xDoDay(e)!==date))return true;
  return false;}
 function blocksOf(cid,date){var p=planOf(date);var ch=p&&p.data.children[cid];var bl=((ch&&ch.blocks&&ch.blocks[date])||[]).filter(function(b){return !xHidden(cid,date,b);});
  ideasFor(cid).forEach(function(x){if(x.date===date)bl.push({t:x.time||"16h00",k:"loi",l:x.title,d:[x.detail,x.link].filter(Boolean).join(" · "),id:"idea|"+x.id});});

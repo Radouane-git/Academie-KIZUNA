@@ -5,6 +5,16 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.22.5] – 2026-11-30
+
+Correction de la 0.22.4, publiée directement.
+- Une ancienne mission ajoutée à la main restait affichée dans la journée de l'enfant quand une mission **du même
+  texte**, datée d'un autre jour (par exemple celle de la semaine précédente), existait encore : le site la prenait
+  pour la mission d'origine. Désormais, un bloc d'aujourd'hui ou d'un jour à venir n'est gardé que si une mission
+  existe pour **ce jour-là** (pour une évaluation : une épreuve qui n'est pas encore passée). Les jours passés ne
+  changent pas (historique et semaines tenues).
+- Pas de nouveau bloc SQL ; pas de changement du planificateur.
+
 ## [0.22.4] – 2026-11-30
 
 Correction demandée par le père, publiée directement.
