@@ -1,6 +1,6 @@
 import asyncio, json, datetime
 from playwright.async_api import async_playwright
-KEYS=["accueil","jour","semaine","edt","livres","parcours","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
+KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
 R=[]
 def ok(name,cond,info=""): R.append(("OK " if cond else "ÉCHEC ")+name+(" — "+str(info) if info else ""))
 async def run():
@@ -142,6 +142,32 @@ async def run():
     ok("Conseils : aucune alerte du planning (réservées aux parents)", "À vérifier" not in await pg.inner_text("#root"))
     await go("parents")
     ok("Vue parents : alertes du planning dans l'onglet Semaine", await pg.locator(".alerts-card").count()==1)
+    # 0.23.0 : semaine (planning / horaires), équipe, coup de pouce, défi d'équipe
+    await go("leo/semaine")
+    ok("Semaine : bouton Horaires présent", await pg.locator("[data-wmode=horaires]").count()==1)
+    await pg.locator("[data-wmode=horaires]").click(); await pg.wait_for_timeout(400)
+    ok("Semaine : l'emploi du temps s'affiche", await pg.locator(".ttw, .tt-sum").count()>0)
+    await pg.locator("[data-wmode=planning]").click(); await pg.wait_for_timeout(400)
+    ok("Semaine : retour au planning", await pg.locator(".weeklist").count()==1)
+    await go("leo/edt")
+    ok("Ancienne adresse /edt : horaires dans Semaine", await pg.locator(".ttw, .tt-sum").count()>0)
+    await pg.locator("[data-wmode=planning]").click(); await pg.wait_for_timeout(300)
+    await go("leo/equipe")
+    me=pg.locator(".team-me input")
+    ok("Équipe : défi en cours et case « J'ai fait ma part »", await me.count()==1)
+    if await me.count():
+      await me.click(); await pg.wait_for_timeout(400)
+      ok("Équipe : la jauge avance", "1 sur 3" in await pg.inner_text(".team-gauge"))
+    await go("parents/actions"); await openf("boostf")
+    g0=await pg.inner_text(".boost-state")
+    await pg.locator("[data-boost]").first.click(); await pg.wait_for_timeout(300)
+    await pg.locator("[data-boost]").first.click(); await pg.wait_for_timeout(600)
+    await go("parents/actions"); await openf("boostf")
+    ok("Coup de pouce : le grade monte", await pg.inner_text(".boost-state")!=g0, g0[:40])
+    await go("parents/actions"); await openf("teamf")
+    await pg.fill("#te-title","Défi de test"); await pg.locator("#teamf button[type=submit]").click(); await pg.wait_for_timeout(600)
+    await go("parents/enfants")
+    ok("Défi d'équipe créé, visible côté parents", "Défi de test" in await pg.inner_text(".team-parents"))
     ok("Aucune erreur JavaScript", not errs, errs[:3])
     await b.close()
 asyncio.run(run())

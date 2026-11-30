@@ -28,3 +28,6 @@ Une ligne par décision importante : ce qui a été choisi et pourquoi. Les plus
 | 26/11/2026 | **Une promotion par année scolaire** ; coup de pouce possible du parent | renouveler la montée chaque année sans effacer le passé ; l'appli a démarré en novembre |
 | 26/11/2026 | Parent = **mentor en retrait**, message ciblé et rare | rôle choisi par le père ; garde aussi le lien pour un parent séparé ou loin |
 | 27/11/2026 | Rubrique **« Mon parcours »** (道 en décoration) ; sceaux 努 / 絆 / 継 | nom clair pour les enfants ; kanji vérifiés |
+| 29/11/2026 | **Insignes gravés** : bouclier sans chevrons, kanji du grade en filigrane, sombre sur bouclier clair et clair sur bouclier foncé, étoiles dorées aux trois derniers grades | moins « militaire », plus « académie » ; lisible sur les 9 couleurs de héros |
+| 30/11/2026 | **Horaires dans Ma semaine**, section **Équipe** à la place | une place de moins dans la barre du téléphone ; le défi d'équipe a sa section |
+| 30/11/2026 | **Défi d'équipe** : chaque enfant coche sa part, réussite quand tous l'ont fait (sceau 絆) | travail en équipe voulu par le père, sans classement entre frères et sœurs |

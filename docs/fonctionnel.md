@@ -25,8 +25,10 @@ de l'ENT, et qu'il coche lui-même. Les parents suivent l'avancement, ajoutent c
 - Toucher sa carte sur l'accueil ouvre la page de l'enfant sur **aujourd'hui**. Un autre jour choisi ne vaut que pour
   la journée en cours ; au changement de date, l'appli restée ouverte se recharge seule (0.22.2).
 - Adresses : `#accueil`, `#<enfant>`, `#<enfant>/semaine`, `#<enfant>/livres`, `#<enfant>/parcours` (anciennes adresses
-  `/tampons` et `/dossier` redirigées), `#parents`,
+  `/tampons` et `/dossier` redirigées), `#<enfant>/equipe` (0.23), `#parents`,
   `#parametres`, `#conseils`.
+- Sections de l'enfant (0.23) : Aujourd'hui, Ma semaine (planning ou horaires), Équipe, Bibliothèque, Mon parcours ;
+  l'ancienne adresse `#<enfant>/edt` ouvre Ma semaine sur les horaires.
 - Ordinateur : sections en haut, profils en pastilles à droite. Téléphone : sections en barre du bas,
   profils derrière l'avatar en haut à droite.
 - Installable comme une appli (« Kizuna », icône 絆) sur iPhone, Android et ordinateur.
@@ -64,6 +66,14 @@ Un jour par ligne (anneau, horaires de cours, évaluations du jour) ; un clic ou
 Puis évaluations à venir et **idées pour toi** (loisirs proposés par les parents, cochables) ; l'enfant peut aussi
 **proposer une idée**, qui attend l'accord d'un parent.
 Navigation : semaine dernière, cette semaine, semaine prochaine, autres semaines.
+Depuis la 0.23 : en haut, le choix **Planning** (ci-dessus) ou **Horaires** (l'emploi du temps de la semaine, § 4
+quinquies) ; « **Épreuves à venir** » avec un compte à rebours (Auj., J-1, J-4…), les épreuves passées repliées.
+
+### 3.2 bis Équipe (0.23)
+Le **défi d'équipe** en cours (lancé par un parent : titre, précisions, date limite, récompense), une **jauge** commune
+(« 2 sur 3 ont fait leur part ») et la liste des élèves ; chacun coche « **J'ai fait ma part** » (enregistré dans
+`checks` sous l'identifiant `chal|<défi>|<enfant>`). Quand tous ont coché, le défi est réussi : **sceau 絆** pour
+l'équipe, gardé dans « Sceaux de l'équipe ». Pas de classement entre enfants.
 
 ### 3.3 Bibliothèque
 Livres terminés (titre, auteur, pages, date), total de livres et de pages, bouton **J'ai fini un livre**
@@ -81,7 +91,7 @@ donnés par les parents, kanji 努), **Mes promotions**, **Comment monter en gra
 Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#parents/retours`, `#parents/actions`) :
 
 - **Semaine** :
-  - **Bureau du sensei** : semaine en cours, pourcentage, évaluations à 7 jours, tampons ;
+  - **Bureau du mentor** (0.23) : semaine en cours, pourcentage, épreuves à 7 jours, sceaux ;
   - **À vérifier** (0.22.2) : les alertes du planning (devoir découvert trop tard, journée trop chargée, évaluation
     saisie deux fois, devoirs identiques à la semaine passée), réservées aux parents ; chiffre sur l'onglet Semaine ;
     alertes passées dans « Historique » replié (3 dernières semaines). Jamais dans l'écran Conseils ;
@@ -110,7 +120,11 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
   - **Mission** (date « à faire » ou « à rendre », matière, consigne, type) ;
   - **Saisie rapide** de plusieurs missions collées en texte (prénom, puis dates, puis une mission par ligne ;
     aperçu avant enregistrement) ;
-  - **Idée de loisir ou de sortie** (datée ou non).
+  - **Idée de loisir ou de sortie** (datée ou non) ;
+  - **Coup de pouce** (0.23) : fait monter un enfant au grade suivant (les semaines manquantes sont accordées), après
+    confirmation ; « Annuler le dernier coup de pouce » ; historique dans `grade_boosts` (réglages de la famille) ;
+  - **Défi d'équipe** (0.23) : lancer ou modifier un défi ; la liste des défis (Modifier, Supprimer avec confirmation)
+    est dans l'onglet Enfants.
 
 ## 4 bis. Conseils
 
@@ -226,7 +240,7 @@ les jours à venir sont recalculés à chaque synchronisation.
   Une **semaine tenue** = semaine terminée avec au moins 80 % des missions faites (`TENUE`, table `GRADES` dans
   `site/app.js`). Seules comptent les semaines depuis le 1er septembre. On ne perd jamais un grade.
 - **Coup de pouce** : un parent peut accorder des semaines (`grade_bonus` d'un enfant dans les réglages de la famille),
-  pour faire monter un enfant d'un grade de façon exceptionnelle. Le bouton dans la Vue parents est à venir.
+  pour faire monter un enfant d'un grade de façon exceptionnelle : action « Coup de pouce » de la Vue parents (0.23).
 - **Promotion** : une par année scolaire (classe lue dans `meta`, ex. « 13 ans · 4e »). En septembre, on repart Recrue ;
   l'insigne de l'année reste dans Mon parcours (remis au dernier bilan de juin ; enregistrement à venir).
 - Le niveau chiffré, les badges et la série de jours (flamme) ont été retirés en 0.22.

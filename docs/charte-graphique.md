@@ -80,9 +80,12 @@ Règle pour une nouvelle couleur : contraste d'au moins **4,5:1** entre le texte
 ## 6. Éléments
 
 - **Carte d'élève / carte de profil** : fond couleur de héros + lignes de vitesse
-  (`repeating-conic-gradient`, rayons blancs à 12 %), coins arrondis 24–28 px ; **insigne de grade** (bouclier couleur
-  d'accent, de 1 à 5 chevrons pour Recrue à Élite, étoile pour Maître, dessinés en bleu nuit foncé `#082A31`, ou jaune
-  clair `#FFE58A` si l'accent est sombre ; grades non atteints sur fond gris `#E4ECEB`), nom en Unbounded 900, grade
+  (`repeating-conic-gradient`, rayons blancs à 12 %), coins arrondis 24–28 px ; **insigne de grade gravé** (0.23 : bouclier couleur
+  d'accent sans chevrons ; kanji du grade en filigrane, Dela Gothic One, 新 学 志 確 精 師, **bleu nuit `#082A31` à 36 %
+  si l'accent est clair** (clarté ≥ 0,5), **blanc à 60 % sinon** ; texture de hachures fines ; double filet dès Apprenti ;
+  lignes de vitesse dès Aspirant ; 1, 2 puis 3 étoiles dorées `#FFD166` à Confirmé, Élite, Maître ; bordure dorée à
+  Maître ; grades non atteints sur fond gris `#E4ECEB` ; le kanji est décoratif, `aria-hidden`, le nom du grade est
+  toujours écrit). Planches : canevas « Kizuna — insignes de grade », nom en Unbounded 900, grade
   dans une pastille. Pastilles de la carte : fond assombri (noir à 20 %), jamais éclairci, pour garder 4,5:1 sur toutes
   les couleurs de héros.
 - **Cartes** : blanc, coins 22–24 px, ombre douce ; carte d'action principale avec ombre « marche » (6 px, couleur des lignes).

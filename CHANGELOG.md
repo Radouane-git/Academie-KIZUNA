@@ -5,9 +5,9 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
-## [0.23.0] – préversion (non publiée)
+## [0.23.0] – 2026-11-30
 
-Étape 2 de la refonte « L'Académie », en préversion (`/preview/`). Le site principal ne change pas.
+Validée par le père et publiée sur le site principal. Étape 2 de la refonte « L'Académie ».
 - **Insignes gravés** : le bouclier de grade perd ses chevrons ; le kanji du grade y est gravé en grand
   (新 Recrue, 学 Apprenti, 志 Aspirant, 確 Confirmé, 精 Élite, 師 Maître), sur une texture fine. Kanji **sombre** sur un
   bouclier clair, **clair** sur un bouclier foncé (choix automatique selon la clarté de la couleur). Progression :
