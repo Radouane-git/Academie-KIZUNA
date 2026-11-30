@@ -94,7 +94,11 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
   - **Bureau du mentor** (0.23) : semaine en cours, pourcentage, épreuves à 7 jours, sceaux ;
   - **À vérifier** (0.22.2) : les alertes du planning (devoir découvert trop tard, journée trop chargée, évaluation
     saisie deux fois, devoirs identiques à la semaine passée), réservées aux parents ; chiffre sur l'onglet Semaine ;
-    alertes passées dans « Historique » replié (3 dernières semaines). Jamais dans l'écran Conseils ;
+    alertes passées dans « Historique » replié (3 dernières semaines). Jamais dans l'écran Conseils.
+    **Synchro trop ancienne** (0.26.0) : si la dernière synchro réussie (table `sync_log`, statut `ok`) date de plus
+    de 24 h, une alerte s'affiche en tête, avec le jour et l'heure de cette synchro et le geste à faire (PC allumé,
+    « Synchro planning ») ; elle disparaît d'elle-même à la synchro réussie suivante, ne passe jamais dans
+    l'historique et n'apparaît pas hors ligne. En démo : `?demo&synchro-ancienne` simule une synchro vieille de 30 h ;
   - accès au **Bilan de la semaine**, alerte « idées à valider », rappel du code parent ;
   - **une carte par enfant** : missions du jour, semaine, prochaine évaluation, missions notées difficiles ;
     un clic ouvre sa journée ;

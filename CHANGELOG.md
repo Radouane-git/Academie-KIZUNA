@@ -5,6 +5,18 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.26.0] – 2026-12-01
+
+Étape 5 de la feuille de route : alerte « synchro trop ancienne ».
+- **Vue parents → Semaine → « À vérifier »** : si aucune synchro n'a réussi depuis plus de 24 h, l'alerte
+  « Synchro trop ancienne » s'affiche en premier, avec le jour et l'heure de la dernière synchro réussie
+  (« dimanche 29/11 à 18h00, il y a 30 h ») et le geste à faire : vérifier que le PC de la maison est allumé,
+  puis double-cliquer sur « Synchro planning ». Elle compte dans le chiffre de l'onglet Semaine.
+- Elle disparaît d'elle-même dès la synchro réussie suivante (au rechargement du site), ne va jamais dans
+  l'historique, n'apparaît pas hors ligne et reste invisible pour les enfants.
+- Démo : `?demo&synchro-ancienne` simule une synchro vieille de 30 h. Recette : 3 parcours de plus (41).
+- Pas de bloc SQL (le journal `sync_log` existait déjà). Rien ne change dans la synchro du PC.
+
 ## [0.25.0] – 2026-11-30
 
 Étape 4 de la feuille de route, publiée directement sur le site principal (validée par le père sur captures) : vacances scolaires et jours fériés dans la synchro du PC.

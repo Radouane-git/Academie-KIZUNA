@@ -142,7 +142,7 @@ function loadAll(){
   return fetch("demo.json").then(function(r){return r.json();}).then(function(d){
    S.fam=d.settings.famille;S.plans=d.plans.sort(function(a,b){return a.week_start<b.week_start?-1:1;});
    try{S.done=JSON.parse(lsGet("planning-demo-done")||"{}");}catch(e){S.done={};}try{S.diff=JSON.parse(lsGet("planning-demo-diff")||"{}");}catch(e){S.diff={};}try{S.meth=JSON.parse(lsGet("planning-demo-meth")||"{}");}catch(e){S.meth={};}
-   S.sync=d.sync;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancellations||[];S.notes=d.teacher_notes||[];S.tips=d.tips||[];S.reading=d.reading||[];S.extras=d.extras||[];S.challenges=d.challenges||[];demoExtras();start();
+   S.sync=d.sync;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancellations||[];S.notes=d.teacher_notes||[];S.tips=d.tips||[];S.reading=d.reading||[];S.extras=d.extras||[];S.challenges=d.challenges||[];S.syncOk=/[?&]synchro-ancienne\b/.test(location.search)?{ran_at:new Date(Date.now()-30*3600e3).toISOString(),status:"ok"}:null;demoExtras();start();
   });
  }
  return Promise.all([
@@ -159,8 +159,10 @@ function loadAll(){
   sb.from("teacher_notes").select("*").order("date",{ascending:false}),
   sb.from("tips").select("*").order("created_at",{ascending:false}),
   sb.from("reading").select("*").order("created_at",{ascending:false}),
-  sb.from("challenges").select("*").order("created_at",{ascending:false})
+  sb.from("challenges").select("*").order("created_at",{ascending:false}),
+  sb.from("sync_log").select("ran_at,status").eq("status","ok").order("ran_at",{ascending:false}).limit(1)
  ]).then(function(r){
+  S.syncOk=(!r[14].error&&r[14].data&&r[14].data[0])||null;
   S.challengesMissing=!!r[13].error;S.challenges=r[13].error?[]:(r[13].data||[]);
   S.readingMissing=!!r[12].error;S.reading=r[12].error?[]:(r[12].data||[]);
   S.tipsMissing=!!r[11].error;S.tips=r[11].error?[]:(r[11].data||[]);
@@ -216,9 +218,9 @@ function doBackup(){
 /* ------------------------------------------------------------ hors ligne (0.17) */
 var SNAP="kizuna-snap",QUEUE="kizuna-queue";
 function saveSnap(){if(DEMO||S.offline)return;try{var ck=Object.keys(S.done).map(function(id){var r={id:id};if(S.diff[id])r.difficulty=S.diff[id];if(S.meth[id]){r.method=S.meth[id].m.join(",");r.minutes=S.meth[id].min;}return r;});
- localStorage.setItem(SNAP,JSON.stringify({at:new Date().toISOString(),fam:S.fam,lock:S.lock,plans:S.plans,checks:ck,extras:S.extras,sync:S.sync,ideas:S.ideas,stamps:S.stamps,sensei:S.sensei,books:S.books,cancels:S.cancels,notes:S.notes,tips:S.tips,reading:S.reading}));}catch(e){}}
+ localStorage.setItem(SNAP,JSON.stringify({at:new Date().toISOString(),fam:S.fam,lock:S.lock,plans:S.plans,checks:ck,extras:S.extras,sync:S.sync,syncOk:S.syncOk||null,ideas:S.ideas,stamps:S.stamps,sensei:S.sensei,books:S.books,cancels:S.cancels,notes:S.notes,tips:S.tips,reading:S.reading}));}catch(e){}}
 function loadSnap(){var d=null;try{d=JSON.parse(localStorage.getItem(SNAP)||"null");}catch(e){}if(!d||!d.plans)return false;
- S.fam=d.fam;S.lock=d.lock||null;S.plans=d.plans;readChecks(d.checks);S.extras=d.extras||[];S.sync=d.sync||null;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancels||[];S.notes=d.notes||[];S.tips=d.tips||[];S.reading=d.reading||[];
+ S.fam=d.fam;S.lock=d.lock||null;S.plans=d.plans;readChecks(d.checks);S.extras=d.extras||[];S.sync=d.sync||null;S.syncOk=d.syncOk||null;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancels||[];S.notes=d.notes||[];S.tips=d.tips||[];S.reading=d.reading||[];
  queueGet().forEach(function(q){if(q.v)S.done[q.id]=1;else delete S.done[q.id];});
  S.offline=d.at;return true;}
 function goOffline(){if(!loadSnap())return false;start();return true;}
@@ -1063,11 +1065,16 @@ function alertDate(n,p){var s=(n[0]+" "+n[1]).toLowerCase(),re=/(\d{1,2})(?:er)?
  var y0=+p.data.days[0].date.slice(0,4),m0=+p.data.days[0].date.slice(5,7);
  while((m=re.exec(s))){var mo=MOIS.indexOf(m[2])+1,y=y0+(mo<m0-6?1:0),d=y+"-"+(mo<10?"0":"")+mo+"-"+(+m[1]<10?"0":"")+(+m[1]);if(!best||d>best)best=d;}
  return best;}
-function planAlerts(){var out=[],seen={};
+var JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+function syncStale(){var o=S.syncOk;if(!o||!o.ran_at||S.offline)return null;var t=new Date(o.ran_at),h=(Date.now()-t.getTime())/3600e3;if(!(h>24))return null;
+ var p=function(n){return (n<10?"0":"")+n;},quand=JOURS[t.getDay()]+" "+p(t.getDate())+"/"+p(t.getMonth()+1)+" à "+t.getHours()+"h"+p(t.getMinutes()),j=Math.floor(h/24);
+ return {t:"Synchro trop ancienne",sync:1,d:TODAY,x:"Dernière synchro réussie : "+quand+" (il y a "+(j>=2?j+" jours":Math.floor(h)+" h")+"). Les nouveaux devoirs d’EcoleDirecte n’entrent plus dans le planning. Vérifiez que le PC de la maison est allumé, puis double-cliquez sur « Synchro planning »."};}
+function planAlerts(){var out=[],seen={},st=syncStale();
  S.plans.forEach(function(p){var days=p.data&&p.data.days;if(!days||!days.length)return;var last=days[days.length-1].date;if(last<addDays(TODAY,-21))return;
   (p.data.notes||[]).forEach(function(n){var k=n[0]+"|"+n[1];if(seen[k])return;seen[k]=1;out.push({t:n[0],x:n[1],d:alertDate(n,p)||last});});});
- return {now:out.filter(function(a){return a.d>=TODAY;}).sort(function(a,b){return a.d<b.d?-1:1;}),past:out.filter(function(a){return a.d<TODAY;}).sort(function(a,b){return a.d<b.d?1:-1;})};}
-function alertItem(a){return '<li><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span></li>';}
+ var now=out.filter(function(a){return a.d>=TODAY;}).sort(function(a,b){return a.d<b.d?-1:1;});if(st)now.unshift(st);
+ return {now:now,past:out.filter(function(a){return a.d<TODAY;}).sort(function(a,b){return a.d<b.d?1:-1;})};}
+function alertItem(a){return '<li'+(a.sync?' class="a-sync"':'')+'><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span></li>';}
 function renderAlerts(){var al=planAlerts();if(!al.now.length&&!al.past.length)return "";
  var h='<section class="card alerts-card'+(al.now.length?"":" calm")+'"><div class="ftitle">'+picto("Difficile",36)+'<h2>'+(al.now.length?'À vérifier <small class="cnt">('+al.now.length+')</small>':'Aucune alerte en cours')+'</h2></div>';
  if(al.now.length)h+='<p class="det">Ce que le planning n’a pas pu placer ou trouve anormal : à régler avec l’enfant, ou à signaler au professeur. Les enfants ne voient pas ces alertes.</p><ul class="alist">'+al.now.map(alertItem).join("")+'</ul>';
