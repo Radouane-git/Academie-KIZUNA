@@ -118,8 +118,8 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
   - **Conseil** ; **Sceau de l'effort** (enfant, pour quoi, note facultative, date, message) ; **Message du mentor**
     (pour un enfant ou tous) ;
   - **Mission** (date « à faire » ou « à rendre », matière, consigne, type) ;
-  - **Saisie rapide** de plusieurs missions collées en texte (prénom, puis dates, puis une mission par ligne ;
-    aperçu avant enregistrement) ;
+  - **Saisie rapide** de plusieurs missions collées en texte (prénom, puis dates, puis une mission par ligne
+    « Matière : consigne », ou une mission par ligne « date ; devoirs de … ; Matière : consigne » ; sans prénom dans le texte, choisir l'enfant dans la liste ; aperçu, puis « Enregistrer ») ;
   - **Idée de loisir ou de sortie** (datée ou non) ;
   - **Coup de pouce** (0.23) : fait monter un enfant au grade suivant (les semaines manquantes sont accordées), après
     confirmation ; « Annuler le dernier coup de pouce » ; historique dans `grade_boosts` (réglages de la famille) ;
@@ -201,6 +201,10 @@ Le planning est recalculé à chaque synchronisation (7h et 18h). Réglages dans
 ### 5.2 Organisation de la soirée
 - Goûter et pause sans écran en rentrant, puis le travail par blocs avec pauses.
 - Avant le dîner : relire les leçons, préparer le sac, une corvée (elles tournent entre les enfants).
+- **Météo du lendemain** (0.24) : sous « Préparer le sac de demain » (et « Préparer la semaine » le dimanche), une
+  pastille : pictogramme du temps, températures du matin et de l'après-midi, risque de pluie s'il dépasse 20 %.
+  Source Open-Meteo (citée en petit), gratuite et sans compte. Un seul point, le centre du département, réglé dans
+  Paramètres → « Météo du lendemain » (jamais de commune ni de coordonnées dans le dépôt). Copie gardée 3 h sur l'appareil ; sans réseau, la dernière copie ; sans réglage, rien ne s'affiche.
 - Grand rangement le mercredi, draps le samedi.
 - **Aucun devoir après le sport.**
 - Écrans coupés 45 minutes avant le coucher.

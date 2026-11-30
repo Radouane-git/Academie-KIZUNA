@@ -5,6 +5,23 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.24.0] – 2026-11-30
+
+Étape 3 de la feuille de route, publiée directement sur le site principal (validée par le père sur captures).
+- **Météo du lendemain** sous « Préparer le sac de demain » : une pastille avec le pictogramme du temps, les
+  températures du matin et de l'après-midi et, s'il y a lieu, le risque de pluie (source Open-Meteo, en petit).
+  Réglage dans Paramètres → « Météo du lendemain » (centre du département ; les coordonnées restent dans les
+  réglages de la famille, jamais dans le dépôt). En démo : un exemple fixe.
+- **Saisie rapide des missions** : une ligne comme « Faire la question de Corpus : 1ère partie » n'est plus lue
+  comme une matière « Faire la question de Corpus » (une matière fait 1 à 3 mots et ne commence pas par un verbe).
+  Quand aucun prénom n'est trouvé, le message le dit clairement et rappelle la liste « Enfant si aucun prénom
+  n'est écrit » (un nom de professeur ne compte pas comme un prénom).
+  Le format « une mission par ligne » est aussi compris : `* mardi 01/12; devoirs de M. X.; Anglais : consigne`
+  (le jour de la semaine et « devoirs de … » ne deviennent plus des missions, la matière est gardée), ainsi que le
+  prénom écrit dans une ligne d'en-tête « liste des devoirs pour <prénom> du … au … ». « Lire … et faire un
+  résumé » est classé en devoir écrit.
+- Pas de bloc SQL (le réglage est rangé dans les réglages de la famille) ; pas de changement du planificateur.
+
 ## [0.23.0] – 2026-11-30
 
 Validée par le père et publiée sur le site principal. Étape 2 de la refonte « L'Académie ».

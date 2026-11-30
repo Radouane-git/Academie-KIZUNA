@@ -523,7 +523,7 @@ function weeksNav(){
  if(others.length)h+='<select class="wk" id="oldweek" aria-label="Autres semaines"><option value="">Autres semaines…</option>'+others.map(function(i){return '<option value="'+i+'"'+(i===sel?" selected":"")+'>Semaine du '+lbl(i)+'</option>';}).join("")+'</select>';
  return h+'</nav>';
 }
-var FOLDS=[["tipf","Conseil","tip","Conseil","Une astuce de professeur ou de livre"],["notef","Retour de professeur","note","Prof","Message reçu, version pour l’enfant"],["stampf","Sceau de l’effort","stamp","Tampon","Récompenser un vrai effort, rarement"],["senseif","Message du mentor","sensei","Parchemin","Un mot direct à un enfant ou à tous"],["addhw","Mission","addhw","Devoir","Un devoir absent d’EcoleDirecte"],["bulk","Saisie rapide","bulk","Liste","Coller une liste de devoirs"],["idea","Idée de loisir","idea","Loisir","Sortie, lecture plaisir"],["boostf","Coup de pouce","boost","Parcours","Faire monter un enfant d’un grade"],["teamf","Défi d’équipe","team","Equipe","Une mission pour tous les enfants"],["lockf","Code parent","lock",""],["themesf","Couleurs de héros","themes",""],["setinstall","Installer sur un téléphone","install",""],["setbackup","Sauvegarde","backup",""],["import","Restaurer ou importer","import",""],["settings","Réglages (avancé)","settings",""]];
+var FOLDS=[["tipf","Conseil","tip","Conseil","Une astuce de professeur ou de livre"],["notef","Retour de professeur","note","Prof","Message reçu, version pour l’enfant"],["stampf","Sceau de l’effort","stamp","Tampon","Récompenser un vrai effort, rarement"],["senseif","Message du mentor","sensei","Parchemin","Un mot direct à un enfant ou à tous"],["addhw","Mission","addhw","Devoir","Un devoir absent d’EcoleDirecte"],["bulk","Saisie rapide","bulk","Liste","Coller une liste de devoirs"],["idea","Idée de loisir","idea","Loisir","Sortie, lecture plaisir"],["boostf","Coup de pouce","boost","Parcours","Faire monter un enfant d’un grade"],["teamf","Défi d’équipe","team","Equipe","Une mission pour tous les enfants"],["lockf","Code parent","lock",""],["themesf","Couleurs de héros","themes",""],["wxf","Météo du lendemain","wx",""],["setinstall","Installer sur un téléphone","install",""],["setbackup","Sauvegarde","backup",""],["import","Restaurer ou importer","import",""],["settings","Réglages (avancé)","settings",""]];
 function foldForms(){FOLDS.forEach(function(f){var el=document.getElementById(f[0]);if(!el||el.parentNode.tagName==="DETAILS")return;
  var d=document.createElement("details");d.className="fold"+(f[0]==="bulk"||f[0]==="notef"||f[0]==="tipf"?" wide":"");d.setAttribute("data-fold",f[0]);
  if((S.open||{})[f[0]]||S.msg[f[2]]||(f[0]==="bulk"&&S.bulk.items)||(f[0]==="notef"&&S.editNote)||(f[0]==="stampf"&&S.editStamp)||(f[0]==="teamf"&&S.editTeam)||(f[0]==="boostf"&&S.confirmBoost)||(f[0]==="senseif"&&S.editSensei)||(f[0]==="tipf"&&(S.editTip||S.tipDraft)))d.open=true;
@@ -962,6 +962,7 @@ function stepHtml(b,nk){
  h+='<button class="st-l link" data-focus="'+esc(keyOf(b))+'">'+esc(b.l)+'</button>';
  if(b.d)h+='<span class="st-d">'+esc(b.d)+'</span>';
  if(b.k==="rel"&&b.rel)h+=renderRel(b.rel);
+ if(b.k==="org"&&/sac de demain|pr[ée]parer la semaine/i.test(b.l))h+=wxHtml(addDays(S.day,1));
  if(done&&METH_KINDS[b.k]&&S.methOpen===b.id&&S.rate!==b.id)h+=methRow(b.id);
  else if(done&&METH_KINDS[b.k]&&S.meth[b.id]&&S.rate!==b.id)h+='<button class="linkbtn diff-link" data-mopen="'+esc(b.id)+'">Méthode : '+esc(methSummary(b.id))+' · modifier</button>';
  else if(done&&METH_KINDS[b.k]&&S.rate!==b.id)h+='<button class="linkbtn diff-link" data-mopen="'+esc(b.id)+'">Dire comment j’ai travaillé</button>';
@@ -1191,12 +1192,12 @@ function renderParents(noFam){
   h+='<label for="x-kind">Type<select id="x-kind"><option value="dev">Devoir à faire</option><option value="app">Leçon à apprendre</option><option value="lec">Lecture</option><option value="rev">Évaluation</option></select></label>';
   h+='<button class="btn" type="submit">Ajouter</button>'+msgHtml("addhw")+'</form>';
   // saisie rapide
-  h+='<form class="card f wide" id="bulk"><div class="ftitle">'+picto("Apprendre",44)+'<h2>Saisie rapide des missions</h2></div><p>Collez la liste telle que vous la recevez : une ligne avec le prénom (ou « tous »), puis une ligne par date et une mission par ligne.</p>';
+  h+='<form class="card f wide" id="bulk"><div class="ftitle">'+picto("Apprendre",44)+'<h2>Saisie rapide des missions</h2></div><p>Collez la liste telle que vous la recevez : une ligne avec le prénom (ou « tous »), puis une ligne par date et une mission par ligne, sous la forme « Matière : consigne ». Sans prénom dans le texte, choisissez l’enfant ci-dessous. Rien n’est enregistré avant « Enregistrer » sous l’aperçu.</p>';
   h+='<label for="bulk-text">Missions<textarea id="bulk-text" spellcheck="true" style="min-height:200px" placeholder="Léa&#10;lundi 30/11 :&#10;  * lire 20 pages et faire un résumé de 10 lignes&#10;  * apprendre le vocabulaire&#10;&#10;Tom, Zoé&#10;samedi 05/12 : arabe, lecture + vocabulaire">'+esc(S.bulk.text)+'</textarea></label>';
   h+='<div class="cols three"><label for="bulk-child">Enfant si aucun prénom n’est écrit<select id="bulk-child"><option value="">—</option>'+kidOptions(true)+'</select></label><label for="bulk-subj">Matière par défaut<input id="bulk-subj" type="text" placeholder="ex. cours du soir"></label><label for="bulk-sem">Les dates indiquent<select id="bulk-sem"><option value="faire"'+(S.bulk.sem!=="rendre"?" selected":"")+'>le jour où le faire</option><option value="rendre"'+(S.bulk.sem==="rendre"?" selected":"")+'>le jour où le rendre</option></select></label></div>';
   h+='<button class="btn sec" type="submit">Voir l’aperçu</button>';
   if(S.bulk.items){
-   if(!S.bulk.items.length)h+='<p class="msg err">Aucune mission reconnue : vérifiez qu’il y a un prénom et des dates (ex. « lundi 30/11 »).</p>';
+   if(!S.bulk.items.length)h+='<p class="msg err">'+(S.bulk.noKid?'Aucun prénom trouvé : écrivez le prénom de l’enfant seul sur la première ligne, ou choisissez-le ci-dessus dans « Enfant si aucun prénom n’est écrit ». Un nom de professeur (ex. « M. V. ») ne compte pas comme un prénom.':'Aucune mission reconnue : vérifiez qu’il y a des dates (ex. « lundi 30/11 »).')+'</p>';
    else{
     h+='<div class="ovwrap"><table class="ov" style="min-width:640px"><thead><tr><th>Garder</th><th>Enfant</th><th>'+(S.bulk.sem==="faire"?"À faire le":"À rendre le")+'</th><th style="text-align:left">Mission</th><th>Type</th></tr></thead><tbody>';
     S.bulk.items.forEach(function(it,i){var c=child(it.child);h+='<tr><td><input type="checkbox" class="bulk-keep" data-i="'+i+'" checked aria-label="Garder"></td><td>'+esc(c?c.name:"Tous")+'</td><td>'+esc(fmtDate(it.doDay||it.due))+'</td><td style="text-align:left">'+esc((it.subject?it.subject+" : ":"")+it.text)+'</td><td><select class="bulk-kind" data-i="'+i+'" aria-label="Type">'+[["dev","Devoir"],["app","À apprendre"],["lec","Lecture"],["rev","Évaluation"]].map(function(k){return '<option value="'+k[0]+'"'+(k[0]===it.kind?" selected":"")+'>'+k[1]+'</option>';}).join("")+'</select></td></tr>';});
@@ -1227,6 +1228,7 @@ function renderSettings(noFam){
   children().forEach(function(c){h+='<label for="th-'+esc(c.id)+'">'+esc(c.name)+'<select id="th-'+esc(c.id)+'" data-theme-for="'+esc(c.id)+'">'+Object.keys(THEMES).map(function(n){return '<option'+(n===themeName(c)?" selected":"")+'>'+n+'</option>';}).join("")+'</select></label>';});
   h+='<label for="th-parents">Parents<select id="th-parents" data-theme-for="__parents">'+Object.keys(THEMES).map(function(n){return '<option'+(n===themeName(null)?" selected":"")+'>'+n+'</option>';}).join("")+'</select></label>';
   h+='<button class="btn" type="submit">Enregistrer les couleurs</button>'+msgHtml("themes")+'</form>';
+  h+=wxForm();
  }
  h+='<section class="card" id="setinstall"><h2>Installer sur un téléphone</h2>'+(S.installEvt?'<p>Ce téléphone peut installer l’Académie comme une appli.</p><button class="btn" type="button" data-act="install">Installer l’appli</button>':S.standalone?'<p class="msg">L’Académie est déjà installée sur cet appareil.</p>':'')+'<p><b>iPhone (Safari ou Brave)</b> : bouton Partager, puis « Sur l’écran d’accueil ».</p><p><b>Android (Brave ou Chrome)</b> : menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil », puis « Installer ».</p><p><b>Ordinateur (Brave ou Chrome)</b> : icône d’installation à droite de la barre d’adresse.</p><p class="det">Le mot de passe familial est demandé une seule fois par appareil.</p></section>';
  h+='<section class="card" id="setbackup"><h2>Sauvegarde</h2><p>Un seul fichier avec toutes les données de l’Académie : réglages, semaines, coches, missions ajoutées, idées, tampons, livres, retours des professeurs, conseils. À garder sur un ordinateur ou un espace privé, <b>jamais sur GitHub</b>. Conseillé une fois par trimestre.</p><button class="btn" type="button" data-act="backup">Télécharger une sauvegarde</button>'+msgHtml("backup")+'</section>';
@@ -1244,13 +1246,54 @@ function renderTips(plan){
  return h;
 }
 
+/* ------------------------------------------------------------ météo du lendemain (0.24) */
+/* Open-Meteo, sans compte. Un seul point (le centre du département), réglé dans Paramètres et gardé dans les
+   réglages de la famille : jamais de coordonnées dans le dépôt. Copie locale 3 h ; hors ligne : dernière copie. */
+var WX={d:null,at:0,busy:false,failAt:0};
+function wxConf(){var m=(S.fam||{}).meteo;return m&&m.lat!==""&&m.lon!==""&&isFinite(+m.lat)&&isFinite(+m.lon)?m:null;}
+function wxDemo(){var d={},c=[[3,4,9,20,15],[61,6,11,70,25],[0,2,8,0,10],[80,7,12,60,35],[71,-1,3,50,20],[1,5,10,10,15],[95,12,19,80,55],[2,8,13,10,20]];
+ for(var i=0;i<8;i++){var x=c[i];d[addDays(TODAY,i)]={c:x[0],lo:x[1],hi:x[2],p:x[3],w:x[4]};}return d;}
+function wxLoad(){
+ if(DEMO){if(!WX.d)WX.d=wxDemo();return;}
+ var m=wxConf();if(!m||WX.busy)return;var lat=(+m.lat).toFixed(2),lon=(+m.lon).toFixed(2),pos=lat+","+lon;
+ if(!WX.d){try{var c=JSON.parse(lsGet("kizuna-meteo")||"null");if(c&&c.pos===pos){WX.d=c.d;WX.at=c.at;}}catch(e){}}
+ if(WX.d&&WX.pos!==undefined&&WX.pos!==pos)WX.d=null;
+ if(WX.d&&Date.now()-WX.at<3*3600e3)return;
+ if(Date.now()-WX.failAt<15*60e3)return;
+ WX.busy=true;
+ fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FParis&forecast_days=8")
+ .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+ .then(function(j){var y=j.daily,d={};y.time.forEach(function(t,i){d[t]={c:y.weather_code[i],lo:Math.round(y.temperature_2m_min[i]),hi:Math.round(y.temperature_2m_max[i]),p:y.precipitation_probability_max[i]==null?null:y.precipitation_probability_max[i],w:Math.round(y.wind_speed_10m_max[i]||0)};});
+  WX.d=d;WX.at=Date.now();WX.pos=pos;WX.busy=false;lsSet("kizuna-meteo",JSON.stringify({pos:pos,at:WX.at,d:d}));softRender();})
+ .catch(function(){WX.busy=false;WX.failAt=Date.now();});}
+function wxKind(c){if(c>=95)return ["orage","Orage"];if(c===85||c===86)return ["neige","Averses de neige"];if(c>=80)return ["pluie","Averses"];if(c>=71&&c<=77)return ["neige","Neige"];if(c===66||c===67)return ["pluie","Pluie verglaçante"];if(c>=61)return ["pluie","Pluie"];if(c>=51)return ["pluie","Bruine"];if(c===45||c===48)return ["brume","Brouillard"];if(c===3)return ["nuage","Nuageux"];if(c>=1)return ["eclaircie","Plutôt ensoleillé"];return ["soleil","Grand soleil"];}
+var WX_IC={
+ soleil:'<circle cx="24" cy="24" r="9" fill="#FFC93C" stroke="#0D3B45" stroke-width="2.2"/><g stroke="#0D3B45" stroke-width="2.2" stroke-linecap="round"><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.6 10.6l3.5 3.5M33.9 33.9l3.5 3.5M10.6 37.4l3.5-3.5M33.9 14.1l3.5-3.5"/></g>',
+ eclaircie:'<circle cx="18" cy="17" r="8" fill="#FFC93C" stroke="#0D3B45" stroke-width="2.2"/><path d="M15 38h20a7 7 0 0 0 0-14 10 10 0 0 0-19 3 6 6 0 0 0-1 11Z" fill="#fff" stroke="#0D3B45" stroke-width="2.2" stroke-linejoin="round"/>',
+ nuage:'<path d="M13 36h22a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-1 13Z" fill="#DCE7E6" stroke="#0D3B45" stroke-width="2.2" stroke-linejoin="round"/>',
+ pluie:'<path d="M13 28h22a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-1 13Z" fill="#DCE7E6" stroke="#0D3B45" stroke-width="2.2" stroke-linejoin="round"/><g stroke="#0E5E6F" stroke-width="2.6" stroke-linecap="round"><path d="M16 33l-2 6M24 33l-2 6M32 33l-2 6"/></g>',
+ neige:'<path d="M13 28h22a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-1 13Z" fill="#DCE7E6" stroke="#0D3B45" stroke-width="2.2" stroke-linejoin="round"/><g fill="#0E5E6F"><circle cx="16" cy="36" r="2.2"/><circle cx="24" cy="40" r="2.2"/><circle cx="32" cy="36" r="2.2"/></g>',
+ orage:'<path d="M13 28h22a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-1 13Z" fill="#B9C7CA" stroke="#0D3B45" stroke-width="2.2" stroke-linejoin="round"/><path d="M25 28l-5 8h5l-3 8 9-11h-5l3-5Z" fill="#FFC93C" stroke="#0D3B45" stroke-width="1.8" stroke-linejoin="round"/>',
+ brume:'<path d="M13 26h22a8 8 0 0 0 0-16 11 11 0 0 0-21 3 7 7 0 0 0-1 13Z" fill="#DCE7E6" stroke="#0D3B45" stroke-width="2.2" stroke-linejoin="round"/><g stroke="#4F6B70" stroke-width="2.4" stroke-linecap="round"><path d="M9 32h30M13 38h22"/></g>'};
+function wxHtml(date){
+ if(!DEMO&&!wxConf())return "";
+ wxLoad();var x=WX.d&&WX.d[date];if(!x)return "";
+ var k=wxKind(x.c),m=wxConf()||{},when=date===addDays(TODAY,1)?"Demain":(function(j){return j.charAt(0).toUpperCase()+j.slice(1);})(JOURS[new Date(date+"T12:00:00").getDay()]);
+ return '<div class="wx" title="'+esc(k[1]+' · météo '+(DEMO?'d’exemple':(m.label||'du département'))+' · source Open-Meteo')+'"><svg class="wx-ic" width="34" height="34" viewBox="0 0 48 48" role="img" aria-label="'+esc(k[1])+'">'+WX_IC[k[0]]+'</svg><span class="wx-t"><span><b>'+esc(when)+'</b> · '+x.lo+'° / '+x.hi+'°'+(x.p!=null&&x.p>=20?' · pluie '+x.p+' %':'')+'</span><small>source Open-Meteo</small></span></div>';}
+function wxForm(){var m=(S.fam||{}).meteo||{};
+ var h='<form class="card f" id="wxf"><h2>Météo du lendemain</h2><p>Affichée près de « Préparer le sac de demain ». Indiquez le <b>centre du département</b>, pas votre commune. Ces coordonnées restent dans vos réglages, jamais sur GitHub. Source : Open-Meteo (gratuit, sans compte).</p>';
+ h+='<div class="cols two"><label for="wx-lat">Latitude<input id="wx-lat" type="text" inputmode="decimal" placeholder="ex. 48,85" value="'+esc(m.lat==null?"":String(m.lat).replace(".",","))+'"></label><label for="wx-lon">Longitude<input id="wx-lon" type="text" inputmode="decimal" placeholder="ex. 2,35" value="'+esc(m.lon==null?"":String(m.lon).replace(".",","))+'"></label></div>';
+ h+='<label for="wx-label">Nom affiché (facultatif)<input id="wx-label" type="text" placeholder="ex. le nom du département" value="'+esc(m.label||"")+'"></label>';
+ h+='<div class="btnrow"><button class="btn" type="submit">Enregistrer la météo</button>'+(m.lat!=null?'<button class="btn sec" type="button" data-act="wx-off">Ne plus afficher la météo</button>':'')+'</div>'+msgHtml("wx")+'</form>';
+ return h;}
+
 /* ------------------------------------------------------------ saisie rapide */
 var JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 function fold(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
 function guessKind(t){var f=fold(t);
  if(/\b(evaluation|controle|ds|qcm|interro|interrogation|test|devoir surveille)\b/.test(f))return "rev";
  if(/(vocabulaire|sourate|reciter|par c(oe|œ)ur|apprendre)/.test(f)&&!/exercice|rediger|ecrire|resume/.test(f))return "app";
- if(/\b(lire|lecture)\b/.test(f)&&!/exercice|\bex\b/.test(f))return "lec";
+ if(/\b(lire|lecture)\b/.test(f)&&!/exercice|\bex\b|resume|rediger|fiche/.test(f))return "lec";
  if(/(apprendre|par c(oe|œ)ur|reciter|vocabulaire|lecon|\bcours\b)/.test(f)&&!/exercice|faire|rediger|ecrire/.test(f))return "app";
  return "dev";}
 function parseDateIn(line){
@@ -1271,21 +1314,23 @@ function parseBulk(text,defChild,defSubj){
   var line=raw.trim().replace(/^[*\-•·–]+\s*/,"");
   var f=fold(line);
   var dates=(f.match(/\d{1,2}[\/.\-]\d{1,2}/g)||[]).length;
-  if(dates>=2)return;
+  if(dates>=2){var fk=kids.filter(function(c){return new RegExp("\\b"+fold(c.name)+"\\b").test(f);}).map(function(c){return c.id;});if(fk.length){cur=fk;due=null;subj=null;}return;}
   var dt=parseDateIn(line);
   if(!dt){
    var found=kids.filter(function(c){return new RegExp("\\b"+fold(c.name)+"\\b").test(f);}).map(function(c){return c.id;});
    if(/\btous\b/.test(f)&&line.length<40)found=["tous"];
    if(found.length&&line.length<80&&!/:\s*\S/.test(line)){cur=found;due=null;subj=null;return;}
   }
-  if(dt){due=dt.date;subj=null;subjIndent=-1;line=line.slice(0,dt.idx)+line.slice(dt.end);line=line.replace(/^[^:]*:\s*/,"").trim();if(!line)return;}
+  if(dt){due=dt.date;subj=null;subjIndent=-1;line=(line.slice(0,dt.idx)+" "+line.slice(dt.end)).replace(new RegExp("^\\s*(?:"+JOURS.join("|")+")\\b","i"),"").replace(/^[\s:;,.\-–]+/,"").trim();if(!line)return;}
+  if(due&&!cur.length)items.noKid=true;
   if(!due||!cur.length)return;
   if(subj!==null&&indent<=subjIndent){subj=null;subjIndent=-1;}
   if(/:\s*$/.test(line)){subj=line.replace(/:\s*$/,"").trim().replace(/^devoirs?\s+((de|du|d['’])\s*)?/i,"");subjIndent=indent;return;}
-  line.split(/\s;\s/).forEach(function(part){
+  var lineSubj=null,parts=line.split(/\s*;\s*/).filter(function(pt){var m0=/^devoirs?\s+(?:(?:de|du|d['’])\s*)?(.+)$/i.exec(pt.trim());if(m0){lineSubj=m0[1].replace(/:\s*$/,"").trim();return false;}return true;});
+  parts.forEach(function(part){
    part=part.trim().replace(/^[*\-•·–]+\s*/,"");if(!part)return;
-   var s2=subj||defSubj||"",m=/^([^:]{2,30}?)\s*:\s+(.+)$/.exec(part);
-   if(m&&!/\d/.test(m[1])){s2=m[1].trim();part=m[2].trim();}
+   var s2=lineSubj||subj||defSubj||"",m=/^([^:]{2,30}?)\s*:\s+(.+)$/.exec(part);
+   if(m&&!/\d/.test(m[1])&&m[1].trim().split(/\s+/).length<=3&&!/^(faire|finir|terminer|lire|relire|apprendre|reviser|rediger|ecrire|preparer|commencer|continuer|recopier|completer)\b/.test(fold(m[1].trim()))){s2=m[1].trim();part=m[2].trim();}
    cur.forEach(function(cid){items.push({child:cid,due:due,subject:s2,text:part,kind:guessKind(s2+" "+part)});});
   });
  });
@@ -1295,6 +1340,11 @@ function parseBulk(text,defChild,defSubj){
 function bindForms(){
  bindReading();
  var f;
+ if((f=document.getElementById("wxf"))){f.addEventListener("submit",function(e){e.preventDefault();
+  var lat=parseFloat(val("wx-lat").replace(",",".")),lon=parseFloat(val("wx-lon").replace(",","."));
+  if(!(lat>=41&&lat<=52)||!(lon>=-6&&lon<=10)){flash("wx","Coordonnées hors de France métropolitaine : vérifiez la latitude (ex. 48,85) et la longitude (ex. 2,35).",true);return;}
+  var v=JSON.parse(JSON.stringify(S.fam||{}));v.meteo={lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100,label:val("wx-label").trim()};WX.d=null;WX.at=0;WX.failAt=0;saveFam(v,"wx","Météo enregistrée");});
+  var off=f.querySelector('[data-act="wx-off"]');if(off)off.addEventListener("click",function(){var v=JSON.parse(JSON.stringify(S.fam||{}));delete v.meteo;WX.d=null;saveFam(v,"wx","La météo n’est plus affichée.");});}
  if((f=document.getElementById("addhw")))f.addEventListener("submit",function(e){
   e.preventDefault();
   var dd=val("x-due");var row={child:val("x-child"),due:(val("x-sem")==="faire"&&val("x-kind")!=="rev")?addDays(dd,1):dd,subject:val("x-subj")||null,text:val("x-text"),kind:val("x-kind")};
@@ -1330,7 +1380,7 @@ function bindForms(){
  });
  if((f=document.getElementById("bulk"))){
   var ta=document.getElementById("bulk-text");ta.addEventListener("input",function(){S.bulk.text=ta.value;});
-  f.addEventListener("submit",function(e){e.preventDefault();S.bulk.text=ta.value;S.bulk.sem=val("bulk-sem");S.bulk.items=parseBulk(ta.value,val("bulk-child"),val("bulk-subj"));if(S.bulk.sem==="faire")S.bulk.items.forEach(function(it){it.due=addDays(it.due,1);it.doDay=addDays(it.due,-1);});render();var p=document.getElementById("bulk");if(p)p.scrollIntoView({block:"start"});});
+  f.addEventListener("submit",function(e){e.preventDefault();S.bulk.text=ta.value;S.bulk.sem=val("bulk-sem");S.bulk.items=parseBulk(ta.value,val("bulk-child"),val("bulk-subj"));S.bulk.noKid=!!S.bulk.items.noKid;if(S.bulk.sem==="faire")S.bulk.items.forEach(function(it){it.due=addDays(it.due,1);it.doDay=addDays(it.due,-1);});render();var p=document.getElementById("bulk");if(p)p.scrollIntoView({block:"start"});});
   var sv=document.getElementById("bulk-save");
   if(sv)sv.addEventListener("click",function(){
    var rows=S.bulk.items.map(function(it,i){var k=document.querySelector('.bulk-keep[data-i="'+i+'"]');var t=document.querySelector('.bulk-kind[data-i="'+i+'"]');return k&&k.checked?{child:it.child,due:(t&&t.value==="rev"&&it.doDay)?it.doDay:it.due,subject:it.subject||null,text:it.text,kind:t?t.value:it.kind}:null;}).filter(Boolean);
