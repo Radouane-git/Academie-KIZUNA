@@ -238,11 +238,31 @@ Le planning en tient compte (heure de retour, leçons à relire) à la synchroni
 Une semaine importée d'un historique (faite à la main) garde ses jours passés et leurs coches ;
 les jours à venir sont recalculés à chaque synchronisation.
 
+### 5.7 Vacances scolaires et jours fériés (0.25)
+- La synchro du PC lit le **calendrier officiel des vacances scolaires** (API data.education.gouv.fr, zone réglée dans
+  Paramètres → « Vacances et activités », zone C par défaut) et **calcule les jours fériés** (Pâques, Ascension,
+  Pentecôte compris) sans internet. Si le site officiel ne répond pas, la dernière copie enregistrée sert ; sans copie,
+  seuls les fériés comptent et un avertissement apparaît dans « À vérifier ».
+- Un jour de vacances ou férié est une **journée libre**, même sans emploi du temps (avant 0.25, l'horaire de secours
+  `school_fallback` pouvait inventer une journée d'école pendant les vacances). Si EcoleDirecte affiche quand même des
+  cours ce jour-là, ils sont ignorés : la journée reste libre, et des devoirs peuvent y être placés comme un week-end.
+- Le jour est **nommé** : « Vacances de Noël », « Jour férié · Armistice » ; la journée de l'enfant affiche aussi
+  « Rentrée lundi 4 janvier · dans 6 jours ».
+- **Activités** : retirées pendant les vacances et les jours fériés, sauf celles cochées « continuent pendant les
+  vacances » (champ `vacances: true` de l'activité).
+- **Rappel de rythme** : mission « Garder le rythme (20 min) » le matin, du lundi au vendredi des vacances, jamais un jour
+  férié ; pendant les grandes vacances, seulement les 14 derniers jours (`rythme_vacances` : `min`, `ete_jours`, `off`).
+- **Veille de la rentrée** : « Relire les leçons de la rentrée » (ou « Relire les cours d'avant les vacances » si
+  l'emploi du temps n'est pas encore connu) et « Préparer le sac de la rentrée », avec la météo du lendemain.
+- Les devoirs pour la rentrée se placent comme d'habitude (la veille, ou les jours libres d'avant).
+
 ## 6. Progression et récompenses
 
 - **Grades** (0.22) : Recrue, Apprenti (3 semaines tenues), Aspirant (7), Confirmé (12), Élite (18), Maître (25).
   Une **semaine tenue** = semaine terminée avec au moins 80 % des missions faites (`TENUE`, table `GRADES` dans
   `site/app.js`). Seules comptent les semaines depuis le 1er septembre. On ne perd jamais un grade.
+  Une **semaine de vacances** (au moins 3 jours sans cours du lundi au vendredi, `neutral`) ne compte pas : ni tenue,
+  ni manquée (0.25).
 - **Coup de pouce** : un parent peut accorder des semaines (`grade_bonus` d'un enfant dans les réglages de la famille),
   pour faire monter un enfant d'un grade de façon exceptionnelle : action « Coup de pouce » de la Vue parents (0.23).
 - **Promotion** : une par année scolaire (classe lue dans `meta`, ex. « 13 ans · 4e »). En septembre, on repart Recrue ;

@@ -60,6 +60,7 @@ Principes :
 |---|---|
 | `scripts/ed_fetch.py` | client ENT : poignée de main GTK, connexion, double authentification (question de sécurité), devoirs, emploi du temps ; normalise vers un format commun |
 | `scripts/planner.py` | calcule les semaines : répartit les tâches dans les créneaux, applique les règles de [fonctionnel.md](fonctionnel.md) § 5 |
+| `scripts/calendrier.py` | jours fériés (calculés) et vacances scolaires (API officielle, copie de secours `calendrier_scolaire` dans `private_kv`) (0.25) |
 | `scripts/sync.py` | orchestre : lit réglages et ajouts dans Supabase, appelle l'ENT, calcule, écrit les semaines et le journal |
 | `scripts/demo_data.py` | génère `site/demo.json` (famille fictive) |
 | `windows/installer.ps1` | installe Python si besoin, demande les identifiants, les chiffre, crée la tâche planifiée et le raccourci |
@@ -114,7 +115,11 @@ idées `idea|<uuid>` ; objectif tenu dans la semaine `goal|<id du retour>|<lundi
       "lessons": {"<date>": [{"s": "8h00", "e": "8h55", "m": "Maths", "r": "B12", "x": "motif d'annulation"}]}
     }
   },
-  "notes": [["titre", "texte"]]
+  "notes": [["titre", "texte"]],
+  // 0.25 : jours sans cours de la semaine, semaine neutre pour le grade, état du calendrier
+  "off": {"<date>": {"k": "vac", "l": "Vacances de Noël", "rentree": "<date>", "ferie": "Noël"}},
+  "neutral": true, "vac": "Vacances de Noël",
+  "calendrier": {"zone": "C", "etat": "api | cache | absent", "next": {"l": "…", "start": "<date>", "end": "<date de reprise>"}}
 }
 ```
 Types de blocs (`k`) : `dev` devoir, `app` apprendre, `rev` révision, `lec` lecture, `rel` relire les leçons,

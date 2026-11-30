@@ -8,7 +8,9 @@ Règles appliquées (celles du planning fait à la main) :
 - ce qui s'apprend la veille se récite le lendemain matin ;
 - goûter + pause en rentrant, pauses de 5 à 10 minutes entre les blocs ;
 - aucun devoir après le sport ; coucher à l'heure fixée, plus tard les soirs de sport ;
-- chaque soir : relire les leçons du jour et du lendemain, préparer le sac, une corvée, ranger.
+- chaque soir : relire les leçons du jour et du lendemain, préparer le sac, une corvée, ranger ;
+- vacances scolaires et jours fériés (0.25) : journée libre, activités retirées sauf celles marquées
+  « vacances », mission « Garder le rythme » (20 min) en semaine, relecture et sac la veille de la rentrée.
 """
 from __future__ import annotations
 
@@ -76,13 +78,20 @@ def short_text(text: str, n: int = 70) -> str:
 # ---------------------------------------------------------------- journée type
 
 class Day:
-    def __init__(self, d: date, child: dict, cfg: dict, schedule: list[dict]):
+    def __init__(self, d: date, child: dict, cfg: dict, schedule: list[dict], off: dict | None = None):
         self.d = d
         self.w = jsw(d)
         self.child = child
+        if off:   # vacances ou férié : journée libre, même si EcoleDirecte affiche des cours (choix du père, 30/11)
+            schedule = [c for c in schedule if c["date"] != d.isoformat()]
         lessons = sorted([c for c in schedule if c["date"] == d.isoformat() and c.get("start") and not c.get("cancelled")], key=lambda c: m(c["start"]))
         fb = (child.get("school_fallback") or {}).get(str(self.w))
-        if lessons:
+        # vacances ou jour férié : pas de cours ; des devoirs peuvent y être placés comme un jour libre
+        self.off = off or None
+        self.rentree = None   # veille de la rentrée : nom des vacances qui se terminent
+        if self.off:
+            self.school = None
+        elif lessons:
             self.school = (m(lessons[0]["start"]), max(m(c["end"] or c["start"]) for c in lessons))
         elif fb and not [c for c in schedule if not c.get("cancelled")]:
             self.school = (m(fb[0]), m(fb[1]))
@@ -94,7 +103,7 @@ class Day:
                 self.subjects.append(c["subject"])
         self.acts = sorted(
             [(m(a["start"]), m(a["end"]), a["label"], bool(a.get("sport")))
-             for a in child.get("activities", []) if int(a["wd"]) == self.w],
+             for a in child.get("activities", []) if int(a["wd"]) == self.w and (not self.off or a.get("vacances"))],
             key=lambda a: a[0])
         self.dinner = m(child.get("dinner") or cfg.get("dinner", "19h30"))
         commute = int(child.get("commute_min", 30))
@@ -275,9 +284,11 @@ def apply_cancellations(schedule: list[dict], homework: list[dict], manual: list
 
 def build_week(cfg: dict, monday: date, data_by_child: dict, extras: list[dict],
                prev_week: dict | None = None, today: date | None = None, frozen: dict | None = None,
-               cancellations: list[dict] | None = None) -> dict:
+               cancellations: list[dict] | None = None, off: dict | None = None) -> dict:
     """prev_week : semaine précédente (pour repérer les doublons) ;
-    frozen : version actuelle de cette semaine, dont on garde les jours déjà passés."""
+    frozen : version actuelle de cette semaine, dont on garde les jours déjà passés ;
+    off : jours sans cours {"AAAA-MM-JJ": {"k": "vac"|"ferie", "l": nom, "rentree": jour de reprise}} (calendrier.py)."""
+    off = off or {}
     today = today or date.today()
     week_days = [monday + timedelta(days=i) for i in range(7)]
     horizon = monday + timedelta(days=9)
@@ -288,6 +299,15 @@ def build_week(cfg: dict, monday: date, data_by_child: dict, extras: list[dict],
         "children": {},
         "notes": [],
     }
+    week_off = {d.isoformat(): off[d.isoformat()] for d in week_days if d.isoformat() in off}
+    if week_off:
+        week["off"] = week_off
+        wk_off = [week_off[d.isoformat()] for d in week_days[:5] if d.isoformat() in week_off]
+        if len(wk_off) >= 3:
+            # semaine de vacances : ne compte pas pour le grade (ni tenue, ni manquée)
+            week["neutral"] = True
+            vac = [o["l"] for o in wk_off if o["k"] == "vac"]
+            week["vac"] = max(set(vac), key=vac.count) if vac else "Jours fériés"
     chores = cfg.get("chores") or ["Mettre la table", "Débarrasser + lave-vaisselle", "Aider à préparer le dîner"]
     names = {c["id"]: c["name"] for c in cfg["children"]}
     for ci, child in enumerate(cfg["children"]):
@@ -317,11 +337,15 @@ def build_week(cfg: dict, monday: date, data_by_child: dict, extras: list[dict],
         late = []
         rec_tasks, rec_hw = recurring_tasks(child, week_days)
         homework = data.get("homework", []) + extra_hw + rec_hw
-        schedule = apply_cancellations(data.get("schedule", []), homework, manual)
+        schedule = [c for c in apply_cancellations(data.get("schedule", []), homework, manual) if c["date"] not in off]
         notes_cancel = [h for h in homework if is_cancel_note(h)]
         homework = [h for h in homework if not is_cancel_note(h)]
-        days = {d.isoformat(): Day(d, child, cfg, schedule) for d in week_days}
-        tasks = make_tasks(child, homework, week_days, horizon) + rec_tasks
+        days = {d.isoformat(): Day(d, child, cfg, schedule, off.get(d.isoformat())) for d in week_days}
+        for d in week_days:
+            o = off.get(d.isoformat())
+            if o and o.get("rentree") == (d + timedelta(days=1)).isoformat() and days[d.isoformat()].off:
+                days[d.isoformat()].rentree = o["l"]
+        tasks = make_tasks(child, homework, week_days, horizon) + rec_tasks + rhythm_tasks(days, cfg)
         # attribution aux jours
         tasks.sort(key=lambda t: (min(t["prefs"]), {"rev": 0, "dev": 1, "app": 2, "lec": 3}.get(t["k"], 4)))
         for t in tasks:
@@ -385,7 +409,10 @@ def build_week(cfg: dict, monday: date, data_by_child: dict, extras: list[dict],
             blocks[key] = layout_day(days[key], cid, cfg, chores[(i + ci) % len(chores)], tomorrow_subjects)
             dd = days[key]
             word = "Lycée" if child.get("level") == "lycee" else "Collège"
-            school_lbl[key] = f"{word} {fmt(dd.school[0])} – {fmt(dd.school[1])}" if dd.school else "Pas de cours"
+            if dd.off:
+                school_lbl[key] = off_label(dd.off)
+            else:
+                school_lbl[key] = f"{word} {fmt(dd.school[0])} – {fmt(dd.school[1])}" if dd.school else "Pas de cours"
         # à rendre / évaluations
         due, evals, fresh = {}, [], []
         for h in homework:
@@ -420,6 +447,39 @@ def build_week(cfg: dict, monday: date, data_by_child: dict, extras: list[dict],
                                       "À vérifier sur EcoleDirecte (copier-coller du professeur ?) : " + " ; ".join(dup[:4])])
     overflow_notes(week, names)
     return week
+
+
+def off_label(o: dict) -> str:
+    """Libellé du jour sans cours : « Vacances de Noël », « Jour férié · Armistice »."""
+    if o["k"] == "vac":
+        return o["l"] + (f" · {o['ferie']}" if o.get("ferie") else "")
+    return f"Jour férié · {o['l']}"
+
+
+RYTHME = ("Garder le rythme (20 min)",
+          "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. "
+          "Un moment fixe, le matin par exemple, puis la journée est libre.")
+
+
+def rhythm_tasks(days: dict, cfg: dict) -> list[dict]:
+    """Rappel de rythme pendant les vacances : une mission de 20 minutes, du lundi au vendredi,
+    jamais un jour férié ; pendant les grandes vacances, seulement les 2 dernières semaines."""
+    rc = cfg.get("rythme_vacances") or {}
+    if rc.get("off"):
+        return []
+    mins = int(rc.get("min", 20))
+    out = []
+    for k in sorted(days):
+        dd = days[k]
+        o = dd.off
+        if not o or o["k"] != "vac" or o.get("ferie") or dd.d.weekday() >= 5:
+            continue
+        summer = "ete" in norm_label(o["l"]).split()
+        if summer and o.get("rentree") and (date.fromisoformat(o["rentree"]) - dd.d).days > int(rc.get("ete_jours", 14)):
+            continue
+        out.append(dict(k="app", l=RYTHME[0] if mins == 20 else f"Garder le rythme ({mins} min)", d=RYTHME[1],
+                        min=mins, prefs=[dd.d], src=None, fixed=True))
+    return out
 
 
 def xmark(task: dict) -> dict | None:
@@ -559,10 +619,21 @@ def layout_day(day: Day, cid: str, cfg: dict, chore: str, tomorrow_subjects: lis
         t = max(dn - 50, tasks_end)
         if clash:
             t = max(clash[0][0] - 45, tasks_end)
-        if has_rel:
+        if day.rentree:
+            # veille de la rentrée : relire et préparer le sac, même sans emploi du temps connu
+            if tomorrow_subjects:
+                add(t, "rel", "Relire les leçons de la rentrée", extra=rel_extra)
+            else:
+                add(t, "org", "Relire les cours d’avant les vacances (15 min)", "Les dernières leçons de chaque matière : un coup d’œil pour être prêt demain.")
+            t += 15
+            add(t, "org", "Préparer le sac de la rentrée (15 min)", "Demain, c’est la rentrée : agenda EcoleDirecte, devoirs pour demain, trousse complète, affaires de sport si besoin.")
+            t += 15
+        elif has_rel:
             add(t, "rel", "Relire les leçons", extra=rel_extra)
             t += 15
-        if jsw(day.d) == 0:
+        if day.rentree:
+            pass   # sac déjà prévu ci-dessus
+        elif jsw(day.d) == 0:
             add(t, "org", "Préparer la semaine (15 min)", "Agenda EcoleDirecte, devoirs pour lundi, sac prêt.")
             t += 15
         elif tomorrow_subjects:

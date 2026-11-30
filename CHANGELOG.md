@@ -5,6 +5,26 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.25.0] – 2026-11-30
+
+Étape 4 de la feuille de route, publiée directement sur le site principal (validée par le père sur captures) : vacances scolaires et jours fériés dans la synchro du PC.
+- **Calendrier** : la synchro lit les vacances scolaires sur le site officiel de l'Éducation nationale (zone C par
+  défaut) et calcule les jours fériés sans internet. Si le site officiel ne répond pas, la dernière copie enregistrée sert.
+- **Correction** : pendant les vacances, quand EcoleDirecte ne donne aucun cours, le planificateur pouvait reprendre
+  l'horaire de secours et prévoir une journée d'école. Un jour de vacances ou férié est désormais une journée libre,
+  même si EcoleDirecte y affiche des cours ; des devoirs peuvent y être placés, comme un week-end.
+- **Vacances nommées** : « Vacances de Noël », « Jour férié · Armistice » dans la semaine et la journée, avec
+  « Rentrée lundi 4 janvier · dans 6 jours ».
+- **Activités** : retirées pendant les vacances et les jours fériés, sauf celles cochées dans Paramètres →
+  « Vacances et activités » (nouvelle rubrique, avec la zone et les dates des prochaines vacances).
+- **Rappel de rythme** : mission « Garder le rythme (20 min) » le matin, du lundi au vendredi des vacances
+  (jamais un jour férié ; les 14 derniers jours seulement pendant l'été).
+- **Veille de la rentrée** : relecture des leçons de la rentrée et « Préparer le sac de la rentrée », avec la météo.
+- **Grades** : une semaine de vacances (au moins 3 jours sans cours en semaine) ne compte pas, ni tenue ni manquée ;
+  « Vacances : ne compte pas pour le grade » s'affiche à la place de « 80 % pour la tenir ».
+- Démo : la semaine précédente devient des vacances d'exemple. Simulation : `tests/simulation_vacances.py`.
+- Pas de bloc SQL (copie du calendrier rangée dans `private_kv`). Hors vacances, le planning est strictement identique.
+
 ## [0.24.0] – 2026-11-30
 
 Étape 3 de la feuille de route, publiée directement sur le site principal (validée par le père sur captures).

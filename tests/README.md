@@ -11,5 +11,5 @@ python3 tests/recette_clavier.py              # contour visible à chaque élém
 python3 tests/recette_parcours.py             # 30 parcours : Commencer, cocher, livres, sceau, message du mentor, mission (ajouter, modifier, supprimer)…
 ```
 
-Chrome est attendu dans `/usr/bin/google-chrome` (à adapter). Les règles du planning se vérifient à part, en simulant
+Chrome est attendu dans `/usr/bin/google-chrome` (à adapter). Vacances et jours fériés : `python3 tests/simulation_vacances.py` (sans réseau). Les autres règles du planning se vérifient à part, en simulant
 plusieurs semaines avec `scripts/demo_data.py` et `planner.build_week` (voir le skill du projet).

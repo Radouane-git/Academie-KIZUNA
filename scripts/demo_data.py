@@ -9,6 +9,7 @@ import sys
 from datetime import date, timedelta
 
 sys.path.insert(0, os.path.dirname(__file__))
+import calendrier  # noqa: E402
 import ed_fetch  # noqa: E402
 import planner  # noqa: E402
 
@@ -22,7 +23,7 @@ CFG = {
          "commute_min": 30, "bedtime": "21h15", "bedtime_sport": "21h30",
          "activities": [{"wd": 2, "start": "19h30", "end": "20h30", "label": "Judo", "sport": True},
                         {"wd": 3, "start": "17h00", "end": "18h00", "label": "Cours de piano"},
-                        {"wd": 6, "start": "10h00", "end": "12h00", "label": "Football", "sport": True}],
+                        {"wd": 6, "start": "10h00", "end": "12h00", "label": "Football", "sport": True, "vacances": True}],
          "recurring": [{"due_wd": 6, "kind": "dev", "subject": "Piano", "text": "Piano : travailler le morceau (20 min)", "min": 20}]},
         {"id": "ines", "name": "Inès", "meta": "13 ans · 4e", "color": "#cc3f55", "level": "college", "sibling": "leo",
          "ed_same_as": "leo", "commute_min": 30, "bedtime": "21h15", "bedtime_sport": "21h30",
@@ -89,13 +90,19 @@ def main():
               {"id": "x3", "child": "leo", "due": (monday + timedelta(days=2)).isoformat(), "subject": "Maths", "text": "Exercices 4 à 7 page 52", "kind": "dev"}]
     # trois semaines : la précédente (pour les semaines tenues), celle en cours, la suivante
     prev_monday = monday - timedelta(days=7)
-    # semaine précédente : emploi du temps seul (des devoirs identiques déclencheraient l'alerte « devoirs identiques »)
-    data_prev = {"leo": {"homework": [], "schedule": schedule(COLLEGE, prev_monday)},
-                 "ines": {"homework": [], "schedule": schedule(COLLEGE, prev_monday)},
-                 "sarah": {"homework": [], "schedule": schedule(LYCEE, prev_monday)}}
-    w0 = planner.build_week(CFG, prev_monday, data_prev, [], today=prev_monday)
-    w1 = planner.build_week(CFG, monday, data, extras, prev_week=w0, today=monday)
-    w2 = planner.build_week(CFG, monday + timedelta(days=7), data, extras, today=monday)
+    # semaine précédente : des vacances d'exemple (0.25), sans cours ni devoirs ; rentrée le lundi de la semaine en cours
+    periods = [{"l": "Vacances (exemple)", "start": (prev_monday - timedelta(days=2)).isoformat(), "end": monday.isoformat()}]
+    off = calendrier.off_days(prev_monday - timedelta(days=7), monday + timedelta(days=13), periods)
+    cal = {"zone": "C", "etat": "api", "next": None}
+    data_prev = {"leo": {"homework": [], "schedule": []}, "ines": {"homework": [], "schedule": []}, "sarah": {"homework": [], "schedule": []}}
+    # la veille de la rentrée connaît l'emploi du temps du lundi
+    for k in ("leo", "ines", "sarah"):
+        data_prev[k]["schedule"] = [c for c in data[k]["schedule"] if c["date"] == monday.isoformat()]
+    w0 = planner.build_week(CFG, prev_monday, data_prev, [], today=prev_monday, off=off)
+    w1 = planner.build_week(CFG, monday, data, extras, prev_week=w0, today=monday, off=off)
+    w2 = planner.build_week(CFG, monday + timedelta(days=7), data, extras, today=monday, off=off)
+    for w in (w0, w1, w2):
+        w["calendrier"] = cal
     out = {"settings": {"famille": CFG}, "plans": [{"week_start": w["week_start"], "data": w, "source": "auto"} for w in (w0, w1, w2)],
            "checks": {}, "extras": extras, "sync": {"status": "ok", "ran_at": today.isoformat() + "T17:05:00", "message": "Démo : données fictives."},
            "ideas": [{"id": "d1", "child": "tous", "kind": "sortie", "title": "Cinéma entre amis", "detail": "Séance de l’après-midi", "date": (monday + timedelta(days=5)).isoformat(), "time": "15h00"},

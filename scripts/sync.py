@@ -23,6 +23,7 @@ from datetime import date, timedelta
 import requests
 
 sys.path.insert(0, os.path.dirname(__file__))
+import calendrier  # noqa: E402
 import ed_fetch  # noqa: E402
 import planner  # noqa: E402
 
@@ -209,6 +210,20 @@ def main() -> int:
         cancellations = db.get("cancellations", f"select=*&date=gte.{start.isoformat()}")
     except Exception:
         cancellations = []
+    # vacances scolaires (API officielle, copie de secours dans private_kv) et jours fériés (calculés)
+    cal_state, next_vac = "absent", None
+    try:
+        zone = str(cfg.get("zone_vacances") or "C")
+        periods, new_cache, cal_state = calendrier.vacances_avec_cache(
+            zone, weeks[0] - timedelta(days=7), db.kv("calendrier_scolaire"), cfg.get("academie_vacances"))
+        if new_cache:
+            db.set_kv("calendrier_scolaire", new_cache)
+    except Exception:  # noqa: BLE001 : le calendrier ne doit jamais bloquer la synchro
+        periods = []
+    off = calendrier.off_days(weeks[0], weeks[-1] + timedelta(days=6), periods)
+    next_vac = next((p for p in periods if p["end"] > today.isoformat()), None)
+    cal_info = {"zone": str(cfg.get("zone_vacances") or "C"), "etat": cal_state, "next": next_vac}
+
     existing = {r["week_start"]: r for r in db.get("plans", "select=week_start,source,data")}
     written = []
     for wk in weeks:
@@ -216,12 +231,22 @@ def main() -> int:
         prev = existing.get((wk - timedelta(days=7)).isoformat())
         week = planner.build_week(cfg, wk, data_by_child, extras,
                                   prev_week=prev and prev["data"], today=today,
-                                  frozen=cur and cur["data"], cancellations=cancellations)
+                                  frozen=cur and cur["data"], cancellations=cancellations, off=off)
+        week["calendrier"] = cal_info
+        if cal_state == "absent":
+            week["notes"].append(["Calendrier des vacances indisponible",
+                                  "Le site officiel du calendrier scolaire n’a pas répondu et aucune copie n’est encore enregistrée : "
+                                  "les jours fériés sont pris en compte, pas les vacances. Relancez « Synchro planning » plus tard."])
         if cur and cur["source"] != "auto":
             # semaine verrouillée (faite à la main) : seuls « à rendre » et évaluations sont mis à jour
             # + les jours à venir sont recalculés (les jours passés et leurs coches restent tels quels)
             data = cur["data"]
             data["notes"] = week["notes"]
+            for k in ("off", "neutral", "vac", "calendrier"):   # calendrier de la semaine (0.25)
+                if k in week:
+                    data[k] = week[k]
+                else:
+                    data.pop(k, None)
             for cid, ch in week["children"].items():
                 tgt = data.setdefault("children", {}).setdefault(cid, {})
                 tgt["due_ed"] = ch["due"]
@@ -244,7 +269,8 @@ def main() -> int:
 
     n_hw = sum(len(v["homework"]) for v in data_by_child.values())
     log(db, "ok", f"Synchronisation réussie : {n_hw} devoirs lus, semaines {', '.join(written)}.",
-        {"students": len(res["students"]), "unmatched": unmatched, "shapes": res.get("shapes")})
+        {"students": len(res["students"]), "unmatched": unmatched, "shapes": res.get("shapes"),
+         "calendrier": cal_state, "jours_sans_cours": len(off)})
     if interactive:
         pause_console(f"Synchronisation réussie : {n_hw} devoirs lus. Le planning est à jour.")
     return 0

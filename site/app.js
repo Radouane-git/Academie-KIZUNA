@@ -329,10 +329,12 @@ var VAC_TIPS=[["Vacances : garde le rythme","Vingt minutes par jour suffisent : 
 function schoolStart(){var d=new Date(TODAY+"T12:00:00");var y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return y+"-09-01";}
 function schoolYearLabel(){var y=+schoolStart().slice(0,4);return y+"-"+(y+1);}
 function classOf(c){var m=/·\s*([^·]+)$/.exec((c&&c.meta)||"");return m?m[1].trim():"";}
-function weeksHeld(cid){var st=schoolStart(),n=0;S.plans.forEach(function(p){var ds=p.data.days;if(!ds||!ds.length)return;if(ds[0].date<st||ds[ds.length-1].date>=TODAY)return;var w=weekProg(cid,p);if(w.t&&pct(w)>=TENUE)n++;});return n;}
+function weekNeutral(p){return !!(p&&p.data&&p.data.neutral);}
+function offOf(date){var p=planOf(date);return p&&p.data.off?p.data.off[date]||null:null;}
+function weeksHeld(cid){var st=schoolStart(),n=0;S.plans.forEach(function(p){var ds=p.data.days;if(!ds||!ds.length||weekNeutral(p))return;if(ds[0].date<st||ds[ds.length-1].date>=TODAY)return;var w=weekProg(cid,p);if(w.t&&pct(w)>=TENUE)n++;});return n;}
 function gradeBonus(c){return Math.max(0,+(c&&c.grade_bonus)||0);}
 function gradeOf(cid){var c=child(cid),held=weeksHeld(cid),bonus=gradeBonus(c),tot=held+bonus,i=0;GRADES.forEach(function(g,j){if(tot>=g[1])i=j;});var nx=GRADES[i+1]||null;var cw=planOf(TODAY);var wp=cw?weekProg(cid,cw):{n:0,t:0};
- return {i:i,name:GRADES[i][0],held:held,bonus:bonus,tot:tot,next:nx,left:nx?nx[1]-tot:0,week:wp,weekPct:pct(wp),cls:classOf(c)};}
+ return {i:i,name:GRADES[i][0],held:held,bonus:bonus,tot:tot,next:nx,left:nx?nx[1]-tot:0,week:wp,weekPct:pct(wp),cls:classOf(c),neutral:weekNeutral(cw)};}
 var GRADE_KANJI=["新","学","志","確","精","師"],INSN=0;
 function insignia(i,t,cls){i=Math.min(i,GRADES.length-1);var dark=lumHex(t.acc)>=.5,ink=dark?"#082A31":"#FFFFFF",n=++INSN,P="52,3 100,18 100,68 52,115 4,68 4,18",h='';
  h+='<defs><clipPath id="insc'+n+'"><polygon points="'+P+'"/></clipPath><pattern id="insp'+n+'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="'+ink+'" stroke-width="1.2" opacity=".16"/></pattern></defs>';
@@ -348,7 +350,7 @@ function mentorMsgs(cid){return S.sensei.filter(function(x){return x.child===cid
 function mentorFor(cid){var lim=addDays(TODAY,-3);var m=mentorMsgs(cid).filter(function(x){return (x.created_at||"").slice(0,10)>=lim;});return m.filter(function(x){return x.child===cid;})[0]||m[0]||null;}
 function mentorCard(m,mob){var mine=m.child!=="tous";var d=esc(fmtDate(m.created_at.slice(0,10),{weekday:"long",day:"numeric",month:"long"}));
  return '<section class="'+(mob?"m-mentor":"card side-card mentor")+'"><span class="mt-kick">'+(mine?"Pour toi":"Pour toute la promotion")+'</span><h2>Message de ton mentor</h2><p class="sensei-msg">'+esc(m.text)+'</p><small>Ton mentor · '+d+'</small></section>';}
-function isVacWeek(cid){var p=planOf(TODAY);if(!p)return false;var sc=((p.data.children[cid]||{}).school)||{};return p.data.days.slice(0,5).every(function(d){return !sc[d.date];});}
+function isVacWeek(cid){var p=planOf(TODAY);if(!p)return false;if(weekNeutral(p))return true;var sc=((p.data.children[cid]||{}).school)||{};return p.data.days.slice(0,5).every(function(d){return !sc[d.date];});}
 function tipOfDay(c){var dn=Math.floor(new Date(TODAY+"T12:00:00").getTime()/86400000);
  if(isVacWeek(c.id)){var v=VAC_TIPS[dn%VAC_TIPS.length];return {title:v[0],body:v[1],lab:"Conseil du jour · vacances"};}
  var l=allTips(c.id);if(!l.length)return null;var wk=allTips(null),tw=wk.length?wk[weekNum()%wk.length]:null;var t=l[(dn*7+3)%l.length];if(tw&&t.id===tw.id)t=l[(dn*7+4)%l.length];
@@ -372,7 +374,7 @@ function renderDossier(c,plan){
  h+=side("Messages de mon mentor",mm.length?'<ul class="mlist">'+mm.map(function(m){return '<li><span class="mt-kick">'+(m.child!=="tous"?"Pour toi":"Pour toute la promotion")+' · '+esc(fmtDate(m.created_at.slice(0,10)))+'</span><p>'+esc(m.text)+'</p></li>';}).join("")+'</ul>':'<p class="none">Les messages de ton mentor seront gardés ici.</p>');
  h+=side("Mes sceaux",st.length?st.map(function(x){return '<div class="stamp-row">'+stampHtml(46,"努")+'<span><b>'+esc((x.title||"")+(x.note?" · "+x.note:""))+'</b>'+(x.message?'<small>« '+esc(x.message)+' »</small>':'')+'<small>Sceau de l’effort · '+esc(fmtDate(x.date||x.created_at.slice(0,10)))+'</small></span></div>';}).join(""):'<p class="none">Le sceau est rare : ton mentor le remet à la main pour un vrai effort.</p>');
  h+=side("Mes promotions",'<div class="promo now">'+insignia(g.i,t,"sm")+'<span><b>Promotion '+esc(g.cls||"")+' · '+schoolYearLabel()+'</b><small>En cours · '+esc(g.name)+' pour l’instant</small></span></div><p class="det">Au dernier bilan de juin, ton mentor te remet l’insigne de ta promotion, avec le grade atteint. Il reste ici les années suivantes ; en septembre, tu repars Recrue de ta nouvelle classe.</p>');
- h+=side("Comment monter en grade",'<ul class="dots"><li>Une semaine est <b>tenue</b> quand au moins 80 % de tes missions sont faites.</li><li>Recrue au départ, puis Apprenti (3 semaines tenues), Aspirant (7), Confirmé (12), Élite (18) et Maître (25).</li><li>Tu ne perds jamais un grade, même après une semaine difficile.</li><li>Ton mentor peut te faire monter d’un grade pour un effort exceptionnel.</li><li>Le sceau de l’effort (努) est rare : ton mentor le remet à la main.</li></ul>');
+ h+=side("Comment monter en grade",'<ul class="dots"><li>Une semaine est <b>tenue</b> quand au moins 80 % de tes missions sont faites.</li><li>Recrue au départ, puis Apprenti (3 semaines tenues), Aspirant (7), Confirmé (12), Élite (18) et Maître (25).</li><li>Tu ne perds jamais un grade, même après une semaine difficile.</li><li>Les semaines de vacances ne comptent pas : ni tenues, ni manquées.</li><li>Ton mentor peut te faire monter d’un grade pour un effort exceptionnel.</li><li>Le sceau de l’effort (努) est rare : ton mentor le remet à la main.</li></ul>');
  return h+'</div>';
 }
 /* --- 0.23 : semaine (planning / horaires), coup de pouce, équipe --- */
@@ -523,7 +525,7 @@ function weeksNav(){
  if(others.length)h+='<select class="wk" id="oldweek" aria-label="Autres semaines"><option value="">Autres semaines…</option>'+others.map(function(i){return '<option value="'+i+'"'+(i===sel?" selected":"")+'>Semaine du '+lbl(i)+'</option>';}).join("")+'</select>';
  return h+'</nav>';
 }
-var FOLDS=[["tipf","Conseil","tip","Conseil","Une astuce de professeur ou de livre"],["notef","Retour de professeur","note","Prof","Message reçu, version pour l’enfant"],["stampf","Sceau de l’effort","stamp","Tampon","Récompenser un vrai effort, rarement"],["senseif","Message du mentor","sensei","Parchemin","Un mot direct à un enfant ou à tous"],["addhw","Mission","addhw","Devoir","Un devoir absent d’EcoleDirecte"],["bulk","Saisie rapide","bulk","Liste","Coller une liste de devoirs"],["idea","Idée de loisir","idea","Loisir","Sortie, lecture plaisir"],["boostf","Coup de pouce","boost","Parcours","Faire monter un enfant d’un grade"],["teamf","Défi d’équipe","team","Equipe","Une mission pour tous les enfants"],["lockf","Code parent","lock",""],["themesf","Couleurs de héros","themes",""],["wxf","Météo du lendemain","wx",""],["setinstall","Installer sur un téléphone","install",""],["setbackup","Sauvegarde","backup",""],["import","Restaurer ou importer","import",""],["settings","Réglages (avancé)","settings",""]];
+var FOLDS=[["tipf","Conseil","tip","Conseil","Une astuce de professeur ou de livre"],["notef","Retour de professeur","note","Prof","Message reçu, version pour l’enfant"],["stampf","Sceau de l’effort","stamp","Tampon","Récompenser un vrai effort, rarement"],["senseif","Message du mentor","sensei","Parchemin","Un mot direct à un enfant ou à tous"],["addhw","Mission","addhw","Devoir","Un devoir absent d’EcoleDirecte"],["bulk","Saisie rapide","bulk","Liste","Coller une liste de devoirs"],["idea","Idée de loisir","idea","Loisir","Sortie, lecture plaisir"],["boostf","Coup de pouce","boost","Parcours","Faire monter un enfant d’un grade"],["teamf","Défi d’équipe","team","Equipe","Une mission pour tous les enfants"],["lockf","Code parent","lock",""],["themesf","Couleurs de héros","themes",""],["wxf","Météo du lendemain","wx",""],["vacf","Vacances et activités","vac",""],["setinstall","Installer sur un téléphone","install",""],["setbackup","Sauvegarde","backup",""],["import","Restaurer ou importer","import",""],["settings","Réglages (avancé)","settings",""]];
 function foldForms(){FOLDS.forEach(function(f){var el=document.getElementById(f[0]);if(!el||el.parentNode.tagName==="DETAILS")return;
  var d=document.createElement("details");d.className="fold"+(f[0]==="bulk"||f[0]==="notef"||f[0]==="tipf"?" wide":"");d.setAttribute("data-fold",f[0]);
  if((S.open||{})[f[0]]||S.msg[f[2]]||(f[0]==="bulk"&&S.bulk.items)||(f[0]==="notef"&&S.editNote)||(f[0]==="stampf"&&S.editStamp)||(f[0]==="teamf"&&S.editTeam)||(f[0]==="boostf"&&S.confirmBoost)||(f[0]==="senseif"&&S.editSensei)||(f[0]==="tipf"&&(S.editTip||S.tipDraft)))d.open=true;
@@ -697,7 +699,8 @@ function ttDay(c,d){var out=[];var prev=null;
   if(prev&&prev.l===l.m&&prev.e===s&&!!prev.x===!!l.x){prev.e=e;if(l.r&&prev.r.indexOf(l.r)<0)prev.r.push(l.r);return;}
   prev={s:s,e:e,l:l.m,cat:"ecole",x:l.x||"",r:l.r?[l.r]:[]};out.push(prev);});
  var fc=(S.fam&&S.fam.children||[]).filter(function(k){return k.id===c.id;})[0]||{};
- (fc.activities||[]).forEach(function(a){if(a.wd!==d.wd)return;var s=mins(a.start),e=mins(a.end)||s+60;out.push({s:s,e:e,l:a.label,cat:ttCat(a),x:"",r:[]});});
+ var off=offOf(d.date);
+ (fc.activities||[]).forEach(function(a){if(a.wd!==d.wd||(off&&!a.vacances))return;var s=mins(a.start),e=mins(a.end)||s+60;out.push({s:s,e:e,l:a.label,cat:ttCat(a),x:"",r:[]});});
  return out.sort(function(a,b){return a.s-b.s;});}
 function hm(m){var h=Math.floor(m/60),mm=m%60;return h+"h"+(mm?("0"+mm).slice(-2):"");}
 function renderTimetable(c,plan){
@@ -899,7 +902,7 @@ function hero(c,plan){
  var h='<section class="hero dossier-hero" style="background-color:'+t.bg+';color:'+t.txt+'"><span class="michi" aria-hidden="true">道</span>';
  h+='<div class="hero-id">'+insignia(g.i,t)+'<div><span class="over">Carte d’élève'+(g.cls?' · promotion '+esc(g.cls):'')+' · '+schoolYearLabel()+'</span><h1>'+esc(c.name)+'</h1><div class="badges"><span class="gname">'+esc(g.name)+'</span></div></div></div>';
  h+='<div class="hero-stats"><div class="wk-prog"><div><span>'+(g.next?'Vers '+esc(g.next[0]):'Grade le plus haut')+'</span><b>'+g.tot+(g.next?'/'+goal:'')+'</b></div><div class="track"><i style="width:'+Math.round(fr*100)+'%;background:'+t.acc+'"></i></div><small>semaines tenues'+(g.next?' · encore '+g.left:'')+'</small></div>';
- h+='<div class="wk-prog wk-now"><div><span>Cette semaine</span><b>'+g.weekPct+' %</b></div><div class="track"><i style="width:'+g.weekPct+'%;background:'+t.acc+'"></i></div><small>'+(g.weekPct>=TENUE?'Semaine tenue pour l’instant':'80 % pour la tenir')+'</small></div>';
+ h+='<div class="wk-prog wk-now"><div><span>Cette semaine</span><b>'+g.weekPct+' %</b></div><div class="track"><i style="width:'+g.weekPct+'%;background:'+t.acc+'"></i></div><small>'+(g.neutral?'Vacances : ne compte pas pour le grade':g.weekPct>=TENUE?'Semaine tenue pour l’instant':'80 % pour la tenir')+'</small></div>';
  h+='<div class="hero-stamps">'+stampHtml(50,"努")+'<div><b>'+st.length+'</b><small>sceau'+(st.length>1?"x":"")+'</small></div></div></div>';
  return h+'</section>';
 }
@@ -925,13 +928,14 @@ function renderChild(c,plan){
  var h='<div class="today"><section class="main-col">';
  var t0=theme(c),st0=stampsFor(c.id);
  h+=banner(c,esc(S.day===TODAY?di.long:(S.day<TODAY?"Journée passée":di.long))+(sc?' · '+esc(sc):''),title,sub,
-  '<div class="hero-ring">'+ring(p.t?p.n/p.t:0,76,8,p.t?p.n+"/"+p.t:"–",t0.acc,"rgba(255,255,255,.25)",t0.txt)+'<small>missions<br>du jour</small></div>'+(function(){var g=gradeOf(c.id);return '<div class="hero-week"><small>Ma semaine</small><b>'+g.weekPct+' %</b><small>'+(g.weekPct>=TENUE?'tenue pour l’instant':'80 % pour la tenir')+'</small></div>';})(),true);
+  '<div class="hero-ring">'+ring(p.t?p.n/p.t:0,76,8,p.t?p.n+"/"+p.t:"–",t0.acc,"rgba(255,255,255,.25)",t0.txt)+'<small>missions<br>du jour</small></div>'+(function(){var g=gradeOf(c.id);return '<div class="hero-week"><small>Ma semaine</small><b>'+g.weekPct+' %</b><small>'+(g.neutral?'vacances, hors grade':g.weekPct>=TENUE?'tenue pour l’instant':'80 % pour la tenir')+'</small></div>';})(),true);
  h+='<div class="dstrip" role="group" aria-label="Jours de la semaine">'+days.map(function(d){return dayChip(c,d);}).join("")+'</div><p class="dlegend" aria-hidden="true"><span><i></i>rien de coché</span><span><i class="part"></i>commencé</span><span><i class="full"></i>tout fait</span></p>';
  var nt=nextTask(c.id,S.day);
  if(nt){h+='<div class="nextcard">'+'<span class="nc-pic">'+picto(pictoName(nt)||"Devoir",64)+'</span><div class="nc-txt"><span class="kicker acc">'+(S.day===TODAY?"Prochaine mission":"Première mission")+(nt.over?"":" · "+esc(nt.t))+'</span><h2>'+esc(nt.l)+'</h2>'+(nt.d?'<p>'+esc(nt.d)+'</p>':'')+'</div><button class="cta" data-focus="'+esc(keyOf(nt))+'">Commencer</button></div>';}
  else if(full)h+='<div class="boom"><span>JOURNÉE BOUCLÉE</span><small>Une journée de plus pour tenir ta semaine.</small></div>';
- var nd0=addDays(S.day,1),due0=dueFor(c.id,nd0),ev0=evalsFor(c.id).filter(function(e){return e[0]>=S.day;})[0],sm0=mentorFor(c.id),td0=tipOfDay(c);
- if(ev0||due0.length||sm0||td0||activeGoals(c.id).length){h+='<div class="m-alerts">';
+ var nd0=addDays(S.day,1),due0=dueFor(c.id,nd0),ev0=evalsFor(c.id).filter(function(e){return e[0]>=S.day;})[0],sm0=mentorFor(c.id),td0=tipOfDay(c),vc0=offOf(S.day);
+ if(vc0||ev0||due0.length||sm0||td0||activeGoals(c.id).length){h+='<div class="m-alerts">';
+  if(vc0)h+=vacCard(vc0,S.day);
   if(ev0){var dd0=dDiff(ev0[0],S.day);h+='<div class="m-ev"><b>'+(dd0===0?"Épreuve aujourd’hui":dd0===1?"Épreuve demain":"Épreuve dans "+dd0+" jours")+'</b><span>'+esc(ev0[1])+'</span></div>';}
   if(due0.length)h+='<details class="m-due"><summary>Pour demain : '+due0.length+' chose'+(due0.length>1?"s":"")+' à rendre</summary><ul class="dots">'+due0.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul></details>';
   if(sm0)h+=mentorCard(sm0,true);
@@ -962,7 +966,7 @@ function stepHtml(b,nk){
  h+='<button class="st-l link" data-focus="'+esc(keyOf(b))+'">'+esc(b.l)+'</button>';
  if(b.d)h+='<span class="st-d">'+esc(b.d)+'</span>';
  if(b.k==="rel"&&b.rel)h+=renderRel(b.rel);
- if(b.k==="org"&&/sac de demain|pr[ée]parer la semaine/i.test(b.l))h+=wxHtml(addDays(S.day,1));
+ if(b.k==="org"&&/sac de demain|sac de la rentr|pr[ée]parer la semaine/i.test(b.l))h+=wxHtml(addDays(S.day,1));
  if(done&&METH_KINDS[b.k]&&S.methOpen===b.id&&S.rate!==b.id)h+=methRow(b.id);
  else if(done&&METH_KINDS[b.k]&&S.meth[b.id]&&S.rate!==b.id)h+='<button class="linkbtn diff-link" data-mopen="'+esc(b.id)+'">Méthode : '+esc(methSummary(b.id))+' · modifier</button>';
  else if(done&&METH_KINDS[b.k]&&S.rate!==b.id)h+='<button class="linkbtn diff-link" data-mopen="'+esc(b.id)+'">Dire comment j’ai travaillé</button>';
@@ -987,11 +991,13 @@ function renderSide(c,plan){
  var ev=evalsFor(c.id).filter(function(e){return e[0]>=S.day;});
  if(ev.length){var e=ev[0],d=dDiff(e[0],S.day);
   h+='<section class="card evalcard"><span class="kicker acc">'+esc(fmtDate(e[0],{weekday:"long",day:"numeric"}))+'</span><h2>'+(d===0?"Épreuve aujourd’hui":d===1?"Épreuve demain":"Épreuve dans "+d+" jours")+'</h2><p>'+esc(e[1])+'</p>'+(ev.length>1?'<a class="more" href="#'+esc(c.id)+'/semaine">'+(ev.length-1)+' autre'+(ev.length>2?"s":"")+' à venir</a>':'')+'</section>';}
+ var vcs=offOf(S.day);if(vcs)h+='<section class="card side-card">'+vacCard(vcs,S.day)+'</section>';
  var td=tipOfDay(c);if(td)h+=tipDayCard(td,false);
  return h+'</aside>';
 }
 function renderWeek(c,plan){
  var wp=weekProg(c.id,plan);var h='<div class="narrow">'+banner(c,esc(plan.data.title),"Ma semaine","",'<div class="hero-ring">'+ring(wp.t?wp.n/wp.t:0,72,8,pct(wp)+"%",theme(c).acc,"rgba(255,255,255,.25)",theme(c).txt)+'</div>')+weekToggle()+weeksNav();
+ if(weekNeutral(plan))h+='<p class="vac-note"><b>'+esc(plan.data.vac||"Vacances")+'</b> : cette semaine ne compte pas pour le grade, ni tenue, ni manquée.</p>';
  h+='<section class="card"><ol class="weeklist">';
  plan.data.days.forEach(function(d){var p=mprog(c.id,d.date);var sc=((plan.data.children[c.id]||{}).school||{})[d.date]||"";var ev=evalsFor(c.id).filter(function(e){return e[0]===d.date;});
   h+='<li><button class="wrow'+(d.date===TODAY?" is-today":"")+'" data-day="'+d.date+'" data-sec="jour">'+ring(p.t?p.n/p.t:0,52,6,p.t?p.n+"/"+p.t:"–")+'<span class="wr-txt"><b>'+esc(d.date===TODAY?"Aujourd’hui · "+d.long:d.long)+'</b><small>'+esc(sc)+'</small>'+(ev.length?'<small class="evtxt">Épreuve : '+esc(ev.map(function(e){return e[1];}).join(" ; "))+'</small>':'')+'</span><span class="chev" aria-hidden="true">›</span></button></li>';});
@@ -1229,6 +1235,7 @@ function renderSettings(noFam){
   h+='<label for="th-parents">Parents<select id="th-parents" data-theme-for="__parents">'+Object.keys(THEMES).map(function(n){return '<option'+(n===themeName(null)?" selected":"")+'>'+n+'</option>';}).join("")+'</select></label>';
   h+='<button class="btn" type="submit">Enregistrer les couleurs</button>'+msgHtml("themes")+'</form>';
   h+=wxForm();
+  h+=vacForm();
  }
  h+='<section class="card" id="setinstall"><h2>Installer sur un téléphone</h2>'+(S.installEvt?'<p>Ce téléphone peut installer l’Académie comme une appli.</p><button class="btn" type="button" data-act="install">Installer l’appli</button>':S.standalone?'<p class="msg">L’Académie est déjà installée sur cet appareil.</p>':'')+'<p><b>iPhone (Safari ou Brave)</b> : bouton Partager, puis « Sur l’écran d’accueil ».</p><p><b>Android (Brave ou Chrome)</b> : menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil », puis « Installer ».</p><p><b>Ordinateur (Brave ou Chrome)</b> : icône d’installation à droite de la barre d’adresse.</p><p class="det">Le mot de passe familial est demandé une seule fois par appareil.</p></section>';
  h+='<section class="card" id="setbackup"><h2>Sauvegarde</h2><p>Un seul fichier avec toutes les données de l’Académie : réglages, semaines, coches, missions ajoutées, idées, tampons, livres, retours des professeurs, conseils. À garder sur un ordinateur ou un espace privé, <b>jamais sur GitHub</b>. Conseillé une fois par trimestre.</p><button class="btn" type="button" data-act="backup">Télécharger une sauvegarde</button>'+msgHtml("backup")+'</section>';
@@ -1280,6 +1287,25 @@ function wxHtml(date){
  wxLoad();var x=WX.d&&WX.d[date];if(!x)return "";
  var k=wxKind(x.c),m=wxConf()||{},when=date===addDays(TODAY,1)?"Demain":(function(j){return j.charAt(0).toUpperCase()+j.slice(1);})(JOURS[new Date(date+"T12:00:00").getDay()]);
  return '<div class="wx" title="'+esc(k[1]+' · météo '+(DEMO?'d’exemple':(m.label||'du département'))+' · source Open-Meteo')+'"><svg class="wx-ic" width="34" height="34" viewBox="0 0 48 48" role="img" aria-label="'+esc(k[1])+'">'+WX_IC[k[0]]+'</svg><span class="wx-t"><span><b>'+esc(when)+'</b> · '+x.lo+'° / '+x.hi+'°'+(x.p!=null&&x.p>=20?' · pluie '+x.p+' %':'')+'</span><small>source Open-Meteo</small></span></div>';}
+/* --- 0.25 : vacances scolaires et jours fériés (calculés par la synchro du PC) --- */
+function vacCard(o,day){var h='<div class="m-vac"><b>'+esc(o.k==="vac"?o.l:"Jour férié · "+o.l)+'</b>';
+ if(o.k==="vac"&&o.rentree){var n=dDiff(o.rentree,day);h+='<span>'+(n===1?'Rentrée demain':'Rentrée '+esc(fmtDate(o.rentree,{weekday:"long",day:"numeric",month:"long"}))+' · dans '+n+' jours')+'</span>';}
+ else h+='<span>Pas de cours aujourd’hui.</span>';
+ return h+'</div>';}
+function calInfo(){var best=null;S.plans.forEach(function(p){var c=p.data.calendrier;if(c&&(!best||p.data.week_start>best.ws))best={ws:p.data.week_start,c:c};});return best&&best.c;}
+function vacForm(){var f=S.fam||{},z=String(f.zone_vacances||"C").toUpperCase(),cal=calInfo(),lo={weekday:"long",day:"numeric",month:"long"};
+ var h='<form class="card f" id="vacf"><h2>Vacances et activités</h2><p>À chaque synchro, le PC lit le calendrier officiel des vacances scolaires et calcule les jours fériés. Ces jours-là, pas de cours : le planning devient celui d’un jour libre, avec une mission « Garder le rythme » de 20 minutes en semaine, et la veille de la rentrée, la relecture et le sac.</p>';
+ h+='<label for="vac-zone">Zone de vacances<select id="vac-zone">'+["A","B","C"].map(function(x){return '<option value="'+x+'"'+(x===z?" selected":"")+'>Zone '+x+'</option>';}).join("")+'</select></label>';
+ if(cal&&cal.next){var n=cal.next;h+='<p class="det">Prochaines vacances : <b>'+esc(n.l)+'</b>, du '+esc(fmtDate(n.start,lo))+' au '+esc(fmtDate(addDays(n.end,-1),lo))+' (rentrée le '+esc(fmtDate(n.end,lo))+').</p>';}
+ else h+='<p class="det">Les dates des prochaines vacances s’afficheront ici après la prochaine « Synchro planning ».</p>';
+ if(cal&&cal.etat==="cache")h+='<p class="det">À la dernière synchro, le site officiel n’a pas répondu : la dernière copie enregistrée a servi.</p>';
+ if(cal&&cal.etat==="absent")h+='<p class="msg err">Calendrier des vacances indisponible à la dernière synchro : seuls les jours fériés sont pris en compte.</p>';
+ h+='<fieldset class="kidver vac-acts"><legend>Activités qui continuent pendant les vacances</legend><p class="det">Les autres disparaissent du planning pendant les vacances et les jours fériés.</p>';var any=false;
+ children().forEach(function(c){(c.activities||[]).forEach(function(a,i){any=true;var id="vac-"+c.id+"-"+i;
+  h+='<label class="chkline" for="'+esc(id)+'"><input type="checkbox" id="'+esc(id)+'" data-vacact="'+esc(c.id)+'|'+i+'"'+(a.vacances?" checked":"")+'><span><b>'+esc(c.name)+'</b> · '+esc(a.label||"Activité")+' · '+esc(JOURS[+a.wd]||"")+' '+esc(a.start||"")+'</span></label>';});});
+ if(!any)h+='<p class="det">Aucune activité enregistrée.</p>';
+ h+='</fieldset><div class="btnrow"><button class="btn" type="submit">Enregistrer</button></div>'+msgHtml("vac")+'</form>';
+ return h;}
 function wxForm(){var m=(S.fam||{}).meteo||{};
  var h='<form class="card f" id="wxf"><h2>Météo du lendemain</h2><p>Affichée près de « Préparer le sac de demain ». Indiquez le <b>centre du département</b>, pas votre commune. Ces coordonnées restent dans vos réglages, jamais sur GitHub. Source : Open-Meteo (gratuit, sans compte).</p>';
  h+='<div class="cols two"><label for="wx-lat">Latitude<input id="wx-lat" type="text" inputmode="decimal" placeholder="ex. 48,85" value="'+esc(m.lat==null?"":String(m.lat).replace(".",","))+'"></label><label for="wx-lon">Longitude<input id="wx-lon" type="text" inputmode="decimal" placeholder="ex. 2,35" value="'+esc(m.lon==null?"":String(m.lon).replace(".",","))+'"></label></div>';
@@ -1340,6 +1366,10 @@ function parseBulk(text,defChild,defSubj){
 function bindForms(){
  bindReading();
  var f;
+ if((f=document.getElementById("vacf")))f.addEventListener("submit",function(e){e.preventDefault();
+  var v=JSON.parse(JSON.stringify(S.fam||{}));v.zone_vacances=val("vac-zone")||"C";
+  [].forEach.call(document.querySelectorAll("[data-vacact]"),function(x){var p=x.getAttribute("data-vacact").split("|"),c=(v.children||[]).filter(function(k){return k.id===p[0];})[0];var a=c&&(c.activities||[])[+p[1]];if(!a)return;if(x.checked)a.vacances=true;else delete a.vacances;});
+  saveFam(v,"vac","Enregistré. Le planning en tiendra compte à la prochaine synchro.");});
  if((f=document.getElementById("wxf"))){f.addEventListener("submit",function(e){e.preventDefault();
   var lat=parseFloat(val("wx-lat").replace(",",".")),lon=parseFloat(val("wx-lon").replace(",","."));
   if(!(lat>=41&&lat<=52)||!(lon>=-6&&lon<=10)){flash("wx","Coordonnées hors de France métropolitaine : vérifiez la latitude (ex. 48,85) et la longitude (ex. 2,35).",true);return;}
