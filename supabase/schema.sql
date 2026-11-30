@@ -253,3 +253,19 @@ alter table public.reading enable row level security;
 drop policy if exists "famille reading" on public.reading;
 create policy "famille reading" on public.reading for all to authenticated using (public.is_family()) with check (public.is_family());
 grant select, insert, update, delete on public.reading to authenticated;
+
+-- ============================================================ v0.23.0 : défis d'équipe
+-- Chaque enfant coche sa part dans la table checks (identifiant « chal|<id du défi>|<enfant> »).
+create table if not exists public.challenges (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  detail text,
+  due date,
+  reward text,
+  status text default 'en_cours',
+  created_at timestamptz default now()
+);
+alter table public.challenges enable row level security;
+drop policy if exists "famille challenges" on public.challenges;
+create policy "famille challenges" on public.challenges for all to authenticated using (public.is_family()) with check (public.is_family());
+grant select, insert, update, delete on public.challenges to authenticated;

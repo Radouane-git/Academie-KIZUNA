@@ -8,7 +8,7 @@ function lum(c){const a=c.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:Mat
 function bg(e){let comps=[];while(e){const s=getComputedStyle(e);const c=rgb(s.backgroundColor);if(c.length<4)c.push(1);if(c[3]>0){comps.push(c);if(c[3]>=1)break;}e=e.parentElement;}
  let base=[255,255,255];for(let i=comps.length-1;i>=0;i--){const c=comps[i],a=c[3];base=base.map((v,j)=>v*(1-a)+c[j]*a);}return base;}
 const bad=[];const seen=new Set();
-document.querySelectorAll('#root *').forEach(e=>{if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed')return;
+document.querySelectorAll('#root *').forEach(e=>{if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed')return;if(e.closest('[aria-hidden="true"]'))return;
  const t=[...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent.trim()).join(' ');if(!t)return;
  const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0)return;
  const fg=rgb(s.color);const b=bg(e);const fa=fg[3]===undefined?1:fg[3];const f=fg.slice(0,3).map((v,j)=>v*fa+b[j]*(1-fa));

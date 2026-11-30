@@ -5,6 +5,29 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.23.0] – préversion (non publiée)
+
+Étape 2 de la refonte « L'Académie », en préversion (`/preview/`). Le site principal ne change pas.
+- **Insignes gravés** : le bouclier de grade perd ses chevrons ; le kanji du grade y est gravé en grand
+  (新 Recrue, 学 Apprenti, 志 Aspirant, 確 Confirmé, 精 Élite, 師 Maître), sur une texture fine. Kanji **sombre** sur un
+  bouclier clair, **clair** sur un bouclier foncé (choix automatique selon la clarté de la couleur). Progression :
+  double filet dès Apprenti, lignes de vitesse dès Aspirant, 1, 2 puis 3 étoiles dorées à Confirmé, Élite, Maître
+  (bordure dorée). Partout : accueil, carte d'élève, Mon parcours, Vue parents.
+- **Vue parents** : « Bureau du mentor » ; « épreuves à 7 jours », « sceaux » ; nouvelle action **Coup de pouce**
+  (fait monter un enfant au grade suivant, avec confirmation ; « Annuler le dernier coup de pouce ») ; nouvelle action
+  **Défi d'équipe** (lancer, modifier) et liste « Défis d'équipe » dans l'onglet Enfants (Modifier, Supprimer avec
+  confirmation). L'encadré « À vérifier » reste en tête de l'onglet Semaine.
+- **Ma semaine** : choix « Planning » ou « Horaires » (l'emploi du temps n'est plus une section à part ; l'ancienne
+  adresse `/edt` ouvre les horaires) ; « Épreuves à venir » avec compte à rebours (J-4, J-1…), les passées repliées.
+- **Équipe** (nouvelle section, à la place de « Horaires » dans la barre du téléphone) : le défi en cours, la
+  récompense, une jauge commune, chaque élève coche « J'ai fait ma part » ; défi réussi = sceau 絆 pour l'équipe.
+- Démo régénérée (`scripts/demo_data.py`) : semaine précédente, en cours et suivante, missions x1 à x3, un défi
+  d'équipe.
+- Recette : 8 parcours de plus ; le test de contraste ignore le texte décoratif masqué aux lecteurs d'écran
+  (`aria-hidden`), comme le kanji en filigrane (le nom du grade reste toujours écrit).
+- **Bloc SQL « v0.23.0 »** (table `challenges`) à exécuter dans Supabase. Sans lui, le site fonctionne ; seuls les
+  défis d'équipe sont indisponibles (message clair côté parents).
+
 ## [0.22.5] – 2026-11-30
 
 Correction de la 0.22.4, publiée directement.

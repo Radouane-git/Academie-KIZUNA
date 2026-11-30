@@ -84,10 +84,19 @@ def main():
     data = {"leo": {"homework": hw_c, "schedule": schedule(COLLEGE, monday)},
             "ines": {"homework": hw_c, "schedule": schedule(COLLEGE, monday)},
             "sarah": {"homework": hw_l, "schedule": schedule(LYCEE, monday)}}
-    extras = [{"id": "x1", "child": "sarah", "due": (monday + timedelta(days=2)).isoformat(), "subject": "Anglais", "text": "Apprendre le vocabulaire de la leçon 5", "kind": "app"}]
-    w1 = planner.build_week(CFG, monday, data, extras, today=monday)
-    w2 = planner.build_week(CFG, monday + timedelta(days=7), data, extras, prev_week=w1, today=monday)
-    out = {"settings": {"famille": CFG}, "plans": [{"week_start": w["week_start"], "data": w, "source": "auto"} for w in (w1, w2)],
+    extras = [{"id": "x1", "child": "sarah", "due": (monday + timedelta(days=2)).isoformat(), "subject": "Anglais", "text": "Apprendre le vocabulaire de la leçon 5", "kind": "app"},
+              {"id": "x2", "child": "leo", "due": (monday + timedelta(days=3)).isoformat(), "subject": "Maths", "text": "Exercices 4 à 7 page 52", "kind": "dev"},
+              {"id": "x3", "child": "leo", "due": (monday + timedelta(days=2)).isoformat(), "subject": "Maths", "text": "Exercices 4 à 7 page 52", "kind": "dev"}]
+    # trois semaines : la précédente (pour les semaines tenues), celle en cours, la suivante
+    prev_monday = monday - timedelta(days=7)
+    # semaine précédente : emploi du temps seul (des devoirs identiques déclencheraient l'alerte « devoirs identiques »)
+    data_prev = {"leo": {"homework": [], "schedule": schedule(COLLEGE, prev_monday)},
+                 "ines": {"homework": [], "schedule": schedule(COLLEGE, prev_monday)},
+                 "sarah": {"homework": [], "schedule": schedule(LYCEE, prev_monday)}}
+    w0 = planner.build_week(CFG, prev_monday, data_prev, [], today=prev_monday)
+    w1 = planner.build_week(CFG, monday, data, extras, prev_week=w0, today=monday)
+    w2 = planner.build_week(CFG, monday + timedelta(days=7), data, extras, today=monday)
+    out = {"settings": {"famille": CFG}, "plans": [{"week_start": w["week_start"], "data": w, "source": "auto"} for w in (w0, w1, w2)],
            "checks": {}, "extras": extras, "sync": {"status": "ok", "ran_at": today.isoformat() + "T17:05:00", "message": "Démo : données fictives."},
            "ideas": [{"id": "d1", "child": "tous", "kind": "sortie", "title": "Cinéma entre amis", "detail": "Séance de l’après-midi", "date": (monday + timedelta(days=5)).isoformat(), "time": "15h00"},
                      {"id": "d2", "child": "leo", "kind": "echecs", "title": "Partie d’échecs avec papa", "detail": "Ouverture italienne"},
@@ -113,6 +122,7 @@ def main():
            "books": [{"id": "b1", "child": "leo", "title": "Le Petit Prince", "author": "Antoine de Saint-Exupéry", "pages": 96, "finished": (monday - timedelta(days=9)).isoformat()},
                      {"id": "b2", "child": "leo", "title": "L'Île au trésor", "author": "Robert Louis Stevenson", "pages": 320, "finished": (monday - timedelta(days=2)).isoformat()},
                      {"id": "b3", "child": "sarah", "title": "Antigone", "author": "Jean Anouilh", "pages": 122, "finished": (monday - timedelta(days=5)).isoformat()}],
+           "challenges": [{"id": "c1", "title": "La maison rangée, tous ensemble", "detail": "Chacun range sa chambre et une pièce commune avant dimanche soir.", "due": (monday + timedelta(days=6)).isoformat(), "reward": "Une sortie au cinéma en famille", "status": "en_cours", "created_at": monday.isoformat() + "T08:00:00"}],
            "sensei": [{"id": "m1", "child": "tous", "text": "Belle semaine à tous ! Les évaluations se préparent sur 3 jours : on commence ce soir.", "created_at": monday.isoformat() + "T07:30:00"}]}
     target = os.path.join(os.path.dirname(__file__), "..", "site", "demo.json")
     with open(target, "w", encoding="utf-8") as f:
