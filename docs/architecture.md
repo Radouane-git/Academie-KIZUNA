@@ -106,6 +106,8 @@ idées `idea|<uuid>` ; objectif tenu dans la semaine `goal|<id du retour>|<lundi
   "children": {
     "<enfant>": {
       "blocks":  {"<date>": [{"t": "17h25", "k": "rev", "l": "…", "d": "…", "id": "…"}]},
+                 // mission ajoutée à la main : "x": 1, "xid": id dans extras, "xdue": sa date de rendu (0.22.4) ;
+                 // le site masque le bloc si la mission est supprimée ou si sa date a changé
       "due":     {"<date>": ["…"]},  "evals": [["<date>", "…"]],
       "school":  {"<date>": "Collège 8h00 – 16h25"},
       "lessons": {"<date>": [{"s": "8h00", "e": "8h55", "m": "Maths", "r": "B12", "x": "motif d'annulation"}]}

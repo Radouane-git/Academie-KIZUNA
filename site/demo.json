@@ -1637,7 +1637,9 @@
          "l": "Anglais : Apprendre le vocabulaire de la leçon 5",
          "d": "À faire aujourd’hui (ajouté par les parents). Lire 2 fois, cacher, redire à voix haute.",
          "id": "sarah|2026-11-24|app|anglais-apprendre-le-vocabulaire-de-la-l",
-         "x": 1
+         "x": 1,
+         "xid": "x1",
+         "xdue": "2026-11-25"
         },
         {
          "t": "18h45",
@@ -2412,6 +2414,16 @@
          "t": "17h00",
          "k": "act",
          "l": "Cours de piano 17h00 – 18h00"
+        },
+        {
+         "t": "18h00",
+         "k": "dev",
+         "l": "Maths : exercices 4 à 7 page 52",
+         "d": "À faire aujourd’hui (ajouté par les parents).",
+         "id": "leo|2026-12-02|dev|maths-exercices-4-a-7-page-52",
+         "x": 1,
+         "xid": "x2",
+         "xdue": "2026-12-03"
         },
         {
          "t": "18h40",
@@ -4059,6 +4071,32 @@
    "child": "tous",
    "text": "Belle semaine à tous ! Les évaluations se préparent sur 3 jours : on commence ce soir.",
    "created_at": "2026-11-23T07:30:00"
+  }
+ ],
+ "extras": [
+  {
+   "id": "x1",
+   "child": "sarah",
+   "due": "2026-11-25",
+   "subject": "Anglais",
+   "text": "Apprendre le vocabulaire de la leçon 5",
+   "kind": "app"
+  },
+  {
+   "id": "x2",
+   "child": "leo",
+   "due": "2026-12-03",
+   "subject": "Maths",
+   "text": "Exercices 4 à 7 page 52",
+   "kind": "dev"
+  },
+  {
+   "id": "x3",
+   "child": "leo",
+   "due": "2026-12-02",
+   "subject": "Maths",
+   "text": "Exercices 4 à 7 page 52",
+   "kind": "dev"
   }
  ]
 }

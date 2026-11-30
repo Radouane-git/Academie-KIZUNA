@@ -84,11 +84,11 @@ def main():
     data = {"leo": {"homework": hw_c, "schedule": schedule(COLLEGE, monday)},
             "ines": {"homework": hw_c, "schedule": schedule(COLLEGE, monday)},
             "sarah": {"homework": hw_l, "schedule": schedule(LYCEE, monday)}}
-    extras = [{"child": "sarah", "due": (monday + timedelta(days=2)).isoformat(), "subject": "Anglais", "text": "Apprendre le vocabulaire de la leçon 5", "kind": "app"}]
+    extras = [{"id": "x1", "child": "sarah", "due": (monday + timedelta(days=2)).isoformat(), "subject": "Anglais", "text": "Apprendre le vocabulaire de la leçon 5", "kind": "app"}]
     w1 = planner.build_week(CFG, monday, data, extras, today=monday)
     w2 = planner.build_week(CFG, monday + timedelta(days=7), data, extras, prev_week=w1, today=monday)
     out = {"settings": {"famille": CFG}, "plans": [{"week_start": w["week_start"], "data": w, "source": "auto"} for w in (w1, w2)],
-           "checks": {}, "sync": {"status": "ok", "ran_at": today.isoformat() + "T17:05:00", "message": "Démo : données fictives."},
+           "checks": {}, "extras": extras, "sync": {"status": "ok", "ran_at": today.isoformat() + "T17:05:00", "message": "Démo : données fictives."},
            "ideas": [{"id": "d1", "child": "tous", "kind": "sortie", "title": "Cinéma entre amis", "detail": "Séance de l’après-midi", "date": (monday + timedelta(days=5)).isoformat(), "time": "15h00"},
                      {"id": "d2", "child": "leo", "kind": "echecs", "title": "Partie d’échecs avec papa", "detail": "Ouverture italienne"},
                      {"id": "d3", "child": "sarah", "kind": "lecture", "title": "Lire « Le Petit Prince »", "detail": "Lecture plaisir, sans résumé"},

@@ -5,6 +5,25 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.22.4] – 2026-11-30
+
+Correction demandée par le père, publiée directement.
+- **Missions ajoutées à la main** (Vue parents → Enfants) :
+  - la date affichée est le jour où **faire** la mission (comme dans le formulaire), et non plus le jour de rendu, qui
+    la décalait d'un jour et poussait à la ressaisir ; pour une évaluation : le jour de l'épreuve ;
+  - la liste montre aussi les missions **passées** (repliées) et se filtre par enfant : une ancienne mission encore
+    visible chez un enfant se retrouve et se supprime ;
+  - **Modifier** sur place (enfant, jour, matière, consigne, type) ; **Supprimer** demande une confirmation ;
+  - « **En double ?** » quand la même consigne revient pour le même enfant à moins de 3 jours d'écart ;
+  - le bouton « Tout décaler d'un jour » est retiré (remplacé par « Modifier », mission par mission).
+- **Effet immédiat** : une mission supprimée, déplacée ou modifiée disparaît tout de suite de la journée de l'enfant ;
+  la nouvelle version s'affiche dans « Ajouté par les parents » jusqu'à la synchro suivante, qui la place dans le planning.
+- Planificateur : chaque bloc venu d'une mission ajoutée garde l'identifiant et la date de sa mission (`xid`, `xdue`),
+  pour ce masquage exact. Effet à la synchro suivante ; d'ici là, le site reconnaît les anciens blocs par leur texte.
+- « Ajouter une mission » : une évaluation est datée du jour de l'épreuve, même avec « le jour où le faire ».
+- Démo : trois missions ajoutées (dont un doublon). Scripts `tests/` : 4 parcours de plus (modifier, supprimer).
+- Pas de nouveau bloc SQL.
+
 ## [0.22.3] – 2026-11-28
 
 Petit changement demandé par le père, publié directement.

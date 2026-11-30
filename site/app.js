@@ -63,7 +63,29 @@ function weekIdx(){var p=planOf(S.day);return p?S.plans.indexOf(p):S.plans.lengt
 function dayInfo(date){var p=planOf(date);if(!p)return null;return p.data.days.filter(function(d){return d.date===date;})[0];}
 function ideaOk(x){return !x.status||x.status==="ok";}
 function ideasFor(cid){return S.ideas.filter(function(x){return (x.child===cid||x.child==="tous")&&ideaOk(x);});}
-function blocksOf(cid,date){var p=planOf(date);var ch=p&&p.data.children[cid];var bl=((ch&&ch.blocks&&ch.blocks[date])||[]).slice();
+/* missions ajoutées à la main (0.22.4) : un bloc « x » du planning est relié à sa mission ;
+   mission supprimée, déplacée ou modifiée => le bloc disparaît tout de suite, sans attendre la synchro */
+function xNorm(t){return fold(t).replace(/[^a-z0-9]+/g," ").trim();}
+function xDoDay(e){return e.kind==="rev"?e.due:addDays(e.due,-1);}
+function xFor(cid){return S.extras.filter(function(e){return e.child===cid||e.child==="tous";});}
+function extraOfBlock(cid,date,b){
+ if(b.xid!=null)return xFor(cid).filter(function(e){return String(e.id)===String(b.xid);})[0]||null;
+ var lab=xNorm(b.l),det=xNorm(b.d);
+ var m=xFor(cid).filter(function(e){
+  var sj=xNorm(e.subject),tx=xNorm(e.text),core=lab;
+  if(sj&&core.indexOf(sj+" ")===0)core=core.slice(sj.length+1);
+  if(e.kind==="rev")return b.k==="rev"&&(!sj||lab.indexOf(sj)===0)&&tx&&det.indexOf(tx.slice(0,25))>=0;
+  if(!tx||!core)return false;
+  return tx.indexOf(core.slice(0,25))===0||core.indexOf(tx.slice(0,25))===0;});
+ return m.filter(function(e){return e.kind==="rev"||xDoDay(e)===date;})[0]||m[0]||null;}
+function xHidden(cid,date,b){
+ if(!b.x)return false;
+ var e=extraOfBlock(cid,date,b);
+ if(!e)return true;
+ if(b.xid!=null&&b.xdue&&e.due!==b.xdue)return true;
+ if(b.xid==null&&e.kind!=="rev"&&xDoDay(e)!==date&&date>=TODAY&&xDoDay(e)>=TODAY)return true;
+ return false;}
+function blocksOf(cid,date){var p=planOf(date);var ch=p&&p.data.children[cid];var bl=((ch&&ch.blocks&&ch.blocks[date])||[]).filter(function(b){return !xHidden(cid,date,b);});
  ideasFor(cid).forEach(function(x){if(x.date===date)bl.push({t:x.time||"16h00",k:"loi",l:x.title,d:[x.detail,x.link].filter(Boolean).join(" · "),id:"idea|"+x.id});});
  return bl.sort(function(a,b){return mins(a.t)-mins(b.t);});}
 function subs(a){return (a||[]).filter(function(x){return x&&String(x).trim();});}
@@ -117,7 +139,7 @@ function loadAll(){
   return fetch("demo.json").then(function(r){return r.json();}).then(function(d){
    S.fam=d.settings.famille;S.plans=d.plans.sort(function(a,b){return a.week_start<b.week_start?-1:1;});
    try{S.done=JSON.parse(lsGet("planning-demo-done")||"{}");}catch(e){S.done={};}try{S.diff=JSON.parse(lsGet("planning-demo-diff")||"{}");}catch(e){S.diff={};}try{S.meth=JSON.parse(lsGet("planning-demo-meth")||"{}");}catch(e){S.meth={};}
-   S.sync=d.sync;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancellations||[];S.notes=d.teacher_notes||[];S.tips=d.tips||[];S.reading=d.reading||[];demoExtras();start();
+   S.sync=d.sync;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancellations||[];S.notes=d.teacher_notes||[];S.tips=d.tips||[];S.reading=d.reading||[];S.extras=d.extras||[];demoExtras();start();
   });
  }
  return Promise.all([
@@ -464,11 +486,9 @@ function renderHome(){
  return h;}
 function hardOf(cid,plan){var out=[];if(!plan)return out;var ch=plan.data.children[cid];if(!ch||!ch.blocks)return out;Object.keys(ch.blocks).sort().forEach(function(d){ch.blocks[d].forEach(function(b){if(b.id&&S.diff[b.id]>=4&&S.done[b.id])out.push({l:b.l,date:d,n:S.diff[b.id]});});});return out;}
 function pendingExtras(cid,date){
- var due=addDays(date,1),labels={};
- blocksOf(cid,date).forEach(function(b){labels[fold(b.l).replace(/[^a-z0-9]+/g," ").trim()]=1;});
- return S.extras.filter(function(e){if(!(e.child===cid||e.child==="tous")||e.due!==due||e.kind==="rev")return false;
-  var core=fold(e.text).replace(/[^a-z0-9]+/g," ").trim().slice(0,30);
-  return !Object.keys(labels).some(function(l){return l.indexOf(core)>=0;});});}
+ var seen={};
+ blocksOf(cid,date).forEach(function(b){if(b.x){var e=extraOfBlock(cid,date,b);if(e)seen[String(e.id)]=1;}});
+ return xFor(cid).filter(function(e){return e.kind!=="rev"&&xDoDay(e)===date&&!seen[String(e.id)];});}
 var NOTE_SRC=[["mail","E-mail"],["reunion","Réunion"],["bulletin","Bulletin"],["oral","À l’oral"],["cahier","Carnet de liaison"],["autre","Autre"]];
 var NOTE_TONE=[["positif","Encouragement"],["mixte","Encouragement et points à travailler"],["travail","Point à travailler"]];
 function notesFor(cid,sharedOnly){return S.notes.filter(function(n){return (n.child===cid||n.child==="tous")&&(!sharedOnly||n.shared);}).sort(function(a,b){return (a.date||"")<(b.date||"")?1:-1;});}
@@ -738,7 +758,7 @@ var TOURS={
  parcours:[[".dossier-hero","Ton parcours","Ton grade, ta promotion et tes semaines tenues."],[".ladder","Ton parcours de l’année","Six grades, de Recrue à Maître. Tu ne perds jamais un grade."],["h2=Mes objectifs","Tes objectifs","Un objectif donné par tes professeurs ou tes parents. Coche-le quand tu l’as tenu cette semaine."],["h2=Messages de mon mentor","Les messages de ton mentor","Les messages que tes parents t’ont adressés, gardés ici."],["h2=Mes sceaux","Tes sceaux","Rares : ton mentor les remet à la main pour un vrai effort."]],
  conseils:[[".tipfilter","Trier les conseils","Organisation, devoirs, révisions, leçons, lecture : choisis ce qui t’intéresse."],[".tips-grid","Les conseils","Conseils de l’Académie, de tes professeurs et de livres sur l’art d’apprendre."]],
  parents:[[".alerts-card","À vérifier","Quand le planning ne trouve pas de place pour un devoir, l’alerte arrive ici, et seulement ici. Les alertes passées sont rangées dans l’historique."],[".ptabs","Quatre onglets","La Vue parents est rangée en quatre onglets : Semaine, Enfants, Retours et conseils, Actions. Un chiffre signale ce qui attend votre réponse."],[".kidcards","Les enfants aujourd’hui","Un coup d’œil sur la journée de chacun. Touchez une carte pour ouvrir sa page."],[".bilan-cta","Le bilan de la semaine","Le dimanche, faites le point en famille : ce qui a marché, ce qui a coincé, la semaine qui vient."],[".ovcard","Avancement de la semaine","Le pourcentage de missions faites, jour par jour et pour chaque enfant."],[".hardcard","Points difficiles","Les missions que les enfants ont notées difficiles, avec un conseil pour vous."],[".methcard","Méthodes de travail","Comment les enfants ont révisé. Une méthode trop passive est signalée."],["#tour-btn","Revoir la visite","L’ampoule relance la visite de chaque écran."]],
- "parents-enfants":[[".pend-ideas","Idées à valider","Les idées proposées par les enfants : choisissez une date, puis acceptez ou refusez."],["h2=Bibliothèque","La bibliothèque","Les livres lus et la lecture en cours de chaque enfant."],["h2=Missions ajoutées","Missions ajoutées à la main","Les devoirs que vous avez saisis vous-même, à venir."],[".seals-card","Sceaux et messages du mentor","Pour corriger ou retirer un sceau ou un message déjà donné."]],
+ "parents-enfants":[[".pend-ideas","Idées à valider","Les idées proposées par les enfants : choisissez une date, puis acceptez ou refusez."],["h2=Bibliothèque","La bibliothèque","Les livres lus et la lecture en cours de chaque enfant."],["h2=Missions ajoutées","Missions ajoutées à la main","Les missions que vous avez saisies vous-même : Modifier ou Supprimer change tout de suite la journée de l’enfant. Les passées sont repliées en bas."],[".seals-card","Sceaux et messages du mentor","Pour corriger ou retirer un sceau ou un message déjà donné."]],
  "parents-retours":[[".notes-card","Retours des professeurs","Les trois plus récents par enfant ; « Voir les autres » déplie la suite."],[".ptips-card","Conseils pour les parents","Un conseil par semaine, et tous les autres dépliables. Les enfants ne les voient pas."],[".tips-card","Conseils de la famille","Ceux que vous avez ajoutés : professeurs, livres de méthode."]],
  "parents-actions":[[".acts","Les actions","Mission, saisie rapide, message du mentor, sceau, retour de professeur, conseil, idée : touchez-en une pour ouvrir son formulaire."]],
  bilan:[[".bilan-kid","Une carte par enfant","Les missions faites par catégorie, et quelques points proposés pour en parler ensemble."],[".bk-more","Le détail","Missions pas cochées, missions difficiles, méthodes, fiertés, semaine prochaine."],[".sunday","Préparer la semaine","Cinq gestes à cocher le dimanche, en famille."]],
@@ -992,6 +1012,27 @@ function renderAlerts(){var al=planAlerts();if(!al.now.length&&!al.past.length)r
  if(al.past.length)h+='<details class="ahist" data-more="ahist"'+(S.open&&S.open.ahist?" open":"")+'><summary>Historique : '+al.past.length+' alerte'+(al.past.length>1?"s":"")+' passée'+(al.past.length>1?"s":"")+'</summary><ul class="alist">'+al.past.map(alertItem).join("")+'</ul></details>';
  return h+'</section>';}
 function goForm(id){if(pTab()!=="actions"){S.afterRender=id;location.hash="#parents/actions";return;}render();var el=document.getElementById(id);if(el)(el.closest("details")||el).scrollIntoView({block:"start"});}
+function renderExtrasParents(){
+ var f=S.xFilter||"",all=S.extras.filter(function(e){return !f||e.child===f||e.child==="tous";});
+ var key=function(e){return xNorm((e.subject||"")+" "+e.text);};
+ var dup=function(e){var k=key(e);return S.extras.some(function(o){return o!==e&&o.child===e.child&&key(o)===k&&Math.abs(dDiff(xDoDay(o),xDoDay(e)))<=3;});};
+ var up=all.filter(function(e){return xDoDay(e)>=TODAY;}).sort(function(a,b){return xDoDay(a)<xDoDay(b)?-1:xDoDay(a)>xDoDay(b)?1:0;});
+ var past=all.filter(function(e){return xDoDay(e)<TODAY;}).sort(function(a,b){return xDoDay(a)<xDoDay(b)?1:-1;});
+ var nd=all.filter(dup).length;
+ function row(e){var c=child(e.child),id=String(e.id),rev=e.kind==="rev";
+  if(String(S.editExtra)===id){var dv=xDoDay(e);
+   return '<form class="xl xedit" data-xform="'+esc(id)+'"><div class="xe-grid"><label>Enfant<select name="child">'+kidOptions(true).replace('value="'+esc(e.child)+'"','value="'+esc(e.child)+'" selected')+'</select></label><label>'+(rev?"Jour de l’épreuve":"Jour où la faire")+'<input name="day" type="date" value="'+esc(dv)+'" required></label><label>Matière<input name="subject" type="text" value="'+esc(e.subject||"")+'"></label><label>Type<select name="kind">'+[["dev","Devoir à faire"],["app","Leçon à apprendre"],["lec","Lecture"],["rev","Évaluation"]].map(function(k){return '<option value="'+k[0]+'"'+(e.kind===k[0]?" selected":"")+'>'+k[1]+'</option>';}).join("")+'</select></label><label class="xe-wide">Consigne<textarea name="text" required>'+esc(e.text)+'</textarea></label></div><div class="nr-btns"><button class="btn mini" type="submit">Enregistrer</button><button class="btn sec mini" type="button" data-act="xedit-cancel">Annuler</button></div></form>';}
+  var cf=S.confirmDel==="x"+id;
+  return '<div class="xl'+(dup(e)?" xdup":"")+'"><span><span class="xl-h"><b>'+esc(c?c.name:"Tous")+'</b> · '+(rev?"épreuve le ":"à faire le ")+esc(fmtDate(xDoDay(e)))+(dup(e)?' <em class="xtag">En double ?</em>':'')+'</span><small>'+esc((e.subject?e.subject+" : ":"")+e.text)+'</small></span><span class="nr-btns"><button class="btn sec mini" data-editx="'+esc(id)+'">Modifier</button><button class="btn sec mini'+(cf?" danger":"")+'" data-delx="'+esc(id)+'">'+(cf?"Confirmer la suppression":"Supprimer")+'</button></span></div>';}
+ var h='<section class="card xcard"><div class="ftitle">'+picto("Devoir",36)+'<h2>Missions ajoutées à la main</h2></div>';
+ h+='<p class="det">Date affichée : le jour où <b>la faire</b> (pour une évaluation : le jour de l’épreuve). Une mission supprimée ou modifiée change tout de suite dans la journée de l’enfant.</p>';
+ if(S.extras.length)h+='<div class="xfilter" role="group" aria-label="Filtrer par enfant">'+[["","Tous les enfants"]].concat(children().map(function(c){return [c.id,c.name];})).map(function(o){return '<button type="button" class="chip'+(f===o[0]?" on":"")+'" aria-pressed="'+(f===o[0])+'" data-xfilter="'+esc(o[0])+'">'+esc(o[1])+'</button>';}).join("")+'</div>';
+ if(nd)h+='<p class="msg err">'+nd+' mission'+(nd>1?"s semblent":" semble")+' en double (même enfant, même consigne, à moins de 3 jours d’écart) : gardez la bonne date et supprimez l’autre.</p>';
+ h+=msgHtml("xlist");
+ h+='<h3 class="sub-h">À venir ('+up.length+')</h3>'+(up.length?'<div class="scrollbox'+(S.editExtra&&up.some(function(e){return String(e.id)===String(S.editExtra);})?" editing":"")+'" tabindex="0" role="region" aria-label="Missions à venir ('+up.length+')">'+up.map(row).join("")+'</div>':'<p class="none">Aucune pour le moment.</p>');
+ if(past.length)h+='<details class="more-notes"'+(S.open&&S.open.xpast?" open":"")+' data-more="xpast"><summary>Passées ('+past.length+')</summary>'+past.map(row).join("")+'</details>';
+ return h+'</section>';
+}
 function renderSealsParents(){
  var h='<section class="card seals-card"><div class="ftitle">'+stampHtml(36,"努")+'<h2>Sceaux et messages du mentor</h2></div><p class="det">Pour corriger ou retirer un sceau ou un message déjà donné. « Modifier » ouvre le formulaire dans l’onglet Actions.</p>';
  function srow(x){return '<div class="xl"><span><span class="xl-h"><b>'+esc((x.title||"")+(x.note?" · "+x.note:""))+'</b></span>'+(x.message?'<small>« '+esc(x.message)+' »</small>':'')+'<small>'+esc(fmtDate(x.date||x.created_at.slice(0,10)))+'</small></span><span class="nr-btns"><button class="btn sec mini" data-editstamp="'+esc(x.id)+'">Modifier</button><button class="btn sec mini'+(S.confirmDel==="s"+x.id?" danger":"")+'" data-delstamp="'+esc(x.id)+'">'+(S.confirmDel==="s"+x.id?"Confirmer la suppression":"Supprimer")+'</button></span></div>';}
@@ -1055,9 +1096,7 @@ function renderParents(noFam){
    var rp=readingParents(c);
    if(!bk.length&&!rp)return '<div class="xl"><span>'+sum+'</span></div>';
    return '<details class="libkid"><summary><span>'+sum+(readingFor(c.id).filter(function(r){return r.status!=="fini";}).length?'<small>· lecture en cours</small>':'')+'</span><span class="lk-more">Voir les livres</span></summary>'+rp+'<ul class="books">'+bk.map(function(b){return '<li><span><b>'+esc(b.title)+'</b>'+(b.author?' · '+esc(b.author):'')+'<small>'+(b.pages?fmtN(+b.pages)+' pages · ':'')+(b.finished?'fini le '+esc(fmtDate(b.finished,{day:"numeric",month:"long"})):'')+'</small></span></li>';}).join("")+'</ul><a class="linkbtn" href="#'+esc(c.id)+'/livres">Ouvrir la bibliothèque de '+esc(c.name)+'</a></details>';}).join("")+'</section>';
-  // liste des ajouts
-  var up=S.extras.filter(function(e){return e.due>=TODAY;});
-  h+='<section class="card"><div class="ftitle">'+picto("Devoir",36)+'<h2>Missions ajoutées à la main</h2></div>'+(up.length?'<p>Date affichée : jour de <b>rendu</b>.</p><button class="btn sec wrapbtn" type="button" id="shift-extras">Dates « à faire » ? Tout décaler d’un jour</button>'+msgHtml("shift"):'')+(up.length?'<div class="scrollbox" tabindex="0" role="region" aria-label="Liste des missions ajoutées ('+up.length+')">'+up.map(function(e){var c=child(e.child);return '<div class="xl"><span><span class="xl-h"><b>'+esc(c?c.name:"Tous")+'</b> · à rendre le '+esc(fmtDate(e.due))+'</span><small>'+esc((e.subject?e.subject+" : ":"")+e.text)+'</small></span><button class="btn sec mini" data-del="'+esc(e.id)+'">Supprimer</button></div>';}).join("")+'</div>'+(up.length>5?'<p class="det">'+up.length+' missions : faites défiler la liste.</p>':''):'<p class="none">Aucune pour le moment.</p>')+'</section>';
+  h+=renderExtrasParents();
   h+=renderSealsParents();
  }
  if(!noFam&&tab==="retours"){
@@ -1200,7 +1239,7 @@ function bindForms(){
  var f;
  if((f=document.getElementById("addhw")))f.addEventListener("submit",function(e){
   e.preventDefault();
-  var dd=val("x-due");var row={child:val("x-child"),due:val("x-sem")==="faire"?addDays(dd,1):dd,subject:val("x-subj")||null,text:val("x-text"),kind:val("x-kind")};
+  var dd=val("x-due");var row={child:val("x-child"),due:(val("x-sem")==="faire"&&val("x-kind")!=="rev")?addDays(dd,1):dd,subject:val("x-subj")||null,text:val("x-text"),kind:val("x-kind")};
   if(DEMO){row.id="demo-"+Date.now();S.extras.push(row);flash("addhw","Ajouté (démo).");return;}
   sb.from("extras").insert(row).select().then(function(r){if(r.error)flash("addhw","Erreur : "+r.error.message,true);else{S.extras.push(r.data[0]);flash("addhw","Devoir ajouté.");}});
  });
@@ -1236,23 +1275,22 @@ function bindForms(){
   f.addEventListener("submit",function(e){e.preventDefault();S.bulk.text=ta.value;S.bulk.sem=val("bulk-sem");S.bulk.items=parseBulk(ta.value,val("bulk-child"),val("bulk-subj"));if(S.bulk.sem==="faire")S.bulk.items.forEach(function(it){it.due=addDays(it.due,1);it.doDay=addDays(it.due,-1);});render();var p=document.getElementById("bulk");if(p)p.scrollIntoView({block:"start"});});
   var sv=document.getElementById("bulk-save");
   if(sv)sv.addEventListener("click",function(){
-   var rows=S.bulk.items.map(function(it,i){var k=document.querySelector('.bulk-keep[data-i="'+i+'"]');var t=document.querySelector('.bulk-kind[data-i="'+i+'"]');return k&&k.checked?{child:it.child,due:it.due,subject:it.subject||null,text:it.text,kind:t?t.value:it.kind}:null;}).filter(Boolean);
+   var rows=S.bulk.items.map(function(it,i){var k=document.querySelector('.bulk-keep[data-i="'+i+'"]');var t=document.querySelector('.bulk-kind[data-i="'+i+'"]');return k&&k.checked?{child:it.child,due:(t&&t.value==="rev"&&it.doDay)?it.doDay:it.due,subject:it.subject||null,text:it.text,kind:t?t.value:it.kind}:null;}).filter(Boolean);
    if(!rows.length){flash("bulk","Aucun devoir coché.",true);return;}
    var done=function(data){S.extras=S.extras.concat(data);S.bulk={text:"",items:null,sem:S.bulk.sem};flash("bulk",rows.length+" devoir"+(rows.length>1?"s":"")+" enregistré"+(rows.length>1?"s":"")+". Ils seront placés dans le planning à la prochaine synchronisation.");};
    if(DEMO){done(rows.map(function(r,i){r.id="demo-"+Date.now()+i;return r;}));return;}
    sb.from("extras").insert(rows).select().then(function(r){if(r.error)flash("bulk","Erreur : "+r.error.message,true);else done(r.data);});
   });
  }
- var shb=document.getElementById("shift-extras");
- if(shb)shb.addEventListener("click",function(){
-  if(!shb.dataset.ok){shb.dataset.ok="1";shb.textContent="Confirmer : décaler "+S.extras.filter(function(e){return e.due>=TODAY;}).length+" devoirs d’un jour";return;}
-  var up=S.extras.filter(function(e){return e.due>=TODAY;});
-  if(DEMO){up.forEach(function(e){e.due=addDays(e.due,1);});flash("shift","Dates décalées (démo).");return;}
-  Promise.all(up.map(function(e){return sb.from("extras").update({due:addDays(e.due,1)}).eq("id",e.id);})).then(function(rs){
-   var bad=rs.filter(function(r){return r.error;})[0];
-   if(bad)flash("shift","Erreur : "+bad.error.message,true);else{up.forEach(function(e){e.due=addDays(e.due,1);});flash("shift","C’est corrigé : relancez « Synchro planning » sur le PC pour mettre le planning à jour.");}
-  });
- });
+ document.querySelectorAll("form[data-xform]").forEach(function(fx){fx.addEventListener("submit",function(e){
+  e.preventDefault();var id=fx.getAttribute("data-xform"),g=function(n){return fx.elements[n].value;};
+  var kind=g("kind"),day=g("day");if(!day)return;
+  var row={child:g("child"),due:kind==="rev"?day:addDays(day,1),subject:g("subject").trim()||null,text:g("text").trim(),kind:kind};
+  if(!row.text)return;
+  var ok=function(x){S.extras=S.extras.map(function(y){return String(y.id)===id?x:y;});S.editExtra=null;flash("xlist","Mission modifiée : la journée de l’enfant est déjà à jour.");};
+  if(DEMO){var old=S.extras.filter(function(y){return String(y.id)===id;})[0]||{};var nx={};for(var k in old)nx[k]=old[k];for(var k2 in row)nx[k2]=row[k2];ok(nx);return;}
+  sb.from("extras").update(row).eq("id",id).select().then(function(r){if(r.error)flash("xlist","Erreur : "+r.error.message,true);else ok(r.data[0]);});
+ });});
  if((f=document.getElementById("kidideaf")))f.addEventListener("submit",function(e){
   e.preventDefault();var cid=e.currentTarget.getAttribute("data-child");
   var row={child:cid,proposed_by:cid,status:"proposee",kind:val("ki-kind"),title:val("ki-title"),detail:val("ki-detail")||null,date:val("ki-date")||null};
@@ -1344,7 +1382,7 @@ function pickWeek(idx){var p=S.plans[idx];if(!p)return;var has=p.data.days.some(
 
 root.addEventListener("click",function(e){
  var hc=e.target.closest&&e.target.closest(".home-card");if(hc&&S.plans){S.day=defaultDay();saveDay(S.day);}
- var t=e.target.closest("[data-ropen],[data-rstart],[data-rdel],[data-rdrop],[data-rfinish],[data-sheet],[data-sheetclose],[data-sheetmode],[data-tipf],[data-edittip],[data-deltip],[data-note2tip],[data-mopen],[data-mtog],[data-mmin],[data-msave],[data-mskip],[data-ideaok],[data-ideano],[data-editnote],[data-delnote],[data-editstamp],[data-delstamp],[data-editmsg],[data-delmsg],[data-rate],[data-rateopen],[data-focus],[data-fclose],[data-fdone],[data-fundo],[data-fnext],[data-cancel],[data-uncancel],[data-delbook],[data-view],[data-day],[data-id],[data-go],[data-week],[data-del],[data-act],[data-delidea]");if(!t)return;
+ var t=e.target.closest("[data-ropen],[data-rstart],[data-rdel],[data-rdrop],[data-rfinish],[data-sheet],[data-sheetclose],[data-sheetmode],[data-tipf],[data-edittip],[data-deltip],[data-note2tip],[data-mopen],[data-mtog],[data-mmin],[data-msave],[data-mskip],[data-ideaok],[data-ideano],[data-editnote],[data-delnote],[data-editstamp],[data-delstamp],[data-editmsg],[data-delmsg],[data-rate],[data-rateopen],[data-focus],[data-fclose],[data-fdone],[data-fundo],[data-fnext],[data-cancel],[data-uncancel],[data-delbook],[data-view],[data-day],[data-id],[data-go],[data-week],[data-act],[data-delidea],[data-editx],[data-delx],[data-xfilter]");if(!t)return;
  if(t&&readingClick(t))return;
  if(t.hasAttribute("data-delidea")){var di=t.getAttribute("data-delidea");var aft=function(){S.ideas=S.ideas.filter(function(x){return String(x.id)!==di;});render();};
   if(DEMO)aft();else sb.from("ideas").delete().eq("id",di).then(function(r){if(!r.error)aft();});return;}
@@ -1412,6 +1450,7 @@ root.addEventListener("click",function(e){
  if(t.getAttribute("data-act")==="kidea-open"){S.ideaOpen=true;render();var kt=document.getElementById("ki-title");if(kt)kt.focus();return;}
  if(t.getAttribute("data-act")==="kidea-close"){S.ideaOpen=false;render();return;}
  if(t.getAttribute("data-act")==="tip-cancel"){S.editTip=null;S.tipDraft=null;S.open=S.open||{};S.open.tipf=false;render();return;}
+ if(t.getAttribute("data-act")==="xedit-cancel"){S.editExtra=null;render();return;}
  if(t.getAttribute("data-act")==="stamp-cancel"){S.editStamp=null;S.open=S.open||{};S.open.stampf=false;render();return;}
  if(t.getAttribute("data-act")==="sensei-cancel"){S.editSensei=null;S.open=S.open||{};S.open.senseif=false;render();return;}
  if(t.getAttribute("data-act")==="note-cancel"){S.editNote=null;S.open=S.open||{};S.open.notef=false;render();return;}
@@ -1419,9 +1458,11 @@ root.addEventListener("click",function(e){
  if(t.getAttribute("data-act")==="book-close"){S.bookOpen=false;render();var ob=document.querySelector('[data-act="book-open"]');if(ob)ob.focus();return;}
  if(t.getAttribute("data-act")==="books-all"){S.bookAll=true;render();return;}
  if(t.hasAttribute("data-act")){sb.auth.signOut().then(function(){location.reload();});return;}
- if(t.hasAttribute("data-del")){var id=t.getAttribute("data-del");
-  var after=function(){S.extras=S.extras.filter(function(x){return String(x.id)!==id;});render();};
-  if(DEMO)after();else sb.from("extras").delete().eq("id",id).then(function(r){if(!r.error)after();});return;}
+ if(t.hasAttribute("data-xfilter")){S.xFilter=t.getAttribute("data-xfilter");S.editExtra=null;S.confirmDel=null;render();return;}
+ if(t.hasAttribute("data-editx")){S.editExtra=t.getAttribute("data-editx");S.confirmDel=null;render();var fx=document.querySelector('form[data-xform]');if(fx){var dt=fx.closest("details");if(dt)dt.open=true;fx.scrollIntoView({block:"center"});var ta=fx.querySelector("textarea");if(ta)ta.focus();}return;}
+ if(t.hasAttribute("data-delx")){var xid=t.getAttribute("data-delx");if(S.confirmDel!=="x"+xid){S.confirmDel="x"+xid;render();var bx=document.querySelector('[data-delx="'+xid+'"]');if(bx)bx.focus();return;}S.confirmDel=null;
+  var afx=function(){S.extras=S.extras.filter(function(x){return String(x.id)!==xid;});if(String(S.editExtra)===xid)S.editExtra=null;flash("xlist","Mission supprimée : elle a disparu de la journée de l’enfant.");};
+  if(DEMO)afx();else sb.from("extras").delete().eq("id",xid).then(function(r){if(r.error)flash("xlist","Erreur : "+r.error.message,true);else afx();});return;}
  if(t.hasAttribute("data-week")){pickWeek(+t.getAttribute("data-week"));return;}
  if(t.hasAttribute("data-go")){S.day=t.getAttribute("data-day");location.hash=t.getAttribute("data-go");return;}
  if(t.hasAttribute("data-view")){S.pmenu=false;var nv=t.getAttribute("data-view");if((location.hash||"").replace("#","")===nv)render();else location.hash=nv;return;}

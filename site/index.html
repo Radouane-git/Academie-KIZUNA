@@ -811,6 +811,23 @@ h2 small.cnt{display:inline;font-weight:400;color:var(--muted);font-size:.85rem;
 .seals-card .nk h4 small.cnt{display:inline;font-weight:400;color:var(--muted)}
 .seals-card .btn.danger{background:#B83E25;color:#fff;border-color:#B83E25}
 @media (max-width:600px){.seals-card .xl{flex-direction:column}}
+.xcard .sub-h{font-family:var(--display);font-size:.95rem;margin:16px 0 6px}
+.xcard .xl{flex-direction:column;align-items:stretch}
+.xcard .xl>span:first-child{flex:1;display:flex;flex-direction:column;gap:2px}
+.xcard .xl>span.nr-btns,.xcard .xedit .nr-btns{display:flex;flex-direction:row;gap:6px;flex-wrap:wrap;flex:none}
+.xcard form.xedit{width:100%;box-sizing:border-box;gap:10px}
+.xe-grid input,.xe-grid select,.xe-grid textarea{width:100%;box-sizing:border-box;min-width:0}
+.xcard .btn.danger{background:#B83E25;color:#fff;border-color:#B83E25}
+.xcard .xdup{background:#FFF4EF}
+.xtag{font-style:normal;font-size:.78rem;font-weight:700;color:#B83E25;border:1px solid #B83E25;border-radius:999px;padding:0 8px;margin-left:4px;white-space:nowrap}
+.xfilter{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.xfilter .chip[aria-pressed="true"]{background:#0D3B45;border-color:#0D3B45;color:#fff}
+.xedit{flex-direction:column;align-items:stretch!important;background:#F6F8F8;padding:10px!important;border-radius:10px}
+.xe-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 12px}
+.xe-grid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.88rem}
+.xcard .scrollbox.editing{max-height:none}
+.xe-grid textarea{min-height:70px}
+@media (max-width:600px){.xfilter .chip{min-height:44px}}
 .dossier-hero{position:relative;overflow:hidden}.dossier-hero>*{position:relative}.dossier-hero>.michi{position:absolute;right:18px;top:6px;font-family:var(--kanji);font-size:6.5rem;line-height:1;opacity:.14;pointer-events:none}
 @media (max-width:600px){.dossier-hero>.michi{font-size:4.5rem;right:12px}}
 @media (max-width:900px){.main-col>.dlegend{order:3}.kid-hero .badges{display:flex;margin-top:6px}.kid-hero .badges span:not(.gname){display:none}}
@@ -893,8 +910,8 @@ details.ptip>span{display:block;margin-top:6px}
 </head>
 <body>
 <div id="root"><p style="padding:2rem;font-family:sans-serif">Chargement de l’Académie…</p></div>
-<script src="config.js?v=0.22.3"></script>
+<script src="config.js?v=0.22.4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=0.22.3"></script>
+<script src="app.js?v=0.22.4"></script>
 </body>
 </html>

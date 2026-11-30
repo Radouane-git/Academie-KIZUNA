@@ -296,7 +296,7 @@ def build_week(cfg: dict, monday: date, data_by_child: dict, extras: list[dict],
         data = data_by_child.get(cid, {"homework": [], "schedule": []})
         same = {cid, child.get("ed_same_as")} | {c["id"] for c in cfg["children"] if c.get("ed_same_as") == cid}
         manual = [x for x in (cancellations or []) if x.get("child") in same or x.get("child") == "tous"]
-        extra_hw = [{"due": e["due"], "subject": e.get("subject") or "", "text": e["text"], "eval": e.get("kind") == "rev", "kind": e.get("kind"), "extra": True}
+        extra_hw = [{"due": e["due"], "subject": e.get("subject") or "", "text": e["text"], "eval": e.get("kind") == "rev", "kind": e.get("kind"), "extra": True, "xid": e.get("id")}
                     for e in extras if e["child"] in (cid, "tous")]
         # doublons : une évaluation saisie à la main pour la même matière et la même date qu'une évaluation de l'ENT
         ed_evals = {(h["due"], norm_label(h.get("subject") or "")) for h in data.get("homework", []) if classify(h) == "eval"}
@@ -422,6 +422,19 @@ def build_week(cfg: dict, monday: date, data_by_child: dict, extras: list[dict],
     return week
 
 
+def xmark(task: dict) -> dict | None:
+    """Bloc venu d'une mission ajoutée à la main : « x » + identifiant et date de rendu de la mission,
+    pour que le site la masque tout de suite si les parents la suppriment ou la modifient (0.22.4)."""
+    src = task.get("src") or {}
+    if not src.get("extra"):
+        return None
+    m = {"x": 1}
+    if src.get("xid") is not None:
+        m["xid"] = src["xid"]
+        m["xdue"] = src.get("due")
+    return m
+
+
 def layout_day(day: Day, cid: str, cfg: dict, chore: str, tomorrow_subjects: list[str]) -> list[dict]:
     B: list[dict] = []
     key = day.d.isoformat()
@@ -461,7 +474,7 @@ def layout_day(day: Day, cid: str, cfg: dict, chore: str, tomorrow_subjects: lis
     if day.school and day.morning_flash and morning:
         t = m("7h20")
         for x in morning:
-            add(t, x["k"], x["l"], x.get("d", ""), {"x": 1} if (x.get("src") or {}).get("extra") else None)
+            add(t, x["k"], x["l"], x.get("d", ""), xmark(x))
             t += max(5, x["min"])
     if day.school and day.school[0] >= m("9h30"):
         add(m("8h00"), "repas", f"Petit-déjeuner (cours à {fmt(day.school[0])})")
@@ -512,7 +525,7 @@ def layout_day(day: Day, cid: str, cfg: dict, chore: str, tomorrow_subjects: lis
             overflow.append(x)      # ne rentre plus avant le dîner : placé après, ou signalé
             continue
         cur = start
-        add(cur, x["k"], x["l"], x.get("d", ""), {"x": 1} if (x.get("src") or {}).get("extra") else None)
+        add(cur, x["k"], x["l"], x.get("d", ""), xmark(x))
         cur += x["min"]
         nxt = next((y for y in normal[n + 1:] if y not in overflow), None)
         if nxt and x["min"] >= 20 and cur + 5 + nxt["min"] <= last_end + 10 and not (wi < len(day.windows) - 1 and cur + nxt["min"] > day.windows[wi][1]):
@@ -582,20 +595,20 @@ def layout_day(day: Day, cid: str, cfg: dict, chore: str, tomorrow_subjects: lis
                 break
             if t + x["min"] > limit:
                 continue
-            add(t, x["k"], x["l"], x.get("d", ""), {"x": 1} if (x.get("src") or {}).get("extra") else None)
+            add(t, x["k"], x["l"], x.get("d", ""), xmark(x))
             t += x["min"]
             overflow.remove(x)
         if t > calm:
             calm = t
             bed = min(bed_max, max(bed, t + 30))
         for x in overflow:   # aucune place ce jour-là : affiché à part, sans horaire
-            add(calm, x["k"], x["l"], x.get("d", ""), dict({"over": 1}, **({"x": 1} if (x.get("src") or {}).get("extra") else {})))
+            add(calm, x["k"], x["l"], x.get("d", ""), dict({"over": 1}, **(xmark(x) or {})))
     # coucher
     late = bed > day.bedtime
     if bedtime:
         x = bedtime[0]
         add(calm, "lec", x["l"] + " (au lit)", (x.get("d", "") + " Lecture calme avant de dormir.").strip(),
-            {"x": 1} if (x.get("src") or {}).get("extra") else None)
+            xmark(x))
     elif not day.sport_evening:
         add(calm, "dodo", "Écrans coupés, temps calme")
     add(bed, "dodo", "Coucher" + (" (22h au plus tard)" if day.sport_evening else " (plus tard ce soir : grosse journée)" if late else ""))

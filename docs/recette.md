@@ -24,6 +24,8 @@ sans toucher aux vraies coches. Compter 10 minutes.
 - [ ] Donner un tampon → visible sur la carte d'élève de l'enfant.
 - [ ] Mot du sensei → visible dans la journée de l'enfant.
 - [ ] Ajouter une mission → visible tout de suite dans « Pour demain ».
+- [ ] Parent → Enfants → Missions ajoutées : date « à faire », « En double ? » ; **Modifier** (date, consigne) et
+  **Supprimer** (confirmation) changent tout de suite la journée de l'enfant ; les missions passées sont dans « Passées ».
 - [ ] Saisie rapide : l'aperçu reconnaît prénoms, dates et matières.
 - [ ] Emploi du temps : **Prof absent** barre le cours, **Rétablir** l'annule.
 

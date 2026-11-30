@@ -91,7 +91,9 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
   - **Avancement de la semaine** : tableau enfant × jour ;
   - **Points difficiles** (missions notées 4 ou 5) et **Méthodes de travail**, chacun avec un « Conseil pour vous » replié.
 - **Enfants** (chiffre rouge = idées à valider) : **Idées proposées** (accepter / refuser), **Bibliothèque des
-  enfants**, **Missions ajoutées à la main** (suppression, « tout décaler d'un jour »), **Sceaux et messages du
+  enfants**, **Missions ajoutées à la main** (0.22.4 : à venir et passées, filtre par enfant, date « à faire », « En double ? »
+  quand la même consigne revient à moins de 3 jours, **Modifier** sur place, **Supprimer** avec confirmation ; la journée de
+  l'enfant change tout de suite, sans attendre la synchro), **Sceaux et messages du
   mentor** (0.22.1 : Modifier ouvre le formulaire prérempli dans Actions ; Supprimer avec confirmation).
 - **Retours et conseils** :
   - **Retours des professeurs** par enfant : les 3 plus récents, puis « Voir les autres retours » (privé / visible
@@ -174,7 +176,8 @@ Le planning est recalculé à chaque synchronisation (7h et 18h). Réglages dans
 - Les dates de l'ENT sont des dates **de rendu** ; un devoir se fait **la veille**
   (pour un lundi : samedi pour l'écrit, dimanche pour l'oral).
 - Les missions ajoutées à la main sont par défaut datées du **jour où les faire** et sont placées **ce jour-là exactement**
-  (jamais plus tôt), sans récitation automatique le lendemain.
+  (jamais plus tôt), sans récitation automatique le lendemain. Une évaluation ajoutée à la main est datée du jour de
+  l'épreuve. Modifiée ou supprimée par un parent, la mission change tout de suite dans la journée de l'enfant (0.22.4).
 - **Évaluation** : préparation sur 3 jours (fiche, exercices, se faire interroger) + 10 minutes le matin même ;
   un DS ajoute une séance.
 - **À apprendre** : apprendre la veille, réciter le lendemain matin.
