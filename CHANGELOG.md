@@ -5,6 +5,21 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.26.1] – 2026-12-02
+
+Correctif et petit ajout, sans bloc SQL.
+- **Bandeau « Journée bouclée » lisible dans toutes les couleurs** : avec Éclair, la phrase « Une journée de plus pour
+  tenir ta semaine. » était écrite en noir sur fond noir. Le titre et la phrase prennent maintenant la couleur de texte
+  adaptée à la couleur du héros (jaune clair sur fond sombre, bleu nuit sur fond clair), de 5,4:1 à 14,2:1.
+  Même correction pour les liens et le jour en cours de « Ma semaine », trop pâles en Éclair (jaune sur blanc).
+- **Recette** : le test de contraste vérifie désormais les écrans des enfants dans les 9 couleurs de héros, toutes
+  missions cochées (la démo n'en utilisait que 3, ce qui avait laissé passer le défaut).
+- **Horaires des vacances** : les jours de vacances scolaires, lever à 9h30 et coucher à 23h30 (« Écrans coupés » à
+  22h45). La veille de la rentrée, le coucher habituel revient ; un jour férié isolé ne change rien. Réglable dans
+  Paramètres → « Vacances et activités » → « Horaires pendant les vacances ». Agit à la synchro suivante.
+  Hors vacances, le planning est strictement identique (vérifié sur 12 semaines).
+- Démo régénérée (la semaine de vacances d'exemple suit les nouveaux horaires).
+
 ## [0.26.0] – 2026-12-01
 
 Étape 5 de la feuille de route : alerte « synchro trop ancienne ».

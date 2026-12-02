@@ -6,7 +6,7 @@ Ils servent avant chaque version importante, en complément de la liste `docs/re
 ```bash
 cd site && python3 -m http.server 8765 &      # le site en local
 python3 tests/recette_mise_en_page.py         # 4 largeurs : débordements, bandeau sur une ligne, zones < 44 px, erreurs JS
-python3 tests/recette_contrastes.py           # contraste du texte (4,5:1, ou 3:1 pour les grands titres)
+python3 tests/recette_contrastes.py           # contraste du texte (4,5:1, ou 3:1 pour les grands titres), puis écrans des enfants dans les 9 couleurs de héros, journée bouclée
 python3 tests/recette_clavier.py              # contour visible à chaque élément atteint avec Tab
 python3 tests/recette_parcours.py             # 30 parcours : Commencer, cocher, livres, sceau, message du mentor, mission (ajouter, modifier, supprimer)…
 ```

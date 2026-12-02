@@ -11,6 +11,8 @@ Règles appliquées (celles du planning fait à la main) :
 - chaque soir : relire les leçons du jour et du lendemain, préparer le sac, une corvée, ranger ;
 - vacances scolaires et jours fériés (0.25) : journée libre, activités retirées sauf celles marquées
   « vacances », mission « Garder le rythme » (20 min) en semaine, relecture et sac la veille de la rentrée.
+- horaires des vacances (0.26.1) : lever et coucher plus tard (« horaires_vacances », par défaut 9h30 et 23h30) ;
+  la veille de la rentrée garde le coucher habituel.
 """
 from __future__ import annotations
 
@@ -111,6 +113,12 @@ class Day:
         late_acts = [a for a in self.acts if a[3] and a[1] >= m("20h00")]
         self.sport_evening = bool(late_acts)
         self.bedtime = m(child.get("bedtime_sport" if self.sport_evening else "bedtime", "21h15"))
+        # vacances scolaires (0.26.1) : lever plus tard ; le coucher plus tard est posé par build_week
+        # (seulement les soirs suivis d'un jour de vacances, jamais la veille de la rentrée)
+        hv = cfg.get("horaires_vacances") or {}
+        self.wake = m(hv.get("lever"), m(VAC_LEVER)) if self.off and self.off.get("k") == "vac" else None
+        self.vac_bed = m(hv.get("coucher"), m(VAC_COUCHER)) if self.wake is not None else None
+        self.vac_night = False
         self.level = child.get("level", "college")
         self.free = self.school is None or self.school[1] <= m("13h00")
         # créneaux de travail
@@ -126,7 +134,7 @@ class Day:
                 start_pm = max(m("13h45"), (self.home or 0) + 75)
                 self.windows.append([start_pm, evening_anchor])
             else:
-                self.windows.append([m("9h15"), m("12h00")])
+                self.windows.append([max(m("9h15"), (self.wake or 0) + 45), m("12h00")])
                 self.windows.append([m("14h30"), evening_anchor])
             self.windows = self.carve(self.windows)
         self.windows = [w for w in self.windows if w[1] - w[0] >= 15]
@@ -345,6 +353,9 @@ def build_week(cfg: dict, monday: date, data_by_child: dict, extras: list[dict],
             o = off.get(d.isoformat())
             if o and o.get("rentree") == (d + timedelta(days=1)).isoformat() and days[d.isoformat()].off:
                 days[d.isoformat()].rentree = o["l"]
+        for dd in days.values():   # soirées de vacances : coucher plus tard, sauf la veille de la rentrée
+            if dd.vac_bed is not None and not dd.rentree and dd.vac_bed > dd.bedtime:
+                dd.bedtime, dd.vac_night = dd.vac_bed, True
         tasks = make_tasks(child, homework, week_days, horizon) + rec_tasks + rhythm_tasks(days, cfg)
         # attribution aux jours
         tasks.sort(key=lambda t: (min(t["prefs"]), {"rev": 0, "dev": 1, "app": 2, "lec": 3}.get(t["k"], 4)))
@@ -456,6 +467,9 @@ def off_label(o: dict) -> str:
     return f"Jour férié · {o['l']}"
 
 
+# horaires des vacances scolaires par défaut (réglables : Paramètres → « Vacances et activités »)
+VAC_LEVER, VAC_COUCHER = "9h30", "23h30"
+
 RYTHME = ("Garder le rythme (20 min)",
           "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. "
           "Un moment fixe, le matin par exemple, puis la journée est libre.")
@@ -539,8 +553,9 @@ def layout_day(day: Day, cid: str, cfg: dict, chore: str, tomorrow_subjects: lis
     if day.school and day.school[0] >= m("9h30"):
         add(m("8h00"), "repas", f"Petit-déjeuner (cours à {fmt(day.school[0])})")
     if not day.school:
-        first_act = day.acts[0][0] if day.acts else m("10h00")
-        add(min(m("8h45"), first_act - 45), "repas", "Lever + petit-déjeuner")
+        wake = day.wake or m("8h45")
+        first_act = day.acts[0][0] if day.acts else wake + 45
+        add(min(wake, first_act - 45), "repas", "Lever + petit-déjeuner")
 
     # activités
     sport_pre = [a for a in day.acts if a[3] and m("16h00") <= a[0] <= m("20h30")]
@@ -657,7 +672,7 @@ def layout_day(day: Day, cid: str, cfg: dict, chore: str, tomorrow_subjects: lis
     calm = bed - 45
     if overflow:
         work_until = m(cfg.get("work_until", "21h30"))
-        bed_max = m(cfg.get("bedtime_max", "22h00"))
+        bed_max = max(m(cfg.get("bedtime_max", "22h00")), day.bedtime)
         limit = max(calm, min(work_until, bed_max - 30))
         t = max(dn + 45, max((m(b["t"]) for b in B if b["k"] in ("repas", "cor") and m(b["t"]) >= dn), default=dn) + 15)
         # d'abord ce qui prépare une évaluation, puis le plus court
@@ -682,7 +697,7 @@ def layout_day(day: Day, cid: str, cfg: dict, chore: str, tomorrow_subjects: lis
             xmark(x))
     elif not day.sport_evening:
         add(calm, "dodo", "Écrans coupés, temps calme")
-    add(bed, "dodo", "Coucher" + (" (22h au plus tard)" if day.sport_evening else " (plus tard ce soir : grosse journée)" if late else ""))
+    add(bed, "dodo", "Coucher" + ("" if day.vac_night else " (22h au plus tard)" if day.sport_evening else " (plus tard ce soir : grosse journée)" if late else ""))
     B.sort(key=lambda b: m(b["t"]))
     return B
 

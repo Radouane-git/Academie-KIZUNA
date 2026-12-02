@@ -113,8 +113,22 @@ def main():
                     check(not any(lbl.startswith("Préparer la semaine") for lbl in labels), f"{k} : « Préparer la semaine » en double la veille de la rentrée")
             else:
                 check(not rythme, f"{k} : rappel de rythme un jour d'école")
-            if planner.m(leo["blocks"][k][-1]["t"]) > planner.m("22h00"):
+            # horaires des vacances (0.26.1) : lever 9h30 au plus tôt, coucher 23h30 les soirs de vacances,
+            # coucher habituel (22h00 au plus tard) la veille de la rentrée et hors vacances
+            bed = planner.m(bl[-1]["t"])
+            vac_night = bool(o) and o["k"] == "vac" and o.get("rentree") != (d + timedelta(days=1)).isoformat()
+            if vac_night:
+                check(bed == planner.m("23h30"), f"{k} : coucher de vacances à {bl[-1]['t']} au lieu de 23h30")
+                check(bl[-1]["l"] == "Coucher", f"{k} : libellé du coucher {bl[-1]['l']!r}")
+            elif bed > planner.m("22h00"):
                 ERRORS.append(f"{k} : coucher après 22h00")
+            if o and o["k"] == "vac":
+                lever = [b for b in bl if b["l"] == "Lever + petit-déjeuner"]
+                check(lever and planner.m(lever[0]["t"]) <= planner.m("9h30"), f"{k} : lever de vacances absent ou après 9h30")
+                first = min((planner.m(b["t"]) for b in bl if b.get("id")), default=None)
+                check(first is None or first >= planner.m(lever[0]["t"]) + 30, f"{k} : mission avant le lever")
+                check(not any(b.get("id") and planner.m(b["t"]) >= bed - 45 for b in bl if b["k"] != "lec"),
+                      f"{k} : mission après « Écrans coupés »")
         n_off5 = sum(1 for i in range(5) if (monday + timedelta(days=i)).isoformat() in off)
         check(bool(week.get("neutral")) == (n_off5 >= 3), f"semaine du {monday} : neutre={week.get('neutral')} avec {n_off5} jours sans cours")
         summary.append(f"{monday} : {n_off5} j. sans cours en semaine · neutre={bool(week.get('neutral'))} · {week.get('vac', '')}")

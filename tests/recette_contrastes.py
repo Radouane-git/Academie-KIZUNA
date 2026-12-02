@@ -16,19 +16,54 @@ document.querySelectorAll('#root *').forEach(e=>{if(e.offsetParent===null&&getCo
  const size=parseFloat(s.fontSize),w=+s.fontWeight;const big=size>=24||(size>=18.66&&w>=700);
  if(r<(big?3:4.5)){const k=(e.className||e.tagName).toString().slice(0,28)+' «'+t.slice(0,22)+'» '+r.toFixed(2);if(!seen.has(k)){seen.add(k);bad.push(k);}}});
 return bad.slice(0,15);}"""
+# Les 9 couleurs de héros (0.26.1) : la démo n'en utilise que 3 ; on rejoue les écrans des enfants avec les 6 autres,
+# toutes les missions cochées pour faire apparaître le bandeau « Journée bouclée » (cas Éclair du 01/12).
+THEME_SETS=[None,["Jade","Ombre","Brasier"],["Émeraude","Éclair","Graphite"],["Lagon","Sakura","Améthyste"]]
+KID_ROUTES=[f"{k}{s}" for k in KIDS for s in ["","/semaine","/equipe","/parcours"]]
+DEMO=json.load(open(__import__("pathlib").Path(__file__).resolve().parent.parent/"site"/"demo.json",encoding="utf-8"))
+def all_done(demo):
+  ids={}
+  for p in demo["plans"]:
+    for ch in p["data"]["children"].values():
+      for bl in (ch.get("blocks") or {}).values():
+        for b in bl:
+          if b.get("id"): ids[b["id"]]=True
+          rel=b.get("rel")
+          if rel:
+            for t,key in (("today","t"),("tomorrow","d")):
+              for x in rel.get(t) or []:
+                if x and str(x).strip(): ids[rel["idp"]+"|"+key+"|"+x]=True
+  return ids
 async def run():
   res={}
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
-    for vp in [(390,844),(1366,900)]:
+    for ts in THEME_SETS:
+     for vp in [(390,844),(1366,900)]:
       ctx=await b.new_context(viewport={"width":vp[0],"height":vp[1]})
       await ctx.add_init_script("for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');"%json.dumps(KEYS))
+      routes=ROUTES
+      if ts:
+        demo=json.loads(json.dumps(DEMO))
+        for c,t in zip(demo["settings"]["famille"]["children"],ts): c["theme"]=t
+        body=json.dumps(demo,ensure_ascii=False)
+        def make(body):
+          async def fulfill(route): await route.fulfill(status=200,content_type="application/json",body=body)
+          return fulfill
+        await ctx.route("**/demo.json*",make(body))
+        await ctx.add_init_script("localStorage.setItem('planning-demo-done',%s);"%json.dumps(json.dumps(all_done(DEMO))))
+        routes=KID_ROUTES
+      tag="" if not ts else "["+"/".join(ts)+"] "
       pg=await ctx.new_page()
       await pg.goto("http://localhost:8765/?demo#accueil"); await pg.wait_for_timeout(1500)
-      for r in ROUTES:
+      for r in routes:
         await pg.evaluate("h=>location.hash=h","#"+r); await pg.wait_for_timeout(400)
         bad=await pg.evaluate(JS)
-        if bad: res[f"{vp[0]} {r}"]=bad
+        if bad: res[f"{tag}{vp[0]} {r}"]=bad
+      if ts:
+        await pg.evaluate("h=>location.hash=h","#"+KIDS[1]); await pg.wait_for_timeout(400)
+        if not await pg.evaluate("()=>!!document.querySelector('.boom small')"):
+          res[f"{tag}{vp[0]} bandeau"]=["« Journée bouclée » absent : test incomplet"]
       await ctx.close()
     await b.close()
   print(json.dumps(res,ensure_ascii=False,indent=0))

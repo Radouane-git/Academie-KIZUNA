@@ -38,7 +38,7 @@ h1,h2{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 h2{font-size:1.02rem;font-weight:800}
 p{margin:.3rem 0 .6rem;text-wrap:pretty}
 small{display:block;color:var(--muted);font-size:.82rem}
-a{color:var(--child)}
+a{color:var(--childfg,var(--child))}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:16px 20px 64px}
 
@@ -117,7 +117,7 @@ a{color:var(--child)}
 .track i{display:block;height:100%;background:var(--child);border-radius:99px;transition:width .3s}
 .track.big{margin:10px 0 6px}
 .boom{margin:10px 0 4px;border-radius:16px;padding:12px;text-align:center;background:var(--acc);background-image:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.22) 0deg 4deg,transparent 4deg 12deg)}
-.boom span{font-family:var(--display);font-weight:900;color:#fff;letter-spacing:.04em;text-shadow:2px 2px 0 var(--ink)}
+.boom span{font-family:var(--display);font-weight:900;color:var(--accfg,#082A31);letter-spacing:.04em}
 .tl{list-style:none;margin:8px 0 0;padding:0}
 .m{display:grid;grid-template-columns:52px 50px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--soft)}
 .m:last-child{border-bottom:0}
@@ -353,7 +353,7 @@ a{color:var(--child)}
 .wrow{display:flex;align-items:center;gap:16px;width:100%;background:none;border:0;border-bottom:1px solid var(--soft);padding:12px 4px;text-align:left;cursor:pointer;border-radius:12px}
 .weeklist li:last-child .wrow{border-bottom:0}
 .wrow:hover{background:var(--soft)}
-.wrow.is-today b{color:var(--child)}
+.wrow.is-today b{color:var(--childfg,var(--child))}
 .wr-txt{flex:1;display:flex;flex-direction:column}
 .wr-txt .acc{font-size:.68rem}
 .chev{font-size:1.6rem;color:var(--muted)}
@@ -824,7 +824,7 @@ h2 small.cnt{display:inline;font-weight:400;color:var(--muted);font-size:.85rem;
 .hero-week{display:flex;flex-direction:column;line-height:1.15}
 .hero-week b{font-family:var(--display);font-weight:900;font-size:1.5rem}
 .hero-week small{opacity:.88}
-.boom small{display:block;color:#082A31;font-weight:700;margin-top:4px}
+.boom small{display:block;color:var(--accfg,#082A31);font-weight:700;margin-top:4px}
 .mentor{border-left:6px solid var(--child)}
 .mt-kick{display:block;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B83E25}
 .mentor h2,.tipday h2{margin:4px 0 6px}
@@ -960,6 +960,6 @@ details.ptip>span{display:block;margin-top:6px}
 <div id="root"><p style="padding:2rem;font-family:sans-serif">Chargement de l’Académie…</p></div>
 <script src="config.js?v=0.23.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=0.26.0"></script>
+<script src="app.js?v=0.26.1"></script>
 </body>
 </html>

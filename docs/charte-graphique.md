@@ -76,6 +76,10 @@ Planches de référence (maquettes validées) : canevas « Identité visuelle du
 
 Règle pour une nouvelle couleur : contraste d'au moins **4,5:1** entre le texte et le fond
 (vérifié avant ajout ; ex. Jade a été foncé à `#14806D` pour cette raison).
+Texte posé **sur la couleur d'accent** (0.26.1) : variable `--accfg`, même règle que le chiffre du bouclier
+(`#FFE58A` si l'accent est sombre, sinon `#082A31`). Couleur du profil utilisée **comme texte sur fond clair** (liens,
+jour en cours dans Semaine) : variable `--childfg` (couleur de texte du héros si son fond est clair, cas Éclair).
+Le test de contraste passe sur les 9 couleurs.
 
 ## 6. Éléments
 
@@ -95,7 +99,8 @@ Règle pour une nouvelle couleur : contraste d'au moins **4,5:1** entre le texte
 - **Pictogrammes « autocollants »** (série 2) : dessin coloré dans un carré blanc arrondi, contour bleu nuit
   et ombre décalée de 2 px. Jeu : Devoir, Réviser, Lecture, Apprendre, Relire, Sac, Corvée, Rangement, Sport,
   Loisir, Repas, Coucher, Parcours (chemin et drapeau, 0.22). Tous à la même taille dans une liste.
-- **Journée bouclée** : bandeau corail à lignes de vitesse, titre blanc ombré, sous-titre `#082A31` (5,4:1).
+- **Journée bouclée** : bandeau couleur d'accent à lignes de vitesse, titre et sous-titre en `--accfg` (0.26.1 ; avant :
+  titre blanc ombré et sous-titre toujours `#082A31`, illisible en Éclair). Contraste de 5,4:1 à 14,2:1 selon la couleur.
 
 ## 7. Accessibilité
 

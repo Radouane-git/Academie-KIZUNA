@@ -276,6 +276,8 @@ function setDiff(id,n){
 }
 function lumHex(h){h=h.replace("#","");var c=[0,2,4].map(function(i){var v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*c[0]+.7152*c[1]+.0722*c[2];}
 function shieldFg(t){return lumHex(t.acc)<.25?"#FFE58A":"#082A31";}
+/* couleur du profil utilisée comme texte sur fond clair (liens, jour en cours) : la couleur de texte du héros si le fond du héros est clair (Éclair) */
+function childFg(t){return lumHex(t.bg)>.35?t.txt:t.bg;}
 var DEFAULT_THEMES=["Lagon","Sakura","Améthyste","Émeraude","Brasier","Éclair"];
 function themeName(c){if(!c)return (S.fam&&S.fam.parents_theme)||"Graphite";var i=children().indexOf(c);return (c.theme&&THEMES[c.theme])?c.theme:DEFAULT_THEMES[i%DEFAULT_THEMES.length];}
 function theme(c){return THEMES[themeName(c)];}
@@ -872,7 +874,7 @@ function render(){
  if(!S.fam){root.innerHTML='<div class="wrap">'+topbar("parents")+renderParents(true)+footer()+'</div>';bindForms();return;}
  var v=curView();var c=child(v);var t=theme(c);
  var plan=planOf(S.day);
- var h='<div class="wrap'+(c?" kid":"")+'" style="--child:'+t.bg+';--acc:'+t.acc+';--ctxt:'+t.txt+'">';
+ var h='<div class="wrap'+(c?" kid":"")+'" style="--child:'+t.bg+';--acc:'+t.acc+';--accfg:'+shieldFg(t)+';--childfg:'+childFg(t)+';--ctxt:'+t.txt+'">';
  h+=topbar(v);
  h+=offBar();
  if(S.msg.global)h+='<p class="msg'+(S.msg.global.e?" err":"")+'" role="status">'+esc(S.msg.global.t)+'</p>';
@@ -1311,7 +1313,9 @@ function vacForm(){var f=S.fam||{},z=String(f.zone_vacances||"C").toUpperCase(),
  children().forEach(function(c){(c.activities||[]).forEach(function(a,i){any=true;var id="vac-"+c.id+"-"+i;
   h+='<label class="chkline" for="'+esc(id)+'"><input type="checkbox" id="'+esc(id)+'" data-vacact="'+esc(c.id)+'|'+i+'"'+(a.vacances?" checked":"")+'><span><b>'+esc(c.name)+'</b> · '+esc(a.label||"Activité")+' · '+esc(JOURS[+a.wd]||"")+' '+esc(a.start||"")+'</span></label>';});});
  if(!any)h+='<p class="det">Aucune activité enregistrée.</p>';
- h+='</fieldset><div class="btnrow"><button class="btn" type="submit">Enregistrer</button></div>'+msgHtml("vac")+'</form>';
+ var hv=f.horaires_vacances||{};
+ h+='</fieldset><fieldset class="kidver"><legend>Horaires pendant les vacances</legend><p class="det">Pour tous les enfants, les jours de vacances scolaires (pas les jours fériés isolés). La veille de la rentrée, le coucher habituel revient.</p><div class="cols two"><label for="vac-lever">Lever<input id="vac-lever" type="text" inputmode="text" placeholder="9h30" value="'+esc(hv.lever||"9h30")+'"></label><label for="vac-coucher">Coucher<input id="vac-coucher" type="text" inputmode="text" placeholder="23h30" value="'+esc(hv.coucher||"23h30")+'"></label></div></fieldset>';
+ h+='<div class="btnrow"><button class="btn" type="submit">Enregistrer</button></div>'+msgHtml("vac")+'</form>';
  return h;}
 function wxForm(){var m=(S.fam||{}).meteo||{};
  var h='<form class="card f" id="wxf"><h2>Météo du lendemain</h2><p>Affichée près de « Préparer le sac de demain ». Indiquez le <b>centre du département</b>, pas votre commune. Ces coordonnées restent dans vos réglages, jamais sur GitHub. Source : Open-Meteo (gratuit, sans compte).</p>';
@@ -1375,6 +1379,10 @@ function bindForms(){
  var f;
  if((f=document.getElementById("vacf")))f.addEventListener("submit",function(e){e.preventDefault();
   var v=JSON.parse(JSON.stringify(S.fam||{}));v.zone_vacances=val("vac-zone")||"C";
+  var hv={},bad=false;[["lever","vac-lever","9h30"],["coucher","vac-coucher","23h30"]].forEach(function(x){var t=(val(x[1])||"").trim()||x[2],mm=t.match(/^(\d{1,2})\s*[h:]\s*(\d{2})?$/i);if(!mm||+mm[1]>23||+(mm[2]||0)>59){bad=true;return;}hv[x[0]]=(+mm[1])+"h"+(mm[2]||"00");});
+  if(bad){flash("vac","Heure non comprise : écrivez-la comme 9h30 ou 23h30.",true);return;}
+  if(parseInt(hv.coucher,10)<20){flash("vac","Le coucher doit être le soir (entre 20h00 et 23h59).",true);return;}
+  v.horaires_vacances=hv;
   [].forEach.call(document.querySelectorAll("[data-vacact]"),function(x){var p=x.getAttribute("data-vacact").split("|"),c=(v.children||[]).filter(function(k){return k.id===p[0];})[0];var a=c&&(c.activities||[])[+p[1]];if(!a)return;if(x.checked)a.vacances=true;else delete a.vacances;});
   saveFam(v,"vac","Enregistré. Le planning en tiendra compte à la prochaine synchro.");});
  if((f=document.getElementById("wxf"))){f.addEventListener("submit",function(e){e.preventDefault();
