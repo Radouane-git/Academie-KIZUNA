@@ -86,8 +86,8 @@ def main():
             "ines": {"homework": hw_c, "schedule": schedule(COLLEGE, monday)},
             "sarah": {"homework": hw_l, "schedule": schedule(LYCEE, monday)}}
     extras = [{"id": "x1", "child": "sarah", "due": (monday + timedelta(days=2)).isoformat(), "subject": "Anglais", "text": "Apprendre le vocabulaire de la leçon 5", "kind": "app"},
-              {"id": "x2", "child": "leo", "due": (monday + timedelta(days=3)).isoformat(), "subject": "Maths", "text": "Exercices 4 à 7 page 52", "kind": "dev"},
-              {"id": "x3", "child": "leo", "due": (monday + timedelta(days=2)).isoformat(), "subject": "Maths", "text": "Exercices 4 à 7 page 52", "kind": "dev"}]
+              {"id": "x2", "child": "leo", "due": (monday + timedelta(days=5)).isoformat(), "subject": "Maths", "text": "Exercices 4 à 7 page 52", "kind": "dev"},
+              {"id": "x3", "child": "leo", "due": (monday + timedelta(days=5)).isoformat(), "subject": "Maths", "text": "Exercices 4 à 7 page 52", "kind": "dev"}]
     # trois semaines : la précédente (pour les semaines tenues), celle en cours, la suivante
     prev_monday = monday - timedelta(days=7)
     # semaine précédente : des vacances d'exemple (0.25), sans cours ni devoirs ; rentrée le lundi de la semaine en cours

@@ -129,6 +129,30 @@ async def run():
     await pg.locator("#bulk button[type=submit]").click(); await pg.wait_for_timeout(500)
     rows=await pg.locator("#bulk tbody tr").count()
     ok("Saisie rapide : aperçu reconnaît 3 missions", rows==3, rows)
+    # 0.26.2 : exemple en filigrane et matière « M. X. - Français » gardée entière
+    ph=await pg.get_attribute("#bulk-text","placeholder") or ""
+    ok("Saisie rapide : exemple en filigrane avec « M. X. - Français »", "M. X. - Français : Recopier" in ph)
+    await pg.fill("#bulk-text","Léo\n* lundi 30/11; M. X. - Français : Recopier le verbe n°24 : acheter\n* mardi 01/12; M. X. - Maths : Exercices 3 et 4 page 52")
+    await pg.locator("#bulk button[type=submit]").click(); await pg.wait_for_timeout(500)
+    cells=[await pg.locator("#bulk tbody tr td:nth-child(4)").nth(i).inner_text() for i in range(await pg.locator("#bulk tbody tr").count())]
+    ok("Saisie rapide : matière « M. X. - Français » entière, consigne avec ses « : »", cells==["M. X. - Français : Recopier le verbe n°24 : acheter","M. X. - Maths : Exercices 3 et 4 page 52"], cells)
+    # 0.26.2 : « En double ? » = même enfant, même matière, même consigne, même jour ; défilement gardé
+    await go("parents/enfants")
+    x2=json.load(open("site/demo.json",encoding="utf-8"))["extras"][1]
+    jx=datetime.date.fromisoformat(x2["due"])-datetime.timedelta(days=1)   # jour « à faire » de la mission x2 (Léo)
+    f=lambda d:d.strftime("%d/%m")
+    lignes=["Inès",f"* {f(jx)}; Maths : Exercices 4 à 7 page 52","Léo",f"* {f(jx+datetime.timedelta(days=1))}; Maths : Exercices 4 à 7 page 52","Sarah"]+[f"* {f(jx+datetime.timedelta(days=i))}; Lecture : Lire 10 pages" for i in range(12)]
+    await go("parents/actions"); await openf("bulk")
+    await pg.fill("#bulk-text","\n".join(lignes)); await pg.select_option("#bulk-sem","faire")
+    await pg.locator("#bulk button[type=submit]").click(); await pg.wait_for_timeout(500)
+    await pg.locator("#bulk-save").click(); await pg.wait_for_timeout(600)
+    await go("parents/enfants")
+    flag=await pg.evaluate("()=>[...document.querySelectorAll('.xcard .xl')].filter(r=>r.querySelector('.xtag')).length")
+    ok("En double ? : seulement les 2 missions identiques du même enfant le même jour", flag==2, flag)
+    await pg.evaluate("()=>{const b=document.querySelector('[data-keep=xup]');b.scrollTop=200;}")
+    await pg.locator(".xfilter [data-xfilter='']").click(); await pg.wait_for_timeout(300)   # le filtre redessine l'écran
+    st=await pg.evaluate("()=>document.querySelector('[data-keep=xup]').scrollTop")
+    ok("Missions à venir : la liste ne remonte pas quand l'écran est redessiné", st>=190, st)
     await go("parametres")
     await pg.locator("[data-fold=themesf]>summary").click(); await pg.wait_for_timeout(200)
     await pg.select_option("#th-leo","Jade"); await pg.locator("#themesf button[type=submit]").click(); await pg.wait_for_timeout(500)

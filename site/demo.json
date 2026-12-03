@@ -1799,16 +1799,6 @@
         },
         {
          "t": "18h35",
-         "k": "dev",
-         "l": "Maths : Exercices 4 à 7 page 52",
-         "d": "À faire aujourd’hui (ajouté par les parents).",
-         "id": "leo|2026-12-01|dev|maths-exercices-4-a-7-page-52",
-         "x": 1,
-         "xid": "x3",
-         "xdue": "2026-12-02"
-        },
-        {
-         "t": "19h05",
          "k": "rel",
          "l": "Relire les leçons",
          "rel": {
@@ -1821,20 +1811,20 @@
          }
         },
         {
-         "t": "19h15",
-         "k": "act",
-         "l": "Judo 19h30 – 20h30"
-        },
-        {
-         "t": "19h15",
+         "t": "18h45",
          "k": "org",
          "l": "Préparer le sac de sport + sac de demain",
          "id": "leo|2026-12-01|org|preparer-le-sac-de-sport-sac-de-demain"
         },
         {
-         "t": "19h25",
+         "t": "18h55",
          "k": "repas",
          "l": "Dîner léger avant le sport"
+        },
+        {
+         "t": "19h15",
+         "k": "act",
+         "l": "Judo 19h30 – 20h30"
         },
         {
          "t": "20h45",
@@ -1867,28 +1857,13 @@
         },
         {
          "t": "9h55",
-         "k": "dev",
-         "l": "Maths : Exercices 4 à 7 page 52",
-         "d": "À faire aujourd’hui (ajouté par les parents).",
-         "id": "leo|2026-12-02|dev|maths-exercices-4-a-7-page-52",
-         "x": 1,
-         "xid": "x2",
-         "xdue": "2026-12-03"
-        },
-        {
-         "t": "10h25",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "10h30",
          "k": "app",
          "l": "Français : Apprendre par cœur la leçon sur les propositions subordonnées",
          "d": "Pour jeudi 3. Lire 2 fois, cacher, redire à voix haute.",
          "id": "leo|2026-12-02|app|francais-apprendre-par-cur-la-lecon-sur-"
         },
         {
-         "t": "10h45",
+         "t": "10h10",
          "k": "ran",
          "l": "Grand rangement de la chambre (30 min)",
          "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
@@ -2076,12 +2051,42 @@
         {
          "t": "17h25",
          "k": "dev",
+         "l": "Maths : Exercices 4 à 7 page 52",
+         "d": "À faire aujourd’hui (ajouté par les parents).",
+         "id": "leo|2026-12-04|dev|maths-exercices-4-a-7-page-52",
+         "x": 1,
+         "xid": "x2",
+         "xdue": "2026-12-05"
+        },
+        {
+         "t": "17h55",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "18h00",
+         "k": "dev",
+         "l": "Maths : Exercices 4 à 7 page 52",
+         "d": "À faire aujourd’hui (ajouté par les parents).",
+         "id": "leo|2026-12-04|dev|maths-exercices-4-a-7-page-52#1",
+         "x": 1,
+         "xid": "x3",
+         "xdue": "2026-12-05"
+        },
+        {
+         "t": "18h30",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "18h35",
+         "k": "dev",
          "l": "Piano : travailler le morceau (20 min)",
          "d": "Pour samedi 5.",
          "id": "leo|2026-12-04|dev|piano-travailler-le-morceau-20-min"
         },
         {
-         "t": "18h40",
+         "t": "18h55",
          "k": "rel",
          "l": "Relire les leçons",
          "rel": {
@@ -2094,12 +2099,6 @@
           "tomorrow": [],
           "idp": "leo|2026-12-04|r"
          }
-        },
-        {
-         "t": "18h55",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "leo|2026-12-04|ran|ranger-la-chambre-10-min"
         },
         {
          "t": "19h15",
@@ -2270,8 +2269,7 @@
        ],
        "2026-12-03": [
         "Français : Apprendre par cœur la leçon sur les propositions subordonnées",
-        "Français : Lire le chapitre 3 du roman et faire un résumé de 5 lignes",
-        "Maths : Exercices 4 à 7 page 52"
+        "Français : Lire le chapitre 3 du roman et faire un résumé de 5 lignes"
        ],
        "2026-12-04": [
         "Évaluation – Physique-Chimie : Évaluation sur les atomes et les molécules",
@@ -2280,10 +2278,9 @@
        "2026-12-07": [
         "Anglais : Rédiger 10 lignes sur votre dernier voyage"
        ],
-       "2026-12-02": [
-        "Maths : Exercices 4 à 7 page 52"
-       ],
        "2026-12-05": [
+        "Maths : Exercices 4 à 7 page 52",
+        "Maths : Exercices 4 à 7 page 52",
         "Piano : travailler le morceau (20 min)"
        ]
       },
@@ -5424,7 +5421,7 @@
   {
    "id": "x2",
    "child": "leo",
-   "due": "2026-12-03",
+   "due": "2026-12-05",
    "subject": "Maths",
    "text": "Exercices 4 à 7 page 52",
    "kind": "dev"
@@ -5432,7 +5429,7 @@
   {
    "id": "x3",
    "child": "leo",
-   "due": "2026-12-02",
+   "due": "2026-12-05",
    "subject": "Maths",
    "text": "Exercices 4 à 7 page 52",
    "kind": "dev"
@@ -5440,7 +5437,7 @@
  ],
  "sync": {
   "status": "ok",
-  "ran_at": "2026-12-02T17:05:00",
+  "ran_at": "2026-12-03T17:05:00",
   "message": "Démo : données fictives."
  },
  "ideas": [

@@ -198,7 +198,7 @@ function selectChecks(){
   return sb.from("checks").select("id,difficulty").then(function(r2){if(!r2.error){S.diffMissing=false;return r2;}S.diffMissing=true;return sb.from("checks").select("id");});});}
 function readChecks(rows){S.done={};S.diff={};S.meth={};(rows||[]).forEach(function(x){S.done[x.id]=1;if(x.difficulty)S.diff[x.id]=x.difficulty;if(x.method||x.minutes)S.meth[x.id]={m:(x.method||"").split(",").filter(Boolean),min:x.minutes||null};});}
 function refreshChecks(){if(S.offline||!sb)return;selectChecks().then(function(r){if(!r.error){readChecks(r.data);queueGet().forEach(function(q){if(q.v)S.done[q.id]=1;else delete S.done[q.id];});softRender();saveSnap();}});}
-function softRender(){var a=document.activeElement;if(a&&root.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!a.classList.contains("chk"))return;render();}
+function softRender(){var a=document.activeElement;if(a&&root.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!a.classList.contains("chk"))return;var y=window.scrollY;render();if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);}
 
 /* ------------------------------------------------------------ sauvegarde (0.17) */
 var BK_TABLES=["checks","extras","ideas","stamps","sensei_messages","books","cancellations","teacher_notes","tips","reading","challenges"];
@@ -868,7 +868,7 @@ function tipForm(){
  return h;}
 function renderTipsParents(){
  var fam=S.tips;
- return '<section class="card wide tips-card"><div class="ftitle">'+picto("Conseil",36)+'<h2>Conseils de la famille'+(fam.length?' <small class="cnt">('+fam.length+')</small>':'')+'</h2></div>'+(fam.length?'<div class="scrollbox tips-scroll">'+fam.map(function(t){var c=child(t.child);return '<div class="nrow"><div class="nr-txt"><b>'+esc(t.title)+'</b><small>'+esc(tipSrcLabel({src:t.source_type||"famille",from:t.source||""}))+(t.subject?' · '+esc(t.subject):'')+' · '+esc((t.moments||"general").split(",").map(function(k){return ((t.child==="parents"?PARENT_CTX:MOMENTS).filter(function(m){return m[0]===k;})[0]||["",k])[1];}).join(", "))+' · '+esc(c?c.name:t.child==="parents"?"les parents":"tous")+'</small><p>'+esc(t.body)+'</p></div><div class="nr-btns"><button class="btn sec mini" data-edittip="'+esc(t.id)+'">Modifier</button><button class="btn sec mini" data-deltip="'+esc(t.id)+'">Supprimer</button></div></div>';}).join("")+'</div>':'<p class="none">Ajoutez les conseils des professeurs ou vos fiches de livres de méthode : ils s’affichent dans l’onglet Conseils et au bon moment dans les missions.</p>')+'</section>';}
+ return '<section class="card wide tips-card"><div class="ftitle">'+picto("Conseil",36)+'<h2>Conseils de la famille'+(fam.length?' <small class="cnt">('+fam.length+')</small>':'')+'</h2></div>'+(fam.length?'<div class="scrollbox tips-scroll" data-keep="tips">'+fam.map(function(t){var c=child(t.child);return '<div class="nrow"><div class="nr-txt"><b>'+esc(t.title)+'</b><small>'+esc(tipSrcLabel({src:t.source_type||"famille",from:t.source||""}))+(t.subject?' · '+esc(t.subject):'')+' · '+esc((t.moments||"general").split(",").map(function(k){return ((t.child==="parents"?PARENT_CTX:MOMENTS).filter(function(m){return m[0]===k;})[0]||["",k])[1];}).join(", "))+' · '+esc(c?c.name:t.child==="parents"?"les parents":"tous")+'</small><p>'+esc(t.body)+'</p></div><div class="nr-btns"><button class="btn sec mini" data-edittip="'+esc(t.id)+'">Modifier</button><button class="btn sec mini" data-deltip="'+esc(t.id)+'">Supprimer</button></div></div>';}).join("")+'</div>':'<p class="none">Ajoutez les conseils des professeurs ou vos fiches de livres de méthode : ils s’affichent dans l’onglet Conseils et au bon moment dans les missions.</p>')+'</section>';}
 function footer(){return '<footer class="foot">'+syncLine()+'<a href="#conseils">Conseils</a></footer>';}
 function render(){
  if(!S.fam){root.innerHTML='<div class="wrap">'+topbar("parents")+renderParents(true)+footer()+'</div>';bindForms();return;}
@@ -894,7 +894,9 @@ function render(){
  h+=footer();
  if(c&&S.focus)h+=renderFocus(c);
  h+='</div>';
+ var keep={};[].forEach.call(root.querySelectorAll("[data-keep]"),function(el){keep[el.getAttribute("data-keep")]=[el.scrollTop,el.scrollLeft];});
  root.innerHTML=h;foldForms();bindForms();
+ [].forEach.call(root.querySelectorAll("[data-keep]"),function(el){var k=keep[el.getAttribute("data-keep")];if(k){el.scrollTop=k[0];el.scrollLeft=k[1];}});
  var ttw=document.getElementById("ttw"),ttd=document.getElementById("tt-today");if(ttw&&ttd&&ttw.scrollWidth>ttw.clientWidth)ttw.scrollLeft=Math.max(0,ttd.offsetLeft-50);
  var uc=document.getElementById("u-code");if(uc&&!uc.disabled)uc.focus();
  if(S.tour){var tk=S.tour.k;if(tk!==tourKey())tourEnd();else setTimeout(tourPlace,0);}else tourAuto();
@@ -1085,8 +1087,8 @@ function renderAlerts(){var al=planAlerts();if(!al.now.length&&!al.past.length)r
 function goForm(id){if(pTab()!=="actions"){S.afterRender=id;location.hash="#parents/actions";return;}render();var el=document.getElementById(id);if(el)(el.closest("details")||el).scrollIntoView({block:"start"});}
 function renderExtrasParents(){
  var f=S.xFilter||"",all=S.extras.filter(function(e){return !f||e.child===f||e.child==="tous";});
- var key=function(e){return xNorm((e.subject||"")+" "+e.text);};
- var dup=function(e){var k=key(e);return S.extras.some(function(o){return o!==e&&o.child===e.child&&key(o)===k&&Math.abs(dDiff(xDoDay(o),xDoDay(e)))<=3;});};
+ var key=function(e){return e.child+"|"+(e.kind==="rev"?"rev":"")+"|"+xNorm(e.subject||"")+"|"+xNorm(e.text)+"|"+xDoDay(e);};
+ var dup=function(e){var k=key(e);return S.extras.some(function(o){return o!==e&&key(o)===k;});};
  var up=all.filter(function(e){return xDoDay(e)>=TODAY;}).sort(function(a,b){return xDoDay(a)<xDoDay(b)?-1:xDoDay(a)>xDoDay(b)?1:0;});
  var past=all.filter(function(e){return xDoDay(e)<TODAY;}).sort(function(a,b){return xDoDay(a)<xDoDay(b)?1:-1;});
  var nd=all.filter(dup).length;
@@ -1098,9 +1100,9 @@ function renderExtrasParents(){
  var h='<section class="card xcard"><div class="ftitle">'+picto("Devoir",36)+'<h2>Missions ajoutées à la main</h2></div>';
  h+='<p class="det">Date affichée : le jour où <b>la faire</b> (pour une évaluation : le jour de l’épreuve). Une mission supprimée ou modifiée change tout de suite dans la journée de l’enfant.</p>';
  if(S.extras.length)h+='<div class="xfilter" role="group" aria-label="Filtrer par enfant">'+[["","Tous les enfants"]].concat(children().map(function(c){return [c.id,c.name];})).map(function(o){return '<button type="button" class="chip'+(f===o[0]?" on":"")+'" aria-pressed="'+(f===o[0])+'" data-xfilter="'+esc(o[0])+'">'+esc(o[1])+'</button>';}).join("")+'</div>';
- if(nd)h+='<p class="msg err">'+nd+' mission'+(nd>1?"s semblent":" semble")+' en double (même enfant, même consigne, à moins de 3 jours d’écart) : gardez la bonne date et supprimez l’autre.</p>';
+ if(nd)h+='<p class="msg err">'+nd+' mission'+(nd>1?"s semblent":" semble")+' en double (même enfant, même matière, même consigne, même jour) : gardez-en une et supprimez l’autre.</p>';
  h+=msgHtml("xlist");
- h+='<h3 class="sub-h">À venir ('+up.length+')</h3>'+(up.length?'<div class="scrollbox'+(S.editExtra&&up.some(function(e){return String(e.id)===String(S.editExtra);})?" editing":"")+'" tabindex="0" role="region" aria-label="Missions à venir ('+up.length+')">'+up.map(row).join("")+'</div>':'<p class="none">Aucune pour le moment.</p>');
+ h+='<h3 class="sub-h">À venir ('+up.length+')</h3>'+(up.length?'<div class="scrollbox'+(S.editExtra&&up.some(function(e){return String(e.id)===String(S.editExtra);})?" editing":"")+'" data-keep="xup" tabindex="0" role="region" aria-label="Missions à venir ('+up.length+')">'+up.map(row).join("")+'</div>':'<p class="none">Aucune pour le moment.</p>');
  if(past.length)h+='<details class="more-notes"'+(S.open&&S.open.xpast?" open":"")+' data-more="xpast"><summary>Passées ('+past.length+')</summary>'+past.map(row).join("")+'</details>';
  return h+'</section>';
 }
@@ -1207,12 +1209,12 @@ function renderParents(noFam){
   h+='<label for="x-kind">Type<select id="x-kind"><option value="dev">Devoir à faire</option><option value="app">Leçon à apprendre</option><option value="lec">Lecture</option><option value="rev">Évaluation</option></select></label>';
   h+='<button class="btn" type="submit">Ajouter</button>'+msgHtml("addhw")+'</form>';
   // saisie rapide
-  h+='<form class="card f wide" id="bulk"><div class="ftitle">'+picto("Apprendre",44)+'<h2>Saisie rapide des missions</h2></div><p>Collez la liste telle que vous la recevez : une ligne avec le prénom (ou « tous »), puis une ligne par date et une mission par ligne, sous la forme « Matière : consigne ». Sans prénom dans le texte, choisissez l’enfant ci-dessous. Rien n’est enregistré avant « Enregistrer » sous l’aperçu.</p>';
-  h+='<label for="bulk-text">Missions<textarea id="bulk-text" spellcheck="true" style="min-height:200px" placeholder="Léa&#10;lundi 30/11 :&#10;  * lire 20 pages et faire un résumé de 10 lignes&#10;  * apprendre le vocabulaire&#10;&#10;Tom, Zoé&#10;samedi 05/12 : arabe, lecture + vocabulaire">'+esc(S.bulk.text)+'</textarea></label>';
+  h+='<form class="card f wide" id="bulk"><div class="ftitle">'+picto("Apprendre",44)+'<h2>Saisie rapide des missions</h2></div><p>Collez la liste telle que vous la recevez : une ligne avec le prénom (ou « tous »), puis une ligne par date et une mission par ligne, sous la forme « Matière : consigne ». La matière est tout ce qui précède le premier « : » (ex. « M. X. - Français »). Sans prénom dans le texte, choisissez l’enfant ci-dessous. Rien n’est enregistré avant « Enregistrer » sous l’aperçu.</p>';
+  h+='<label for="bulk-text">Missions<textarea id="bulk-text" spellcheck="true" style="min-height:200px" placeholder="Exemple :&#10;Devoirs de Léa pour la semaine du 30/11 au 06/12 :&#10;* lundi 30/11; M. X. - Français : Recopier le verbe n°24 : acheter&#10;* mardi 01/12; M. X. - Maths : Exercices 3 et 4 page 52&#10;* mercredi 02/12; Lecture : Lire 10 pages&#10;&#10;Tom, Zoé&#10;samedi 05/12 : Arabe : lecture + vocabulaire">'+esc(S.bulk.text)+'</textarea></label>';
   h+='<div class="cols three"><label for="bulk-child">Enfant si aucun prénom n’est écrit<select id="bulk-child"><option value="">—</option>'+kidOptions(true)+'</select></label><label for="bulk-subj">Matière par défaut<input id="bulk-subj" type="text" placeholder="ex. cours du soir"></label><label for="bulk-sem">Les dates indiquent<select id="bulk-sem"><option value="faire"'+(S.bulk.sem!=="rendre"?" selected":"")+'>le jour où le faire</option><option value="rendre"'+(S.bulk.sem==="rendre"?" selected":"")+'>le jour où le rendre</option></select></label></div>';
   h+='<button class="btn sec" type="submit">Voir l’aperçu</button>';
   if(S.bulk.items){
-   if(!S.bulk.items.length)h+='<p class="msg err">'+(S.bulk.noKid?'Aucun prénom trouvé : écrivez le prénom de l’enfant seul sur la première ligne, ou choisissez-le ci-dessus dans « Enfant si aucun prénom n’est écrit ». Un nom de professeur (ex. « M. V. ») ne compte pas comme un prénom.':'Aucune mission reconnue : vérifiez qu’il y a des dates (ex. « lundi 30/11 »).')+'</p>';
+   if(!S.bulk.items.length)h+='<p class="msg err">'+(S.bulk.noKid?'Aucun prénom trouvé : écrivez le prénom de l’enfant seul sur la première ligne, ou choisissez-le ci-dessus dans « Enfant si aucun prénom n’est écrit ». Un nom de professeur (ex. « M. X. ») ne compte pas comme un prénom.':'Aucune mission reconnue : vérifiez qu’il y a des dates (ex. « lundi 30/11 »).')+'</p>';
    else{
     h+='<div class="ovwrap"><table class="ov" style="min-width:640px"><thead><tr><th>Garder</th><th>Enfant</th><th>'+(S.bulk.sem==="faire"?"À faire le":"À rendre le")+'</th><th style="text-align:left">Mission</th><th>Type</th></tr></thead><tbody>';
     S.bulk.items.forEach(function(it,i){var c=child(it.child);h+='<tr><td><input type="checkbox" class="bulk-keep" data-i="'+i+'" checked aria-label="Garder"></td><td>'+esc(c?c.name:"Tous")+'</td><td>'+esc(fmtDate(it.doDay||it.due))+'</td><td style="text-align:left">'+esc((it.subject?it.subject+" : ":"")+it.text)+'</td><td><select class="bulk-kind" data-i="'+i+'" aria-label="Type">'+[["dev","Devoir"],["app","À apprendre"],["lec","Lecture"],["rev","Évaluation"]].map(function(k){return '<option value="'+k[0]+'"'+(k[0]===it.kind?" selected":"")+'>'+k[1]+'</option>';}).join("")+'</select></td></tr>';});
@@ -1343,6 +1345,8 @@ function parseDateIn(line){
  for(var i=0;i<7;i++){var r=new RegExp("^\\W*"+JOURS[i]+"\\b");var mm=r.exec(f);
   if(mm){var dd=new Date(today.getTime());do{dd.setDate(dd.getDate()+1);}while(dd.getDay()!==i);return {date:iso(dd),idx:mm.index,end:mm.index+mm[0].length};}}
  return null;}
+// mots d'une matière, sans compter les initiales (« M. X. ») ni les tirets : « M. X. - Français » = 1 mot
+function subjWords(s){return s.trim().split(/\s+/).filter(function(w){return !/^([A-ZÀ-Ý]\.)+$/.test(w)&&!/^[\-–—]$/.test(w);}).length;}
 function parseBulk(text,defChild,defSubj){
  var kids=children(),items=[],cur=defChild?[defChild]:[],due=null,subj=null,subjIndent=-1;
  text.split(/\r?\n/).forEach(function(raw){
@@ -1366,8 +1370,8 @@ function parseBulk(text,defChild,defSubj){
   var lineSubj=null,parts=line.split(/\s*;\s*/).filter(function(pt){var m0=/^devoirs?\s+(?:(?:de|du|d['’])\s*)?(.+)$/i.exec(pt.trim());if(m0){lineSubj=m0[1].replace(/:\s*$/,"").trim();return false;}return true;});
   parts.forEach(function(part){
    part=part.trim().replace(/^[*\-•·–]+\s*/,"");if(!part)return;
-   var s2=lineSubj||subj||defSubj||"",m=/^([^:]{2,30}?)\s*:\s+(.+)$/.exec(part);
-   if(m&&!/\d/.test(m[1])&&m[1].trim().split(/\s+/).length<=3&&!/^(faire|finir|terminer|lire|relire|apprendre|reviser|rediger|ecrire|preparer|commencer|continuer|recopier|completer)\b/.test(fold(m[1].trim()))){s2=m[1].trim();part=m[2].trim();}
+   var s2=lineSubj||subj||defSubj||"",m=/^([^:]{2,45}?)\s*:\s+(.+)$/.exec(part);
+   if(m&&!/\d/.test(m[1])&&subjWords(m[1])<=3&&!/^(faire|finir|terminer|lire|relire|apprendre|reviser|rediger|ecrire|preparer|commencer|continuer|recopier|completer)\b/.test(fold(m[1].trim()))){s2=m[1].trim();part=m[2].trim();}
    cur.forEach(function(cid){items.push({child:cid,due:due,subject:s2,text:part,kind:guessKind(s2+" "+part)});});
   });
  });

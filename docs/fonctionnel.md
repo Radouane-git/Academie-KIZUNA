@@ -106,7 +106,7 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
   - **Points difficiles** (missions notées 4 ou 5) et **Méthodes de travail**, chacun avec un « Conseil pour vous » replié.
 - **Enfants** (chiffre rouge = idées à valider) : **Idées proposées** (accepter / refuser), **Bibliothèque des
   enfants**, **Missions ajoutées à la main** (0.22.4 : à venir et passées, filtre par enfant, date « à faire », « En double ? »
-  quand la même consigne revient à moins de 3 jours, **Modifier** sur place, **Supprimer** avec confirmation ; la journée de
+  quand le même enfant a la même matière et la même consigne le même jour « à faire » (règle de la 0.26.2), **Modifier** sur place, **Supprimer** avec confirmation ; la journée de
   l'enfant change tout de suite, sans attendre la synchro), **Sceaux et messages du
   mentor** (0.22.1 : Modifier ouvre le formulaire prérempli dans Actions ; Supprimer avec confirmation).
 - **Retours et conseils** :
@@ -123,7 +123,9 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
     (pour un enfant ou tous) ;
   - **Mission** (date « à faire » ou « à rendre », matière, consigne, type) ;
   - **Saisie rapide** de plusieurs missions collées en texte (prénom, puis dates, puis une mission par ligne
-    « Matière : consigne », ou une mission par ligne « date ; devoirs de … ; Matière : consigne » ; sans prénom dans le texte, choisir l'enfant dans la liste ; aperçu, puis « Enregistrer ») ;
+    « Matière : consigne », ou une mission par ligne « date ; devoirs de … ; Matière : consigne » ou « date ; M. X. - Français : consigne » ; la matière est tout ce qui précède le
+    premier « : », initiales et tiret compris, et la consigne garde ses propres « : » (0.26.2) ; exemple en filigrane dans la
+    zone de saisie ; sans prénom dans le texte, choisir l'enfant dans la liste ; aperçu, puis « Enregistrer ») ;
   - **Idée de loisir ou de sortie** (datée ou non) ;
   - **Coup de pouce** (0.23) : fait monter un enfant au grade suivant (les semaines manquantes sont accordées), après
     confirmation ; « Annuler le dernier coup de pouce » ; historique dans `grade_boosts` (réglages de la famille) ;

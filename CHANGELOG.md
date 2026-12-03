@@ -5,6 +5,21 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.26.2] – 2026-12-03
+
+Correctif, sans bloc SQL.
+- **Saisie rapide : la matière « M. X. - Français » est gardée entière.** La matière est désormais tout ce qui précède
+  le premier « : » (initiales et tiret compris) ; la consigne garde ses propres « : » (« Recopier le verbe n°24 : acheter »).
+  Un exemple complet s'affiche en filigrane dans la zone de saisie. Le format « devoirs de M. X.; Français : … » reste accepté.
+- **Lignes « M. » dans « Pour demain »** : le planificateur coupait le texte à la première phrase et prenait le point de
+  « M. » pour une fin de phrase. Il ne coupe plus après une initiale ni une abréviation (« M. », « Mme », « p. », « ex. »).
+  Agit à la synchro suivante. Rien d'autre ne change dans le planning (vérifié sur 60 jours simulés).
+- **« En double ? »** ne signale plus que deux missions du même enfant, de même matière, de même consigne et du même
+  jour « à faire ». Une lecture répétée chaque jour, ou la même mission donnée à deux enfants, n'est plus signalée.
+- **Missions ajoutées à la main** : la liste « À venir » ne remonte plus toute seule quand l'écran se met à jour
+  (par exemple quand un enfant coche une mission sur un autre appareil). Même chose pour la liste des conseils.
+- Recette : 4 parcours de plus (45). Démo régénérée (les deux missions en double d'exemple tombent le même jour).
+
 ## [0.26.1] – 2026-12-02
 
 Correctif et petit ajout, sans bloc SQL.

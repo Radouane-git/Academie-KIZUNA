@@ -72,8 +72,19 @@ def norm_label(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
+# abréviations après lesquelles un point ne termine pas la phrase (« M. X. - Français », « p. 52 », « ex. 3 »)
+ABBR = re.compile(r"(?:^|[\s(«\"'’\-])(?:[A-Za-zÀ-ÖØ-öø-ÿ]|Mme|Mlle|MM|Mr|Dr|St|Ste|ex|cf|env|vol|chap|exo|n°)$", re.I)
+
+
 def short_text(text: str, n: int = 70) -> str:
-    t = re.split(r"(?<=[.!?;])\s|\n", text.strip())[0]
+    """Première phrase du texte (coupée à n caractères), sans couper après une initiale ou une abréviation."""
+    t = text.strip().split("\n")[0]
+    for mt in re.finditer(r"[.!?;](?=\s)", t):
+        i = mt.start()
+        if t[i] == "." and ABBR.search(t[:i]):
+            continue
+        t = t[: i + 1]
+        break
     return t if len(t) <= n else t[: n - 1].rstrip() + "…"
 
 

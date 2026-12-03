@@ -24,7 +24,7 @@ sans toucher aux vraies coches. Compter 10 minutes.
 - [ ] Donner un tampon → visible sur la carte d'élève de l'enfant.
 - [ ] Mot du sensei → visible dans la journée de l'enfant.
 - [ ] Ajouter une mission → visible tout de suite dans « Pour demain ».
-- [ ] Parent → Enfants → Missions ajoutées : date « à faire », « En double ? » ; **Modifier** (date, consigne) et
+- [ ] Parent → Enfants → Missions ajoutées : date « à faire », « En double ? » (seulement même enfant, même matière, même consigne, même jour) ; la liste « À venir » ne remonte pas toute seule ; **Modifier** (date, consigne) et
   **Supprimer** (confirmation) changent tout de suite la journée de l'enfant ; les missions passées sont dans « Passées ».
 - [ ] Saisie rapide : l'aperçu reconnaît prénoms, dates et matières.
 - [ ] Emploi du temps : **Prof absent** barre le cours, **Rétablir** l'annule.
@@ -43,5 +43,5 @@ sans toucher aux vraies coches. Compter 10 minutes.
 - [ ] Rien de coupé ni de superposé sur un petit téléphone (largeur 360 px), bandeau compris, dans Paramètres aussi.
 
 ## Recette automatique
-Avant une version importante : scripts de `tests/` (mise en page sur 4 largeurs, contrastes sur les 9 couleurs de héros, clavier, 41 parcours
+Avant une version importante : scripts de `tests/` (mise en page sur 4 largeurs, contrastes sur les 9 couleurs de héros, clavier, 45 parcours
 en mode démo). Voir `tests/README.md`.
