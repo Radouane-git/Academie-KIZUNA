@@ -5437,7 +5437,7 @@
  ],
  "sync": {
   "status": "ok",
-  "ran_at": "2026-12-03T17:05:00",
+  "ran_at": "2026-12-05T17:05:00",
   "message": "Démo : données fictives."
  },
  "ideas": [
@@ -5532,12 +5532,24 @@
      {
       "c": "2",
       "t": "Il retrouve son père et prépare son mariage."
+     },
+     {
+      "c": "4",
+      "t": "Fernand et Danglars écrivent une lettre pour le dénoncer."
+     },
+     {
+      "c": "3",
+      "t": "Fernand, jaloux, rôde autour de Mercédès."
      }
     ],
     "passages": [
      {
       "c": "31",
       "t": "L'arrestation pendant le repas de fiançailles : tout bascule."
+     },
+     {
+      "c": "12",
+      "t": "Edmond promet à son père qu'il ne manquera plus de rien."
      }
     ]
    }

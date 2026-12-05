@@ -735,6 +735,17 @@ div.lockhint:not(.card){justify-content:flex-end}
 .sec-cta{background:var(--soft)!important;color:var(--ink)!important;font-size:.95rem!important}
 .books.rp{margin:4px 0 6px}
 @media print{.secnav,.hero{display:none!important}.sheet-view{border:0}}
+/* ===== 0.27.0 : fiche du carnet de lecture ===== */
+.carnet-view .cv-head{border-bottom:2px solid var(--line);padding-bottom:10px;margin-bottom:4px}
+.carnet-view .cv-head h2{margin:2px 0 4px;font-size:1.45rem;line-height:1.2}
+.carnet-view .cv-auth{margin:0;font-size:1.05rem}
+.carnet-view .cv-by{margin:4px 0 0;color:var(--muted);font-style:italic}
+.carnet-view h3{font-family:'Unbounded',sans-serif;font-size:.9rem;margin:18px 0 6px;border-bottom:2px solid var(--line);padding-bottom:4px}
+.carnet-view dt{font-weight:700;margin-top:8px}
+.carnet-view dd{margin:2px 0 0 0;line-height:1.5}
+.bk-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+@page{margin:15mm}
+@media print{.carnet-view{border:0!important;padding:0!important}.carnet-view .kicker{color:#0E5E6F}.carnet-view dt{break-after:avoid}.carnet-view h3{break-after:avoid}}
 /* ===== 0.19.0 : présentation, première passe ===== */
 .ovcard,.hardcard,.methcard{margin-top:16px}
 .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
@@ -960,6 +971,6 @@ details.ptip>span{display:block;margin-top:6px}
 <div id="root"><p style="padding:2rem;font-family:sans-serif">Chargement de l’Académie…</p></div>
 <script src="config.js?v=0.23.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=0.26.2"></script>
+<script src="app.js?v=0.27.0"></script>
 </body>
 </html>

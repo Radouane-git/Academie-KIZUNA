@@ -5,6 +5,21 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.27.0] – 2026-12-05
+
+Nouveauté (évolution E5 du backlog), sans bloc SQL.
+- **Fiche du carnet de lecture** : dans Livres, le bouton « Lire mon carnet » affiche tout le carnet d'un livre comme
+  une fiche à relire, sans boutons de saisie. En-tête : titre du livre, auteur, « Fiche rédigée par [prénom] ».
+  Les résumés de chapitres sont rangés par numéro de chapitre et les passages clés par numéro de page, même s'ils ont
+  été notés dans le désordre (un élément sans numéro, comme « Prologue », garde sa place dans l'ordre de saisie).
+  « Modifier » rouvre le carnet. Une fois le livre fini, le bouton « Mon carnet » reste à côté de « Ma fiche de lecture ».
+- **Imprimer, enregistrer en PDF ou en Word**, un livre à la fois. Impression sur fond blanc, sans menus ni boutons,
+  avec marges ; le PDF passe par la fenêtre d'impression du navigateur (« Enregistrer au format PDF ») ; le fichier
+  Word (« Carnet - [titre] - [prénom].doc ») est fabriqué par le site, sans bibliothèque ajoutée, et s'ouvre dans Word
+  ou LibreOffice.
+- Visite guidée « Livres » : une étape de plus. Recette : nouveau script `tests/recette_carnet.py` (24 vérifications,
+  téléphone et ordinateur). Démo : chapitres et passages du carnet d'exemple saisis dans le désordre.
+
 ## [0.26.2] – 2026-12-03
 
 Correctif, sans bloc SQL.

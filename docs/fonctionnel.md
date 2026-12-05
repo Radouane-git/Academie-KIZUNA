@@ -170,7 +170,7 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
 - Couleurs : École ; Cours et soutien (toute activité non sportive) ; Sport (`sport: true` ou libellé sportif).
 - Les cours consécutifs de la même matière forment un seul bloc.
 
-## 4 sexies. Carnet et fiche de lecture (0.18)
+## 4 sexies. Carnet et fiche de lecture (0.18, fiche du carnet 0.27)
 
 - Bibliothèque → « Je commence un livre » : un livre en cours avec son carnet (époque, narrateur, personnages, lieux,
   résumé des chapitres, passages clés). Plusieurs livres en cours possibles ; « Abandonner ce livre » le retire.
@@ -179,6 +179,11 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
   remplis (titre et genre ; narrateur et résumé ; personnage et but ; lieux et époque ; trois raisons).
 - Les parents voient les livres en cours, le nombre de notes du carnet et l'avancement de la fiche.
 - Inspirée d'une méthode transmise par une professeure de français (reformulée).
+- **Fiche du carnet (0.27.0)** : « Lire mon carnet » (livre en cours) ou « Mon carnet » (livre fini) affiche le carnet
+  d'un livre sans boutons : en-tête (titre, auteur, « Fiche rédigée par [prénom] »), puis époque et narrateur, résumé
+  des chapitres trié par numéro, personnages, lieux, passages clés triés par page (sans numéro : ordre de saisie).
+  Boutons Imprimer, Enregistrer en PDF (impression du navigateur) et Enregistrer en Word (fichier .doc fabriqué par le
+  site). Un livre à la fois. Les parents passent par l'espace de l'enfant (pas de bouton dans l'espace Parent).
 
 ## 4 septies. Visites guidées (0.20)
 
