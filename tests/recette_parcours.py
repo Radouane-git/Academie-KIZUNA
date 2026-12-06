@@ -1,11 +1,12 @@
 import asyncio, json, datetime
 from playwright.async_api import async_playwright
+from navigateur import CHROME
 KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
 R=[]
 def ok(name,cond,info=""): R.append(("OK " if cond else "ÉCHEC ")+name+(" — "+str(info) if info else ""))
 async def run():
   async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+    b=await p.chromium.launch(executable_path=CHROME,args=["--no-sandbox"])
     ctx=await b.new_context(viewport={"width":390,"height":844})
     await ctx.add_init_script("if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');localStorage.clear();for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');}"%json.dumps(KEYS))
     pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))

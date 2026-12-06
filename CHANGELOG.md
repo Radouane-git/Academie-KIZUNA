@@ -5,9 +5,9 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
-## [0.27.1] – préversion (non publiée)
+## [0.27.1] – 2026-12-06
 
-Correctif de sécurité, sans bloc SQL, en préversion (`/preview/`). Le site principal ne change pas.
+Correctif de sécurité, sans bloc SQL.
 - **La bibliothèque Supabase est vérifiée par son empreinte** : la balise qui la charge depuis jsDelivr porte
   `integrity` (empreinte SHA-384 de la version 2.45.4), `crossorigin="anonymous"` et `referrerpolicy="no-referrer"`.
   Si le fichier reçu était modifié (CDN piraté), le navigateur refuserait de l'exécuter au lieu de lui donner accès

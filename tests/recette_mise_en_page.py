@@ -1,5 +1,6 @@
 import asyncio, json
 from playwright.async_api import async_playwright
+from navigateur import CHROME
 KIDS=["leo","ines","sarah"]
 ROUTES=["accueil"]+[f"{k}{s}" for k in KIDS for s in ["","/semaine","/edt","/equipe","/livres","/parcours"]]+["parents","parents/enfants","parents/retours","parents/actions","parents/bilan","conseils","parametres"]
 KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
@@ -15,7 +16,7 @@ out.noname=noname.slice(0,5);return out;}"""
 async def run():
   res={}
   async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+    b=await p.chromium.launch(executable_path=CHROME,args=["--no-sandbox"])
     for vp in [(360,740),(390,844),(768,1024),(1366,900)]:
       ctx=await b.new_context(viewport={"width":vp[0],"height":vp[1]})
       await ctx.add_init_script("for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');"%json.dumps(KEYS))

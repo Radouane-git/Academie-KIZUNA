@@ -12,5 +12,7 @@ python3 tests/recette_parcours.py             # 45 parcours : Commencer, cocher,
 python3 tests/recette_carnet.py              # fiche du carnet de lecture : ordre des chapitres et des pages, impression sans boutons, fichier Word (téléphone et ordinateur)
 ```
 
-Chrome est attendu dans `/usr/bin/google-chrome` (à adapter). Vacances et jours fériés : `python3 tests/simulation_vacances.py` (sans réseau). Les autres règles du planning se vérifient à part, en simulant
+Chrome est trouvé tout seul par `tests/navigateur.py` : `/usr/bin/google-chrome` sous Linux, ou les emplacements
+habituels sous Windows (`py -m pip install playwright`, puis `py` à la place de `python3`) ; un autre chemin se donne
+avec la variable `KIZUNA_CHROME`. Les fichiers produits (captures, PDF) vont dans le dossier temporaire du système (`/tmp` sous Linux). Vacances et jours fériés : `python3 tests/simulation_vacances.py` (sans réseau). Les autres règles du planning se vérifient à part, en simulant
 plusieurs semaines avec `scripts/demo_data.py` et `planner.build_week` (voir le skill du projet).

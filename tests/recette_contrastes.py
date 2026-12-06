@@ -1,5 +1,6 @@
 import asyncio, json
 from playwright.async_api import async_playwright
+from navigateur import CHROME
 KIDS=["leo","ines","sarah"]
 ROUTES=["accueil"]+[f"{k}{s}" for k in KIDS for s in ["","/semaine","/edt","/equipe","/livres","/parcours"]]+["parents","parents/enfants","parents/retours","parents/actions","parents/bilan","conseils","parametres"]
 KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
@@ -37,7 +38,7 @@ def all_done(demo):
 async def run():
   res={}
   async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+    b=await p.chromium.launch(executable_path=CHROME,args=["--no-sandbox"])
     for ts in THEME_SETS:
      for vp in [(390,844),(1366,900)]:
       ctx=await b.new_context(viewport={"width":vp[0],"height":vp[1]})

@@ -2,13 +2,14 @@
 # Lancer depuis site/ un serveur : python3 -m http.server 8765, puis : python3 tests/recette_carnet.py [URL]
 import asyncio,json,re,sys
 from playwright.async_api import async_playwright
+from navigateur import CHROME, DOSSIER
 KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
 U=sys.argv[1] if len(sys.argv)>1 else "http://localhost:8765/?demo"
 R=[]
 def ok(n,c,i=""): R.append(("OK " if c else "ÉCHEC ")+n+(" — "+str(i) if i else ""))
 async def run():
  async with async_playwright() as p:
-  b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+  b=await p.chromium.launch(executable_path=CHROME,args=["--no-sandbox"])
   for W,H,tag in [(390,844,"tel"),(1366,900,"pc")]:
    ctx=await b.new_context(viewport={"width":W,"height":H},accept_downloads=True)
    await ctx.add_init_script("if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');localStorage.clear();for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');}"%json.dumps(KEYS))
@@ -16,7 +17,7 @@ async def run():
    await pg.goto(U+"#ines/livres"); await pg.wait_for_timeout(1500)
    btn=pg.locator("[data-rcarnet]:has-text('Lire mon carnet')")
    ok(tag+" : bouton « Lire mon carnet »",await btn.count()==1)
-   await pg.screenshot(path=f"/tmp/recette-carnet-{tag}_biblio.png")
+   await pg.screenshot(path=f"{DOSSIER}/recette-carnet-{tag}_biblio.png")
    await btn.click(); await pg.wait_for_timeout(500)
    t=await pg.locator(".carnet-view").inner_text()
    ok(tag+" : en-tête titre/auteur/rédigé par","Monte-Cristo" in t and "Alexandre Dumas" in t and "Fiche rédigée par Inès" in t)
@@ -25,7 +26,7 @@ async def run():
    ok(tag+" : chapitres dans l'ordre",ch==["Chapitre 1","Chapitre 2","Chapitre 3","Chapitre 4"],ch)
    ok(tag+" : passages dans l'ordre",pa==["Page 12","Page 31"],pa)
    ok(tag+" : aucun bouton dans la fiche",await pg.locator(".carnet-view button").count()==0)
-   await pg.screenshot(path=f"/tmp/recette-carnet-{tag}_fiche.png",full_page=True)
+   await pg.screenshot(path=f"{DOSSIER}/recette-carnet-{tag}_fiche.png",full_page=True)
    async with pg.expect_download() as dl: await pg.locator("[data-carnetword]").click()
    d=await dl.value; fn=d.suggested_filename; path=await d.path(); body=open(path,encoding="utf-8-sig").read()
    ok(tag+" : Word téléchargé",fn=="Carnet - Le Comte de Monte-Cristo version abrégée - Inès.doc",fn)
@@ -34,7 +35,7 @@ async def run():
    await pg.emulate_media(media="print")
    ok(tag+" : à l'impression, pas de boutons visibles",await pg.locator("button:visible").count()==0, await pg.locator("button:visible").count())
    await pg.emulate_media(media="screen")
-   if tag=="pc": await pg.pdf(path="/tmp/recette-carnet-impression.pdf",format="A4",print_background=True)
+   if tag=="pc": await pg.pdf(path=f"{DOSSIER}/recette-carnet-impression.pdf",format="A4",print_background=True)
    await pg.locator("[data-rcarnetedit]").click(); await pg.wait_for_timeout(400)
    ok(tag+" : Modifier rouvre le carnet",await pg.locator(".read-card form[data-rform=chapitres]").count()==1)
    # livre fini : bouton Mon carnet dans la liste
