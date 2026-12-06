@@ -153,6 +153,10 @@ Marqueurs : `x` (mission ajoutée à la main), `over` (pas de place avant le cou
 - La synchro dépend du PC de la maison (allumé au moins une fois par jour ; la tâche est rattrapée au démarrage).
 - Supabase gratuit met en pause un projet inactif 7 jours : la synchro quotidienne l'en empêche.
 - Hors ligne (0.17) : lecture des données de la dernière ouverture (copie `kizuna-snap` dans le navigateur) et coches mises en file (`kizuna-queue`) ; les formulaires demandent le réseau.
+- Bibliothèque Supabase (0.27.1) : chargée depuis jsDelivr avec une empreinte `integrity` (SHA-384) et
+  `crossorigin="anonymous"`. Changer de version de Supabase = recalculer l'empreinte
+  (`curl -s <adresse> | openssl dgst -sha384 -binary | openssl base64 -A`), sinon le script est refusé et l'appli
+  ne démarre plus. Le service worker ne sert jamais une copie opaque à cette demande.
 
 ## 5. Évolution prévue
 

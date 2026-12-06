@@ -5,6 +5,18 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.27.1] – préversion (non publiée)
+
+Correctif de sécurité, sans bloc SQL, en préversion (`/preview/`). Le site principal ne change pas.
+- **La bibliothèque Supabase est vérifiée par son empreinte** : la balise qui la charge depuis jsDelivr porte
+  `integrity` (empreinte SHA-384 de la version 2.45.4), `crossorigin="anonymous"` et `referrerpolicy="no-referrer"`.
+  Si le fichier reçu était modifié (CDN piraté), le navigateur refuserait de l'exécuter au lieu de lui donner accès
+  aux données de la famille. À chaque changement de version de Supabase, l'empreinte doit être recalculée.
+- L'adresse du script reçoit `?sri=1` (même fichier, vérifié octet par octet) : la copie déjà gardée par le mode
+  hors ligne sur les appareils, sans CORS, n'est ainsi jamais réutilisée, ce qui aurait bloqué l'appli sur
+  « Chargement… » à la première ouverture.
+- `sw.js` : une copie « opaque » n'est plus servie à une demande qui exige CORS (sans effet sur le site principal).
+
 ## [0.27.0] – 2026-12-05
 
 Nouveauté (évolution E5 du backlog), sans bloc SQL.
