@@ -2,6 +2,16 @@ import asyncio, json, datetime
 from playwright.async_api import async_playwright
 from navigateur import CHROME
 KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
+# Missions ajoutées de la démo datées par rapport au jour du test (sinon elles vieillissent avec demo.json) :
+# x1 demain, x2 et x3 (le doublon d'exemple) après-demain. Le navigateur reçoit cette démo à la place de site/demo.json.
+AUJ=datetime.date.today()
+DECALE={"x1":1,"x2":2,"x3":2}
+def demo_du_jour():
+  d=json.load(open("site/demo.json",encoding="utf-8"))
+  for e in d.get("extras",[]):
+    if e.get("id") in DECALE: e["due"]=(AUJ+datetime.timedelta(days=DECALE[e["id"]])).isoformat()
+  return d
+DEMO_JSON=json.dumps(demo_du_jour(),ensure_ascii=False)
 R=[]
 def ok(name,cond,info=""): R.append(("OK " if cond else "ÉCHEC ")+name+(" — "+str(info) if info else ""))
 async def run():
@@ -9,6 +19,8 @@ async def run():
     b=await p.chromium.launch(executable_path=CHROME,args=["--no-sandbox"])
     ctx=await b.new_context(viewport={"width":390,"height":844})
     await ctx.add_init_script("if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');localStorage.clear();for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');}"%json.dumps(KEYS))
+    async def demo_route(route): await route.fulfill(status=200,content_type="application/json",body=DEMO_JSON)
+    await ctx.route("**/demo.json*",demo_route)
     pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     U="http://localhost:8765/?demo"
     async def go(h): await pg.evaluate("h=>location.hash=h","#"+h); await pg.wait_for_timeout(500)
@@ -32,9 +44,9 @@ async def run():
     after=await txt(".nextcard")
     ok("La prochaine mission change après « C'est fait »", before!=after)
     cnt0=await txt(".pathcard .cnt, .pathcard header, .pathcard")
-    rings=pg.locator(".pathcard [data-id]")
+    rings=pg.locator(".pathcard .chk[data-id]:not([checked])")   # un vrai rond pas encore coché (pas une pastille de matière)
     n0=await rings.count()
-    await rings.nth(1).click(); await pg.wait_for_timeout(400)
+    await rings.first.click(); await pg.wait_for_timeout(400)
     if await pg.locator("[data-rate]").count(): await pg.locator("[data-rate]").first.click(); await pg.wait_for_timeout(300)
     if await pg.locator("[data-mskip]").count(): await pg.locator("[data-mskip]").first.click(); await pg.wait_for_timeout(300)
     cnt1=await txt(".pathcard")
@@ -139,7 +151,7 @@ async def run():
     ok("Saisie rapide : matière « M. X. - Français » entière, consigne avec ses « : »", cells==["M. X. - Français : Recopier le verbe n°24 : acheter","M. X. - Maths : Exercices 3 et 4 page 52"], cells)
     # 0.26.2 : « En double ? » = même enfant, même matière, même consigne, même jour ; défilement gardé
     await go("parents/enfants")
-    x2=json.load(open("site/demo.json",encoding="utf-8"))["extras"][1]
+    x2=json.loads(DEMO_JSON)["extras"][1]
     jx=datetime.date.fromisoformat(x2["due"])-datetime.timedelta(days=1)   # jour « à faire » de la mission x2 (Léo)
     f=lambda d:d.strftime("%d/%m")
     lignes=["Inès",f"* {f(jx)}; Maths : Exercices 4 à 7 page 52","Léo",f"* {f(jx+datetime.timedelta(days=1))}; Maths : Exercices 4 à 7 page 52","Sarah"]+[f"* {f(jx+datetime.timedelta(days=i))}; Lecture : Lire 10 pages" for i in range(12)]

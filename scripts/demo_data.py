@@ -85,9 +85,11 @@ def main():
     data = {"leo": {"homework": hw_c, "schedule": schedule(COLLEGE, monday)},
             "ines": {"homework": hw_c, "schedule": schedule(COLLEGE, monday)},
             "sarah": {"homework": hw_l, "schedule": schedule(LYCEE, monday)}}
-    extras = [{"id": "x1", "child": "sarah", "due": (monday + timedelta(days=2)).isoformat(), "subject": "Anglais", "text": "Apprendre le vocabulaire de la leçon 5", "kind": "app"},
-              {"id": "x2", "child": "leo", "due": (monday + timedelta(days=5)).isoformat(), "subject": "Maths", "text": "Exercices 4 à 7 page 52", "kind": "dev"},
-              {"id": "x3", "child": "leo", "due": (monday + timedelta(days=5)).isoformat(), "subject": "Maths", "text": "Exercices 4 à 7 page 52", "kind": "dev"}]
+    # missions ajoutées datées par rapport au jour de génération (des dates fixes passeraient vite) :
+    # x1 demain, x2 et son doublon x3 après-demain (la recette des parcours utilise les mêmes écarts)
+    extras = [{"id": "x1", "child": "sarah", "due": (today + timedelta(days=1)).isoformat(), "subject": "Anglais", "text": "Apprendre le vocabulaire de la leçon 5", "kind": "app"},
+              {"id": "x2", "child": "leo", "due": (today + timedelta(days=2)).isoformat(), "subject": "Maths", "text": "Exercices 4 à 7 page 52", "kind": "dev"},
+              {"id": "x3", "child": "leo", "due": (today + timedelta(days=2)).isoformat(), "subject": "Maths", "text": "Exercices 4 à 7 page 52", "kind": "dev"}]
     # trois semaines : la précédente (pour les semaines tenues), celle en cours, la suivante
     prev_monday = monday - timedelta(days=7)
     # semaine précédente : des vacances d'exemple (0.25), sans cours ni devoirs ; rentrée le lundi de la semaine en cours

@@ -5,6 +5,22 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.27.2] – 2026-12-07
+
+Correctif de la recette et de la démo, sans bloc SQL et sans changement visible pour la famille.
+- **Recette des parcours : 2 vérifications fragiles corrigées** (45 parcours sur 45).
+  « Cocher un rond fait bouger le compteur » visait le 2ᵉ élément cliquable de la carte « Le chemin du jour » : quand
+  « Relire les leçons » et ses pastilles de matières venaient avant, le test cliquait une pastille. Il vise désormais
+  le premier vrai rond pas encore coché.
+  « Missions ajoutées : date « à faire » et doublon signalé » dépendait des dates fixes de `site/demo.json` : une fois
+  passées, les missions d'exemple quittaient « À venir ». Le test date maintenant ces missions par rapport au jour du
+  test (demain, et le doublon d'exemple après-demain), sans modifier le site.
+- **Démo : missions ajoutées datées par rapport au jour de génération** (`scripts/demo_data.py`) : la mission
+  d'exemple de Sarah tombe le lendemain, celle de Léo et son doublon le surlendemain, au lieu de dates calculées depuis
+  le lundi de la semaine, déjà passées en fin de semaine. Démo régénérée : elle couvre la semaine du 7 décembre.
+- **Documentation** : `docs/exploitation.md` décrit la mise en ligne en deux étapes de GitHub Pages (préparation, puis
+  mise en ligne), comment la vérifier avec `gh run list` et que faire si une étape échoue.
+
 ## [0.27.1] – 2026-12-06
 
 Correctif de sécurité, sans bloc SQL.

@@ -117,1515 +117,6 @@
  },
  "plans": [
   {
-   "week_start": "2026-11-23",
-   "data": {
-    "week_start": "2026-11-23",
-    "title": "Du lundi 23 au dimanche 29 novembre 2026",
-    "days": [
-     {
-      "date": "2026-11-23",
-      "wd": 1,
-      "short": "Lun",
-      "num": 23,
-      "long": "Lundi 23 novembre"
-     },
-     {
-      "date": "2026-11-24",
-      "wd": 2,
-      "short": "Mar",
-      "num": 24,
-      "long": "Mardi 24 novembre"
-     },
-     {
-      "date": "2026-11-25",
-      "wd": 3,
-      "short": "Mer",
-      "num": 25,
-      "long": "Mercredi 25 novembre"
-     },
-     {
-      "date": "2026-11-26",
-      "wd": 4,
-      "short": "Jeu",
-      "num": 26,
-      "long": "Jeudi 26 novembre"
-     },
-     {
-      "date": "2026-11-27",
-      "wd": 5,
-      "short": "Ven",
-      "num": 27,
-      "long": "Vendredi 27 novembre"
-     },
-     {
-      "date": "2026-11-28",
-      "wd": 6,
-      "short": "Sam",
-      "num": 28,
-      "long": "Samedi 28 novembre"
-     },
-     {
-      "date": "2026-11-29",
-      "wd": 0,
-      "short": "Dim",
-      "num": 29,
-      "long": "Dimanche 29 novembre"
-     }
-    ],
-    "children": {
-     "leo": {
-      "blocks": {
-       "2026-11-23": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "leo|2026-11-23|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "leo|2026-11-23|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "leo|2026-11-23|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Mettre la table",
-         "id": "leo|2026-11-23|cor|mettre-la-table"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-24": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "leo|2026-11-24|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "leo|2026-11-24|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "leo|2026-11-24|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Débarrasser + lave-vaisselle",
-         "id": "leo|2026-11-24|cor|debarrasser-lave-vaisselle"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-25": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "leo|2026-11-25|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "10h35",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "10h40",
-         "k": "ran",
-         "l": "Grand rangement de la chambre (30 min)",
-         "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
-         "id": "leo|2026-11-25|ran|grand-rangement-de-la-chambre-30-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "leo|2026-11-25|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Aider à préparer le dîner",
-         "id": "leo|2026-11-25|cor|aider-a-preparer-le-diner"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-26": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "leo|2026-11-26|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "leo|2026-11-26|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "leo|2026-11-26|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Mettre la table",
-         "id": "leo|2026-11-26|cor|mettre-la-table"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-27": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "dev",
-         "l": "Piano : travailler le morceau (20 min)",
-         "d": "Pour samedi 28.",
-         "id": "leo|2026-11-27|dev|piano-travailler-le-morceau-20-min"
-        },
-        {
-         "t": "10h35",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "10h40",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "leo|2026-11-27|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "leo|2026-11-27|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "leo|2026-11-27|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Débarrasser + lave-vaisselle",
-         "id": "leo|2026-11-27|cor|debarrasser-lave-vaisselle"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-28": [
-        {
-         "t": "9h15",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "9h45",
-         "k": "act",
-         "l": "Football 10h00 – 12h00"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "leo|2026-11-28|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "14h30",
-         "k": "cor",
-         "l": "Changer les draps + aspirateur dans la chambre",
-         "id": "leo|2026-11-28|cor|changer-les-draps-aspirateur-dans-la-cha"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Aider à préparer le dîner",
-         "id": "leo|2026-11-28|cor|aider-a-preparer-le-diner"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-29": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "leo|2026-11-29|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "rel",
-         "l": "Relire les leçons de la rentrée",
-         "rel": {
-          "today": [],
-          "tomorrow": [
-           "Technologie",
-           "Histoire-Géo",
-           "Français",
-           "Espagnol",
-           "Anglais"
-          ],
-          "idp": "leo|2026-11-29|r"
-         }
-        },
-        {
-         "t": "18h55",
-         "k": "org",
-         "l": "Préparer le sac de la rentrée (15 min)",
-         "d": "Demain, c’est la rentrée : agenda EcoleDirecte, devoirs pour demain, trousse complète, affaires de sport si besoin.",
-         "id": "leo|2026-11-29|org|preparer-le-sac-de-la-rentree-15-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Mettre la table",
-         "id": "leo|2026-11-29|cor|mettre-la-table"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "20h30",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "21h15",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ]
-      },
-      "due": {
-       "2026-11-28": [
-        "Piano : travailler le morceau (20 min)"
-       ]
-      },
-      "evals": [],
-      "school": {
-       "2026-11-23": "Vacances (exemple)",
-       "2026-11-24": "Vacances (exemple)",
-       "2026-11-25": "Vacances (exemple)",
-       "2026-11-26": "Vacances (exemple)",
-       "2026-11-27": "Vacances (exemple)",
-       "2026-11-28": "Vacances (exemple)",
-       "2026-11-29": "Vacances (exemple)"
-      },
-      "lessons": {}
-     },
-     "ines": {
-      "blocks": {
-       "2026-11-23": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "ines|2026-11-23|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "ines|2026-11-23|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "ines|2026-11-23|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Débarrasser + lave-vaisselle",
-         "id": "ines|2026-11-23|cor|debarrasser-lave-vaisselle"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-24": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "ines|2026-11-24|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "ines|2026-11-24|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "ines|2026-11-24|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Aider à préparer le dîner",
-         "id": "ines|2026-11-24|cor|aider-a-preparer-le-diner"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-25": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "ines|2026-11-25|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "10h35",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "10h40",
-         "k": "ran",
-         "l": "Grand rangement de la chambre (30 min)",
-         "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
-         "id": "ines|2026-11-25|ran|grand-rangement-de-la-chambre-30-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "ines|2026-11-25|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Mettre la table",
-         "id": "ines|2026-11-25|cor|mettre-la-table"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-26": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "ines|2026-11-26|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "ines|2026-11-26|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "ines|2026-11-26|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Débarrasser + lave-vaisselle",
-         "id": "ines|2026-11-26|cor|debarrasser-lave-vaisselle"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-27": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "ines|2026-11-27|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "ines|2026-11-27|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "ines|2026-11-27|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Aider à préparer le dîner",
-         "id": "ines|2026-11-27|cor|aider-a-preparer-le-diner"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-28": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "cor",
-         "l": "Changer les draps + aspirateur dans la chambre",
-         "id": "ines|2026-11-28|cor|changer-les-draps-aspirateur-dans-la-cha"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "ines|2026-11-28|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Mettre la table",
-         "id": "ines|2026-11-28|cor|mettre-la-table"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-29": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "ines|2026-11-29|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "rel",
-         "l": "Relire les leçons de la rentrée",
-         "rel": {
-          "today": [],
-          "tomorrow": [
-           "Technologie",
-           "Histoire-Géo",
-           "Français",
-           "Espagnol",
-           "Anglais"
-          ],
-          "idp": "ines|2026-11-29|r"
-         }
-        },
-        {
-         "t": "18h55",
-         "k": "org",
-         "l": "Préparer le sac de la rentrée (15 min)",
-         "d": "Demain, c’est la rentrée : agenda EcoleDirecte, devoirs pour demain, trousse complète, affaires de sport si besoin.",
-         "id": "ines|2026-11-29|org|preparer-le-sac-de-la-rentree-15-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Débarrasser + lave-vaisselle",
-         "id": "ines|2026-11-29|cor|debarrasser-lave-vaisselle"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "20h30",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "21h15",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ]
-      },
-      "due": {},
-      "evals": [],
-      "school": {
-       "2026-11-23": "Vacances (exemple)",
-       "2026-11-24": "Vacances (exemple)",
-       "2026-11-25": "Vacances (exemple)",
-       "2026-11-26": "Vacances (exemple)",
-       "2026-11-27": "Vacances (exemple)",
-       "2026-11-28": "Vacances (exemple)",
-       "2026-11-29": "Vacances (exemple)"
-      },
-      "lessons": {}
-     },
-     "sarah": {
-      "blocks": {
-       "2026-11-23": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "sarah|2026-11-23|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "sarah|2026-11-23|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "sarah|2026-11-23|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Aider à préparer le dîner",
-         "id": "sarah|2026-11-23|cor|aider-a-preparer-le-diner"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "lec",
-         "l": "Lecture personnelle : 20 pages (au lit)",
-         "d": "Lecture calme avant de dormir.",
-         "id": "sarah|2026-11-23|lec|lecture-personnelle-20-pages-au-lit"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-24": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "sarah|2026-11-24|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "sarah|2026-11-24|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "sarah|2026-11-24|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Mettre la table",
-         "id": "sarah|2026-11-24|cor|mettre-la-table"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "lec",
-         "l": "Lecture personnelle : 20 pages (au lit)",
-         "d": "Lecture calme avant de dormir.",
-         "id": "sarah|2026-11-24|lec|lecture-personnelle-20-pages-au-lit"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-25": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "sarah|2026-11-25|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "10h35",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "10h40",
-         "k": "ran",
-         "l": "Grand rangement de la chambre (30 min)",
-         "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
-         "id": "sarah|2026-11-25|ran|grand-rangement-de-la-chambre-30-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "sarah|2026-11-25|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Débarrasser + lave-vaisselle",
-         "id": "sarah|2026-11-25|cor|debarrasser-lave-vaisselle"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "lec",
-         "l": "Lecture personnelle : 20 pages (au lit)",
-         "d": "Lecture calme avant de dormir.",
-         "id": "sarah|2026-11-25|lec|lecture-personnelle-20-pages-au-lit"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-26": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "sarah|2026-11-26|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "sarah|2026-11-26|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "sarah|2026-11-26|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Aider à préparer le dîner",
-         "id": "sarah|2026-11-26|cor|aider-a-preparer-le-diner"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "lec",
-         "l": "Lecture personnelle : 20 pages (au lit)",
-         "d": "Lecture calme avant de dormir.",
-         "id": "sarah|2026-11-26|lec|lecture-personnelle-20-pages-au-lit"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-27": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "app",
-         "l": "Garder le rythme (20 min)",
-         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
-         "id": "sarah|2026-11-27|app|garder-le-rythme-20-min"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "sarah|2026-11-27|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "sarah|2026-11-27|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Mettre la table",
-         "id": "sarah|2026-11-27|cor|mettre-la-table"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-28": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "10h15",
-         "k": "cor",
-         "l": "Changer les draps + aspirateur dans la chambre",
-         "id": "sarah|2026-11-28|cor|changer-les-draps-aspirateur-dans-la-cha"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "sarah|2026-11-28|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Débarrasser + lave-vaisselle",
-         "id": "sarah|2026-11-28|cor|debarrasser-lave-vaisselle"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "22h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "23h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ],
-       "2026-11-29": [
-        {
-         "t": "9h30",
-         "k": "repas",
-         "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "12h15",
-         "k": "repas",
-         "l": "Déjeuner"
-        },
-        {
-         "t": "12h45",
-         "k": "cor",
-         "l": "Débarrasser la table + lave-vaisselle",
-         "id": "sarah|2026-11-29|cor|debarrasser-la-table-lave-vaisselle"
-        },
-        {
-         "t": "13h00",
-         "k": "rep",
-         "l": "Temps libre"
-        },
-        {
-         "t": "16h00",
-         "k": "rep",
-         "l": "Goûter"
-        },
-        {
-         "t": "18h40",
-         "k": "rel",
-         "l": "Relire les leçons de la rentrée",
-         "rel": {
-          "today": [],
-          "tomorrow": [
-           "Français",
-           "Maths"
-          ],
-          "idp": "sarah|2026-11-29|r"
-         }
-        },
-        {
-         "t": "18h55",
-         "k": "org",
-         "l": "Préparer le sac de la rentrée (15 min)",
-         "d": "Demain, c’est la rentrée : agenda EcoleDirecte, devoirs pour demain, trousse complète, affaires de sport si besoin.",
-         "id": "sarah|2026-11-29|org|preparer-le-sac-de-la-rentree-15-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Aider à préparer le dîner",
-         "id": "sarah|2026-11-29|cor|aider-a-preparer-le-diner"
-        },
-        {
-         "t": "19h30",
-         "k": "repas",
-         "l": "Dîner"
-        },
-        {
-         "t": "20h45",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
-        },
-        {
-         "t": "21h30",
-         "k": "dodo",
-         "l": "Coucher"
-        }
-       ]
-      },
-      "due": {},
-      "evals": [],
-      "school": {
-       "2026-11-23": "Vacances (exemple)",
-       "2026-11-24": "Vacances (exemple)",
-       "2026-11-25": "Vacances (exemple)",
-       "2026-11-26": "Vacances (exemple)",
-       "2026-11-27": "Vacances (exemple)",
-       "2026-11-28": "Vacances (exemple)",
-       "2026-11-29": "Vacances (exemple)"
-      },
-      "lessons": {}
-     }
-    },
-    "notes": [],
-    "off": {
-     "2026-11-23": {
-      "k": "vac",
-      "l": "Vacances (exemple)",
-      "rentree": "2026-11-30"
-     },
-     "2026-11-24": {
-      "k": "vac",
-      "l": "Vacances (exemple)",
-      "rentree": "2026-11-30"
-     },
-     "2026-11-25": {
-      "k": "vac",
-      "l": "Vacances (exemple)",
-      "rentree": "2026-11-30"
-     },
-     "2026-11-26": {
-      "k": "vac",
-      "l": "Vacances (exemple)",
-      "rentree": "2026-11-30"
-     },
-     "2026-11-27": {
-      "k": "vac",
-      "l": "Vacances (exemple)",
-      "rentree": "2026-11-30"
-     },
-     "2026-11-28": {
-      "k": "vac",
-      "l": "Vacances (exemple)",
-      "rentree": "2026-11-30"
-     },
-     "2026-11-29": {
-      "k": "vac",
-      "l": "Vacances (exemple)",
-      "rentree": "2026-11-30"
-     }
-    },
-    "neutral": true,
-    "vac": "Vacances (exemple)",
-    "calendrier": {
-     "zone": "C",
-     "etat": "api",
-     "next": null
-    }
-   },
-   "source": "auto"
-  },
-  {
    "week_start": "2026-11-30",
    "data": {
     "week_start": "2026-11-30",
@@ -1686,66 +177,49 @@
       "blocks": {
        "2026-11-30": [
         {
-         "t": "16h55",
+         "t": "9h30",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "10h15",
+         "k": "app",
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "leo|2026-11-30|app|garder-le-rythme-20-min"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "leo|2026-11-30|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
          "k": "rep",
-         "l": "Goûter + pause sans écran",
-         "d": "Souffler 30 minutes avant de s’y mettre."
+         "l": "Temps libre"
         },
         {
-         "t": "17h25",
-         "k": "rev",
-         "l": "Éducation musicale : faire la fiche de révision",
-         "d": "Éval mardi 1. QCM sur le rythme : apporter la tablette",
-         "id": "leo|2026-11-30|rev|education-musicale-faire-la-fiche-de-rev"
-        },
-        {
-         "t": "18h00",
+         "t": "16h00",
          "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "18h05",
-         "k": "rev",
-         "l": "Éducation musicale : s’entraîner (exercices)",
-         "d": "Éval mardi 1. Refaire des exercices sans la correction, puis corriger.",
-         "id": "leo|2026-11-30|rev|education-musicale-sentrainer-exercices"
+         "l": "Goûter"
         },
         {
          "t": "18h40",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "18h45",
-         "k": "rev",
-         "l": "Éducation musicale : se faire interroger",
-         "d": "Éval mardi 1. Avec Inès ou un parent : 10 questions sur la fiche.",
-         "id": "leo|2026-11-30|rev|education-musicale-se-faire-interroger"
-        },
-        {
-         "t": "19h00",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Technologie",
-           "Histoire-Géo",
-           "Français",
-           "Espagnol",
-           "Anglais"
-          ],
-          "tomorrow": [
-           "Éducation musicale",
-           "Maths"
-          ],
-          "idp": "leo|2026-11-30|r"
-         }
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "leo|2026-11-30|ran|ranger-la-chambre-10-min"
         },
         {
          "t": "19h15",
-         "k": "org",
-         "l": "Préparer le sac de demain",
-         "id": "leo|2026-11-30|org|preparer-le-sac-de-demain"
+         "k": "cor",
+         "l": "Mettre la table",
+         "id": "leo|2026-11-30|cor|mettre-la-table"
         },
         {
          "t": "19h30",
@@ -1753,117 +227,98 @@
          "l": "Dîner"
         },
         {
-         "t": "20h05",
-         "k": "cor",
-         "l": "Débarrasser + lave-vaisselle",
-         "id": "leo|2026-11-30|cor|debarrasser-lave-vaisselle"
-        },
-        {
-         "t": "20h20",
-         "k": "dev",
-         "l": "Maths : Exercices n° 12, 14 et 17 page 62",
-         "d": "Pour mardi 1.",
-         "id": "leo|2026-11-30|dev|maths-exercices-n-12-14-et-17-page-62"
-        },
-        {
-         "t": "21h00",
+         "t": "22h45",
          "k": "dodo",
          "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h30",
+         "t": "23h30",
          "k": "dodo",
-         "l": "Coucher (plus tard ce soir : grosse journée)"
+         "l": "Coucher"
         }
        ],
        "2026-12-01": [
         {
-         "t": "7h20",
-         "k": "rev",
-         "l": "Éducation musicale : relire la fiche (10 min)",
-         "d": "Éval aujourd’hui : un dernier coup d’œil, rien de nouveau.",
-         "id": "leo|2026-12-01|rev|education-musicale-relire-la-fiche-10-mi"
-        },
-        {
-         "t": "17h30",
-         "k": "rep",
-         "l": "Goûter + pause sans écran",
-         "d": "Souffler 30 minutes avant de s’y mettre."
-        },
-        {
-         "t": "18h00",
-         "k": "rev",
-         "l": "Physique-Chimie : faire la fiche de révision",
-         "d": "Éval vendredi 4. Évaluation sur les atomes et les molécules",
-         "id": "leo|2026-12-01|rev|physique-chimie-faire-la-fiche-de-revisi"
-        },
-        {
-         "t": "18h35",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Éducation musicale",
-           "Maths"
-          ],
-          "tomorrow": [],
-          "idp": "leo|2026-12-01|r"
-         }
-        },
-        {
-         "t": "18h45",
-         "k": "org",
-         "l": "Préparer le sac de sport + sac de demain",
-         "id": "leo|2026-12-01|org|preparer-le-sac-de-sport-sac-de-demain"
-        },
-        {
-         "t": "18h55",
-         "k": "repas",
-         "l": "Dîner léger avant le sport"
-        },
-        {
-         "t": "19h15",
-         "k": "act",
-         "l": "Judo 19h30 – 20h30"
-        },
-        {
-         "t": "20h45",
-         "k": "rep",
-         "l": "Douche + collation"
-        },
-        {
-         "t": "21h30",
-         "k": "dodo",
-         "l": "Coucher (22h au plus tard)"
-        }
-       ],
-       "2026-12-02": [
-        {
-         "t": "8h45",
+         "t": "9h30",
          "k": "repas",
          "l": "Lever + petit-déjeuner"
         },
         {
-         "t": "9h15",
-         "k": "rev",
-         "l": "Physique-Chimie : s’entraîner (exercices)",
-         "d": "Éval vendredi 4. Refaire des exercices sans la correction, puis corriger.",
-         "id": "leo|2026-12-02|rev|physique-chimie-sentrainer-exercices"
+         "t": "10h15",
+         "k": "app",
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "leo|2026-12-01|app|garder-le-rythme-20-min"
         },
         {
-         "t": "9h50",
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "leo|2026-12-01|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
+         "k": "rep",
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
+        },
+        {
+         "t": "18h40",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "leo|2026-12-01|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Débarrasser + lave-vaisselle",
+         "id": "leo|2026-12-01|cor|debarrasser-lave-vaisselle"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "22h45",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "23h30",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-02": [
+        {
+         "t": "9h30",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "10h15",
+         "k": "app",
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "leo|2026-12-02|app|garder-le-rythme-20-min"
+        },
+        {
+         "t": "10h35",
          "k": "rep",
          "l": "Pause 5 min"
         },
         {
-         "t": "9h55",
-         "k": "app",
-         "l": "Français : Apprendre par cœur la leçon sur les propositions subordonnées",
-         "d": "Pour jeudi 3. Lire 2 fois, cacher, redire à voix haute.",
-         "id": "leo|2026-12-02|app|francais-apprendre-par-cur-la-lecon-sur-"
-        },
-        {
-         "t": "10h10",
+         "t": "10h40",
          "k": "ran",
          "l": "Grand rangement de la chambre (30 min)",
          "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
@@ -1891,32 +346,6 @@
          "l": "Goûter"
         },
         {
-         "t": "17h00",
-         "k": "act",
-         "l": "Cours de piano 17h00 – 18h00"
-        },
-        {
-         "t": "18h40",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [],
-          "tomorrow": [
-           "Arts plastiques",
-           "Français",
-           "SVT",
-           "Anglais"
-          ],
-          "idp": "leo|2026-12-02|r"
-         }
-        },
-        {
-         "t": "18h55",
-         "k": "org",
-         "l": "Préparer le sac de demain",
-         "id": "leo|2026-12-02|org|preparer-le-sac-de-demain"
-        },
-        {
          "t": "19h15",
          "k": "cor",
          "l": "Aider à préparer le dîner",
@@ -1928,79 +357,52 @@
          "l": "Dîner"
         },
         {
-         "t": "20h30",
-         "k": "lec",
-         "l": "Français : Lire le chapitre 3 du roman et faire un résumé de 5 lignes (au lit)",
-         "d": "Pour jeudi 3.  Lecture calme avant de dormir.",
-         "id": "leo|2026-12-02|lec|francais-lire-le-chapitre-3-du-roman-et-"
+         "t": "22h45",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h15",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-03": [
         {
-         "t": "7h20",
+         "t": "9h30",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "10h15",
          "k": "app",
-         "l": "Réciter à Inès : Français, par cœur la leçon sur les propositions subordonné…",
-         "d": "5 minutes au petit-déjeuner.",
-         "id": "leo|2026-12-03|app|reciter-a-ines-francais-par-cur-la-lecon"
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "leo|2026-12-03|app|garder-le-rythme-20-min"
         },
         {
-         "t": "16h55",
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "leo|2026-12-03|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
          "k": "rep",
-         "l": "Goûter + pause sans écran",
-         "d": "Souffler 30 minutes avant de s’y mettre."
+         "l": "Temps libre"
         },
         {
-         "t": "17h25",
-         "k": "rev",
-         "l": "Physique-Chimie : se faire interroger",
-         "d": "Éval vendredi 4. Avec Inès ou un parent : 10 questions sur la fiche.",
-         "id": "leo|2026-12-03|rev|physique-chimie-se-faire-interroger"
-        },
-        {
-         "t": "17h45",
+         "t": "16h00",
          "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "17h50",
-         "k": "app",
-         "l": "Histoire-Géo : Apprendre le vocabulaire du chapitre 4",
-         "d": "Pour vendredi 4. Lire 2 fois, cacher, redire à voix haute.",
-         "id": "leo|2026-12-03|app|histoire-geo-apprendre-le-vocabulaire-du"
+         "l": "Goûter"
         },
         {
          "t": "18h40",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Arts plastiques",
-           "Français",
-           "SVT",
-           "Anglais"
-          ],
-          "tomorrow": [
-           "Physique-Chimie",
-           "Histoire-Géo",
-           "Maths",
-           "Anglais"
-          ],
-          "idp": "leo|2026-12-03|r"
-         }
-        },
-        {
-         "t": "18h55",
-         "k": "org",
-         "l": "Préparer le sac de demain",
-         "id": "leo|2026-12-03|org|preparer-le-sac-de-demain"
-        },
-        {
-         "t": "19h05",
          "k": "ran",
          "l": "Ranger la chambre (10 min)",
          "id": "leo|2026-12-03|ran|ranger-la-chambre-10-min"
@@ -2017,88 +419,67 @@
          "l": "Dîner"
         },
         {
-         "t": "20h30",
+         "t": "22h45",
          "k": "dodo",
          "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h15",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-04": [
         {
-         "t": "7h20",
-         "k": "rev",
-         "l": "Physique-Chimie : relire la fiche (10 min)",
-         "d": "Éval aujourd’hui : un dernier coup d’œil, rien de nouveau.",
-         "id": "leo|2026-12-04|rev|physique-chimie-relire-la-fiche-10-min"
+         "t": "9h30",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
         },
         {
-         "t": "7h30",
-         "k": "app",
-         "l": "Réciter à Inès : Histoire-Géo, le vocabulaire du chapitre 4",
-         "d": "5 minutes au petit-déjeuner.",
-         "id": "leo|2026-12-04|app|reciter-a-ines-histoire-geo-le-vocabulai"
-        },
-        {
-         "t": "16h55",
-         "k": "rep",
-         "l": "Goûter + pause sans écran",
-         "d": "Souffler 30 minutes avant de s’y mettre."
-        },
-        {
-         "t": "17h25",
-         "k": "dev",
-         "l": "Maths : Exercices 4 à 7 page 52",
-         "d": "À faire aujourd’hui (ajouté par les parents).",
-         "id": "leo|2026-12-04|dev|maths-exercices-4-a-7-page-52",
-         "x": 1,
-         "xid": "x2",
-         "xdue": "2026-12-05"
-        },
-        {
-         "t": "17h55",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "18h00",
-         "k": "dev",
-         "l": "Maths : Exercices 4 à 7 page 52",
-         "d": "À faire aujourd’hui (ajouté par les parents).",
-         "id": "leo|2026-12-04|dev|maths-exercices-4-a-7-page-52#1",
-         "x": 1,
-         "xid": "x3",
-         "xdue": "2026-12-05"
-        },
-        {
-         "t": "18h30",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "18h35",
+         "t": "10h15",
          "k": "dev",
          "l": "Piano : travailler le morceau (20 min)",
          "d": "Pour samedi 5.",
          "id": "leo|2026-12-04|dev|piano-travailler-le-morceau-20-min"
         },
         {
-         "t": "18h55",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Physique-Chimie",
-           "Histoire-Géo",
-           "Maths",
-           "Anglais"
-          ],
-          "tomorrow": [],
-          "idp": "leo|2026-12-04|r"
-         }
+         "t": "10h35",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "10h40",
+         "k": "app",
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "leo|2026-12-04|app|garder-le-rythme-20-min"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "leo|2026-12-04|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
+         "k": "rep",
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
+        },
+        {
+         "t": "18h40",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "leo|2026-12-04|ran|ranger-la-chambre-10-min"
         },
         {
          "t": "19h15",
@@ -2112,28 +493,21 @@
          "l": "Dîner"
         },
         {
-         "t": "20h30",
+         "t": "22h45",
          "k": "dodo",
          "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h15",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-05": [
         {
-         "t": "8h45",
+         "t": "9h15",
          "k": "repas",
          "l": "Lever + petit-déjeuner"
-        },
-        {
-         "t": "9h15",
-         "k": "dev",
-         "l": "Anglais : Rédiger 10 lignes sur votre dernier voyage",
-         "d": "Pour lundi 7.",
-         "id": "leo|2026-12-05|dev|anglais-rediger-10-lignes-sur-votre-dern"
         },
         {
          "t": "9h45",
@@ -2179,19 +553,19 @@
          "l": "Dîner"
         },
         {
-         "t": "20h30",
+         "t": "22h45",
          "k": "dodo",
          "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h15",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-06": [
         {
-         "t": "8h45",
+         "t": "9h30",
          "k": "repas",
          "l": "Lever + petit-déjeuner"
         },
@@ -2219,7 +593,7 @@
         {
          "t": "18h40",
          "k": "rel",
-         "l": "Relire les leçons",
+         "l": "Relire les leçons de la rentrée",
          "rel": {
           "today": [],
           "tomorrow": [
@@ -2235,9 +609,9 @@
         {
          "t": "18h55",
          "k": "org",
-         "l": "Préparer la semaine (15 min)",
-         "d": "Agenda EcoleDirecte, devoirs pour lundi, sac prêt.",
-         "id": "leo|2026-12-06|org|preparer-la-semaine-15-min"
+         "l": "Préparer le sac de la rentrée (15 min)",
+         "d": "Demain, c’est la rentrée : agenda EcoleDirecte, devoirs pour demain, trousse complète, affaires de sport si besoin.",
+         "id": "leo|2026-12-06|org|preparer-le-sac-de-la-rentree-15-min"
         },
         {
          "t": "19h15",
@@ -2263,201 +637,69 @@
        ]
       },
       "due": {
-       "2026-12-01": [
-        "Maths : Exercices n° 12, 14 et 17 page 62",
-        "Évaluation – Éducation musicale : QCM sur le rythme : apporter la tablette"
-       ],
-       "2026-12-03": [
-        "Français : Apprendre par cœur la leçon sur les propositions subordonnées",
-        "Français : Lire le chapitre 3 du roman et faire un résumé de 5 lignes"
-       ],
-       "2026-12-04": [
-        "Évaluation – Physique-Chimie : Évaluation sur les atomes et les molécules",
-        "Histoire-Géo : Apprendre le vocabulaire du chapitre 4"
-       ],
-       "2026-12-07": [
-        "Anglais : Rédiger 10 lignes sur votre dernier voyage"
-       ],
        "2026-12-05": [
-        "Maths : Exercices 4 à 7 page 52",
-        "Maths : Exercices 4 à 7 page 52",
         "Piano : travailler le morceau (20 min)"
        ]
       },
-      "evals": [
-       [
-        "2026-12-01",
-        "Éducation musicale : QCM sur le rythme : apporter la tablette"
-       ],
-       [
-        "2026-12-04",
-        "Physique-Chimie : Évaluation sur les atomes et les molécules"
-       ]
-      ],
+      "evals": [],
       "school": {
-       "2026-11-30": "Collège 8h00 – 16h25",
-       "2026-12-01": "Collège 8h00 – 17h00",
-       "2026-12-02": "Pas de cours",
-       "2026-12-03": "Collège 8h00 – 16h25",
-       "2026-12-04": "Collège 8h00 – 16h25",
-       "2026-12-05": "Pas de cours",
-       "2026-12-06": "Pas de cours"
+       "2026-11-30": "Vacances (exemple)",
+       "2026-12-01": "Vacances (exemple)",
+       "2026-12-02": "Vacances (exemple)",
+       "2026-12-03": "Vacances (exemple)",
+       "2026-12-04": "Vacances (exemple)",
+       "2026-12-05": "Vacances (exemple)",
+       "2026-12-06": "Vacances (exemple)"
       },
-      "lessons": {
-       "2026-11-30": [
-        {
-         "s": "8h00",
-         "e": "8h55",
-         "m": "Technologie"
-        },
-        {
-         "s": "8h55",
-         "e": "9h50",
-         "m": "Histoire-Géo"
-        },
-        {
-         "s": "10h05",
-         "e": "11h00",
-         "m": "Français"
-        },
-        {
-         "s": "13h25",
-         "e": "14h20",
-         "m": "Espagnol"
-        },
-        {
-         "s": "15h30",
-         "e": "16h25",
-         "m": "Anglais"
-        }
-       ],
-       "2026-12-01": [
-        {
-         "s": "8h00",
-         "e": "8h55",
-         "m": "Éducation musicale"
-        },
-        {
-         "s": "10h05",
-         "e": "11h00",
-         "m": "Maths"
-        },
-        {
-         "s": "15h30",
-         "e": "17h00",
-         "m": "EPS"
-        }
-       ],
-       "2026-12-03": [
-        {
-         "s": "8h00",
-         "e": "8h55",
-         "m": "Arts plastiques"
-        },
-        {
-         "s": "10h05",
-         "e": "11h00",
-         "m": "Français"
-        },
-        {
-         "s": "14h20",
-         "e": "15h15",
-         "m": "SVT"
-        },
-        {
-         "s": "15h30",
-         "e": "16h25",
-         "m": "Anglais"
-        }
-       ],
-       "2026-12-04": [
-        {
-         "s": "8h00",
-         "e": "8h55",
-         "m": "Physique-Chimie"
-        },
-        {
-         "s": "8h55",
-         "e": "9h50",
-         "m": "Histoire-Géo"
-        },
-        {
-         "s": "11h00",
-         "e": "11h55",
-         "m": "Maths"
-        },
-        {
-         "s": "15h30",
-         "e": "16h25",
-         "m": "Anglais"
-        }
-       ]
-      }
+      "lessons": {}
      },
      "ines": {
       "blocks": {
        "2026-11-30": [
         {
-         "t": "16h55",
+         "t": "9h30",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "10h15",
+         "k": "app",
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "ines|2026-11-30|app|garder-le-rythme-20-min"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "ines|2026-11-30|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
          "k": "rep",
-         "l": "Goûter + pause sans écran",
-         "d": "Souffler 30 minutes avant de s’y mettre."
+         "l": "Temps libre"
         },
         {
-         "t": "17h25",
-         "k": "rev",
-         "l": "Éducation musicale : faire la fiche de révision",
-         "d": "Éval mardi 1. QCM sur le rythme : apporter la tablette",
-         "id": "ines|2026-11-30|rev|education-musicale-faire-la-fiche-de-rev"
-        },
-        {
-         "t": "18h00",
+         "t": "16h00",
          "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "18h05",
-         "k": "rev",
-         "l": "Éducation musicale : s’entraîner (exercices)",
-         "d": "Éval mardi 1. Refaire des exercices sans la correction, puis corriger.",
-         "id": "ines|2026-11-30|rev|education-musicale-sentrainer-exercices"
+         "l": "Goûter"
         },
         {
          "t": "18h40",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "18h45",
-         "k": "rev",
-         "l": "Éducation musicale : se faire interroger",
-         "d": "Éval mardi 1. Avec Léo ou un parent : 10 questions sur la fiche.",
-         "id": "ines|2026-11-30|rev|education-musicale-se-faire-interroger"
-        },
-        {
-         "t": "19h00",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Technologie",
-           "Histoire-Géo",
-           "Français",
-           "Espagnol",
-           "Anglais"
-          ],
-          "tomorrow": [
-           "Éducation musicale",
-           "Maths"
-          ],
-          "idp": "ines|2026-11-30|r"
-         }
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "ines|2026-11-30|ran|ranger-la-chambre-10-min"
         },
         {
          "t": "19h15",
-         "k": "org",
-         "l": "Préparer le sac de demain",
-         "id": "ines|2026-11-30|org|preparer-le-sac-de-demain"
+         "k": "cor",
+         "l": "Débarrasser + lave-vaisselle",
+         "id": "ines|2026-11-30|cor|debarrasser-lave-vaisselle"
         },
         {
          "t": "19h30",
@@ -2465,122 +707,98 @@
          "l": "Dîner"
         },
         {
-         "t": "20h05",
-         "k": "cor",
-         "l": "Débarrasser + lave-vaisselle",
-         "id": "ines|2026-11-30|cor|debarrasser-lave-vaisselle"
-        },
-        {
-         "t": "20h20",
-         "k": "dev",
-         "l": "Maths : Exercices n° 12, 14 et 17 page 62",
-         "d": "Pour mardi 1.",
-         "id": "ines|2026-11-30|dev|maths-exercices-n-12-14-et-17-page-62"
-        },
-        {
-         "t": "21h00",
+         "t": "22h45",
          "k": "dodo",
          "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h30",
+         "t": "23h30",
          "k": "dodo",
-         "l": "Coucher (plus tard ce soir : grosse journée)"
+         "l": "Coucher"
         }
        ],
        "2026-12-01": [
         {
-         "t": "7h20",
-         "k": "rev",
-         "l": "Éducation musicale : relire la fiche (10 min)",
-         "d": "Éval aujourd’hui : un dernier coup d’œil, rien de nouveau.",
-         "id": "ines|2026-12-01|rev|education-musicale-relire-la-fiche-10-mi"
-        },
-        {
-         "t": "17h30",
-         "k": "rep",
-         "l": "Goûter + pause sans écran",
-         "d": "Souffler 30 minutes avant de s’y mettre."
-        },
-        {
-         "t": "17h45",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Éducation musicale",
-           "Maths"
-          ],
-          "tomorrow": [],
-          "idp": "ines|2026-12-01|r"
-         }
-        },
-        {
-         "t": "17h55",
-         "k": "org",
-         "l": "Préparer le sac de sport + sac de demain",
-         "id": "ines|2026-12-01|org|preparer-le-sac-de-sport-sac-de-demain"
-        },
-        {
-         "t": "18h05",
-         "k": "repas",
-         "l": "En-cas avant le sport"
-        },
-        {
-         "t": "18h15",
-         "k": "act",
-         "l": "Basket 18h30 – 20h00"
-        },
-        {
-         "t": "20h15",
-         "k": "repas",
-         "l": "Dîner (préparé à l’avance) + douche"
-        },
-        {
-         "t": "21h30",
-         "k": "dodo",
-         "l": "Coucher (22h au plus tard)"
-        }
-       ],
-       "2026-12-02": [
-        {
-         "t": "8h45",
+         "t": "9h30",
          "k": "repas",
          "l": "Lever + petit-déjeuner"
         },
         {
-         "t": "9h15",
-         "k": "rev",
-         "l": "Physique-Chimie : faire la fiche de révision",
-         "d": "Éval vendredi 4. Évaluation sur les atomes et les molécules",
-         "id": "ines|2026-12-02|rev|physique-chimie-faire-la-fiche-de-revisi"
+         "t": "10h15",
+         "k": "app",
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "ines|2026-12-01|app|garder-le-rythme-20-min"
         },
         {
-         "t": "9h50",
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "ines|2026-12-01|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
          "k": "rep",
-         "l": "Pause 5 min"
+         "l": "Temps libre"
         },
         {
-         "t": "9h55",
-         "k": "rev",
-         "l": "Physique-Chimie : s’entraîner (exercices)",
-         "d": "Éval vendredi 4. Refaire des exercices sans la correction, puis corriger.",
-         "id": "ines|2026-12-02|rev|physique-chimie-sentrainer-exercices"
-        },
-        {
-         "t": "10h30",
+         "t": "16h00",
          "k": "rep",
-         "l": "Pause 5 min"
+         "l": "Goûter"
+        },
+        {
+         "t": "18h40",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "ines|2026-12-01|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Aider à préparer le dîner",
+         "id": "ines|2026-12-01|cor|aider-a-preparer-le-diner"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "22h45",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "23h30",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-02": [
+        {
+         "t": "9h30",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "10h15",
+         "k": "app",
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "ines|2026-12-02|app|garder-le-rythme-20-min"
         },
         {
          "t": "10h35",
-         "k": "app",
-         "l": "Français : Apprendre par cœur la leçon sur les propositions subordonnées",
-         "d": "Pour jeudi 3. Lire 2 fois, cacher, redire à voix haute.",
-         "id": "ines|2026-12-02|app|francais-apprendre-par-cur-la-lecon-sur-"
+         "k": "rep",
+         "l": "Pause 5 min"
         },
         {
-         "t": "10h50",
+         "t": "10h40",
          "k": "ran",
          "l": "Grand rangement de la chambre (30 min)",
          "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
@@ -2608,27 +826,6 @@
          "l": "Goûter"
         },
         {
-         "t": "18h40",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [],
-          "tomorrow": [
-           "Arts plastiques",
-           "Français",
-           "SVT",
-           "Anglais"
-          ],
-          "idp": "ines|2026-12-02|r"
-         }
-        },
-        {
-         "t": "18h55",
-         "k": "org",
-         "l": "Préparer le sac de demain",
-         "id": "ines|2026-12-02|org|preparer-le-sac-de-demain"
-        },
-        {
          "t": "19h15",
          "k": "cor",
          "l": "Mettre la table",
@@ -2640,136 +837,114 @@
          "l": "Dîner"
         },
         {
-         "t": "20h30",
-         "k": "lec",
-         "l": "Français : Lire le chapitre 3 du roman et faire un résumé de 5 lignes (au lit)",
-         "d": "Pour jeudi 3.  Lecture calme avant de dormir.",
-         "id": "ines|2026-12-02|lec|francais-lire-le-chapitre-3-du-roman-et-"
+         "t": "22h45",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h15",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-03": [
         {
-         "t": "7h20",
-         "k": "app",
-         "l": "Réciter à Léo : Français, par cœur la leçon sur les propositions subordonné…",
-         "d": "5 minutes au petit-déjeuner.",
-         "id": "ines|2026-12-03|app|reciter-a-leo-francais-par-cur-la-lecon-"
-        },
-        {
-         "t": "16h55",
-         "k": "rep",
-         "l": "Goûter + pause sans écran",
-         "d": "Souffler 30 minutes avant de s’y mettre."
-        },
-        {
-         "t": "17h25",
-         "k": "rev",
-         "l": "Physique-Chimie : se faire interroger",
-         "d": "Éval vendredi 4. Avec Léo ou un parent : 10 questions sur la fiche.",
-         "id": "ines|2026-12-03|rev|physique-chimie-se-faire-interroger"
-        },
-        {
-         "t": "17h45",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "17h50",
-         "k": "app",
-         "l": "Histoire-Géo : Apprendre le vocabulaire du chapitre 4",
-         "d": "Pour vendredi 4. Lire 2 fois, cacher, redire à voix haute.",
-         "id": "ines|2026-12-03|app|histoire-geo-apprendre-le-vocabulaire-du"
-        },
-        {
-         "t": "18h05",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Arts plastiques",
-           "Français",
-           "SVT",
-           "Anglais"
-          ],
-          "tomorrow": [
-           "Physique-Chimie",
-           "Histoire-Géo",
-           "Maths",
-           "Anglais"
-          ],
-          "idp": "ines|2026-12-03|r"
-         }
-        },
-        {
-         "t": "18h15",
-         "k": "org",
-         "l": "Préparer le sac de sport + sac de demain",
-         "id": "ines|2026-12-03|org|preparer-le-sac-de-sport-sac-de-demain"
-        },
-        {
-         "t": "18h25",
+         "t": "9h30",
          "k": "repas",
-         "l": "Dîner léger avant le sport"
+         "l": "Lever + petit-déjeuner"
         },
         {
-         "t": "18h45",
-         "k": "act",
-         "l": "Basket 19h00 – 20h30"
+         "t": "10h15",
+         "k": "app",
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "ines|2026-12-03|app|garder-le-rythme-20-min"
         },
         {
-         "t": "20h45",
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "ines|2026-12-03|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
          "k": "rep",
-         "l": "Douche + collation"
+         "l": "Temps libre"
         },
         {
-         "t": "21h30",
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
+        },
+        {
+         "t": "18h40",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "ines|2026-12-03|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Débarrasser + lave-vaisselle",
+         "id": "ines|2026-12-03|cor|debarrasser-lave-vaisselle"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "22h45",
          "k": "dodo",
-         "l": "Coucher (22h au plus tard)"
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "23h30",
+         "k": "dodo",
+         "l": "Coucher"
         }
        ],
        "2026-12-04": [
         {
-         "t": "7h20",
-         "k": "rev",
-         "l": "Physique-Chimie : relire la fiche (10 min)",
-         "d": "Éval aujourd’hui : un dernier coup d’œil, rien de nouveau.",
-         "id": "ines|2026-12-04|rev|physique-chimie-relire-la-fiche-10-min"
+         "t": "9h30",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
         },
         {
-         "t": "7h30",
+         "t": "10h15",
          "k": "app",
-         "l": "Réciter à Léo : Histoire-Géo, le vocabulaire du chapitre 4",
-         "d": "5 minutes au petit-déjeuner.",
-         "id": "ines|2026-12-04|app|reciter-a-leo-histoire-geo-le-vocabulair"
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "ines|2026-12-04|app|garder-le-rythme-20-min"
         },
         {
-         "t": "16h55",
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "ines|2026-12-04|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
          "k": "rep",
-         "l": "Goûter + pause sans écran",
-         "d": "Souffler 30 minutes avant de s’y mettre."
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
         },
         {
          "t": "18h40",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Physique-Chimie",
-           "Histoire-Géo",
-           "Maths",
-           "Anglais"
-          ],
-          "tomorrow": [],
-          "idp": "ines|2026-12-04|r"
-         }
-        },
-        {
-         "t": "18h55",
          "k": "ran",
          "l": "Ranger la chambre (10 min)",
          "id": "ines|2026-12-04|ran|ranger-la-chambre-10-min"
@@ -2786,36 +961,24 @@
          "l": "Dîner"
         },
         {
-         "t": "20h30",
+         "t": "22h45",
          "k": "dodo",
          "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h15",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-05": [
         {
-         "t": "8h45",
+         "t": "9h30",
          "k": "repas",
          "l": "Lever + petit-déjeuner"
         },
         {
-         "t": "9h15",
-         "k": "dev",
-         "l": "Anglais : Rédiger 10 lignes sur votre dernier voyage",
-         "d": "Pour lundi 7.",
-         "id": "ines|2026-12-05|dev|anglais-rediger-10-lignes-sur-votre-dern"
-        },
-        {
-         "t": "9h40",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "9h45",
+         "t": "10h15",
          "k": "cor",
          "l": "Changer les draps + aspirateur dans la chambre",
          "id": "ines|2026-12-05|cor|changer-les-draps-aspirateur-dans-la-cha"
@@ -2853,19 +1016,19 @@
          "l": "Dîner"
         },
         {
-         "t": "20h30",
+         "t": "22h45",
          "k": "dodo",
          "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h15",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-06": [
         {
-         "t": "8h45",
+         "t": "9h30",
          "k": "repas",
          "l": "Lever + petit-déjeuner"
         },
@@ -2893,7 +1056,7 @@
         {
          "t": "18h40",
          "k": "rel",
-         "l": "Relire les leçons",
+         "l": "Relire les leçons de la rentrée",
          "rel": {
           "today": [],
           "tomorrow": [
@@ -2909,9 +1072,9 @@
         {
          "t": "18h55",
          "k": "org",
-         "l": "Préparer la semaine (15 min)",
-         "d": "Agenda EcoleDirecte, devoirs pour lundi, sac prêt.",
-         "id": "ines|2026-12-06|org|preparer-la-semaine-15-min"
+         "l": "Préparer le sac de la rentrée (15 min)",
+         "d": "Demain, c’est la rentrée : agenda EcoleDirecte, devoirs pour demain, trousse complète, affaires de sport si besoin.",
+         "id": "ines|2026-12-06|org|preparer-le-sac-de-la-rentree-15-min"
         },
         {
          "t": "19h15",
@@ -2936,166 +1099,57 @@
         }
        ]
       },
-      "due": {
-       "2026-12-01": [
-        "Maths : Exercices n° 12, 14 et 17 page 62",
-        "Évaluation – Éducation musicale : QCM sur le rythme : apporter la tablette"
-       ],
-       "2026-12-03": [
-        "Français : Apprendre par cœur la leçon sur les propositions subordonnées",
-        "Français : Lire le chapitre 3 du roman et faire un résumé de 5 lignes"
-       ],
-       "2026-12-04": [
-        "Évaluation – Physique-Chimie : Évaluation sur les atomes et les molécules",
-        "Histoire-Géo : Apprendre le vocabulaire du chapitre 4"
-       ],
-       "2026-12-07": [
-        "Anglais : Rédiger 10 lignes sur votre dernier voyage"
-       ]
-      },
-      "evals": [
-       [
-        "2026-12-01",
-        "Éducation musicale : QCM sur le rythme : apporter la tablette"
-       ],
-       [
-        "2026-12-04",
-        "Physique-Chimie : Évaluation sur les atomes et les molécules"
-       ]
-      ],
+      "due": {},
+      "evals": [],
       "school": {
-       "2026-11-30": "Collège 8h00 – 16h25",
-       "2026-12-01": "Collège 8h00 – 17h00",
-       "2026-12-02": "Pas de cours",
-       "2026-12-03": "Collège 8h00 – 16h25",
-       "2026-12-04": "Collège 8h00 – 16h25",
-       "2026-12-05": "Pas de cours",
-       "2026-12-06": "Pas de cours"
+       "2026-11-30": "Vacances (exemple)",
+       "2026-12-01": "Vacances (exemple)",
+       "2026-12-02": "Vacances (exemple)",
+       "2026-12-03": "Vacances (exemple)",
+       "2026-12-04": "Vacances (exemple)",
+       "2026-12-05": "Vacances (exemple)",
+       "2026-12-06": "Vacances (exemple)"
       },
-      "lessons": {
-       "2026-11-30": [
-        {
-         "s": "8h00",
-         "e": "8h55",
-         "m": "Technologie"
-        },
-        {
-         "s": "8h55",
-         "e": "9h50",
-         "m": "Histoire-Géo"
-        },
-        {
-         "s": "10h05",
-         "e": "11h00",
-         "m": "Français"
-        },
-        {
-         "s": "13h25",
-         "e": "14h20",
-         "m": "Espagnol"
-        },
-        {
-         "s": "15h30",
-         "e": "16h25",
-         "m": "Anglais"
-        }
-       ],
-       "2026-12-01": [
-        {
-         "s": "8h00",
-         "e": "8h55",
-         "m": "Éducation musicale"
-        },
-        {
-         "s": "10h05",
-         "e": "11h00",
-         "m": "Maths"
-        },
-        {
-         "s": "15h30",
-         "e": "17h00",
-         "m": "EPS"
-        }
-       ],
-       "2026-12-03": [
-        {
-         "s": "8h00",
-         "e": "8h55",
-         "m": "Arts plastiques"
-        },
-        {
-         "s": "10h05",
-         "e": "11h00",
-         "m": "Français"
-        },
-        {
-         "s": "14h20",
-         "e": "15h15",
-         "m": "SVT"
-        },
-        {
-         "s": "15h30",
-         "e": "16h25",
-         "m": "Anglais"
-        }
-       ],
-       "2026-12-04": [
-        {
-         "s": "8h00",
-         "e": "8h55",
-         "m": "Physique-Chimie"
-        },
-        {
-         "s": "8h55",
-         "e": "9h50",
-         "m": "Histoire-Géo"
-        },
-        {
-         "s": "11h00",
-         "e": "11h55",
-         "m": "Maths"
-        },
-        {
-         "s": "15h30",
-         "e": "16h25",
-         "m": "Anglais"
-        }
-       ]
-      }
+      "lessons": {}
      },
      "sarah": {
       "blocks": {
        "2026-11-30": [
         {
-         "t": "17h30",
+         "t": "9h30",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "10h15",
+         "k": "app",
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "sarah|2026-11-30|app|garder-le-rythme-20-min"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "sarah|2026-11-30|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
          "k": "rep",
-         "l": "Goûter + pause sans écran",
-         "d": "Souffler 30 minutes avant de s’y mettre."
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
         },
         {
          "t": "18h40",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Français",
-           "Maths"
-          ],
-          "tomorrow": [
-           "Physique-Chimie",
-           "Maths"
-          ],
-          "idp": "sarah|2026-11-30|r"
-         }
-        },
-        {
-         "t": "18h55",
-         "k": "org",
-         "l": "Préparer le sac de demain",
-         "id": "sarah|2026-11-30|org|preparer-le-sac-de-demain"
-        },
-        {
-         "t": "19h05",
          "k": "ran",
          "l": "Ranger la chambre (10 min)",
          "id": "sarah|2026-11-30|ran|ranger-la-chambre-10-min"
@@ -3112,92 +1166,57 @@
          "l": "Dîner"
         },
         {
-         "t": "20h45",
+         "t": "22h45",
          "k": "lec",
          "l": "Lecture personnelle : 20 pages (au lit)",
          "d": "Lecture calme avant de dormir.",
          "id": "sarah|2026-11-30|lec|lecture-personnelle-20-pages-au-lit"
         },
         {
-         "t": "21h30",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-01": [
         {
-         "t": "15h45",
-         "k": "rep",
-         "l": "Goûter + pause sans écran",
-         "d": "Souffler 30 minutes avant de s’y mettre."
+         "t": "9h30",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
         },
         {
-         "t": "16h15",
-         "k": "rev",
-         "l": "Maths : faire la fiche de révision",
-         "d": "Éval jeudi 3. Évaluation d'automatismes sur les fiches 1 à 4",
-         "id": "sarah|2026-12-01|rev|maths-faire-la-fiche-de-revision"
-        },
-        {
-         "t": "17h00",
-         "k": "rep",
-         "l": "Pause 10 min"
-        },
-        {
-         "t": "17h10",
-         "k": "rev",
-         "l": "SES : faire la fiche de révision",
-         "d": "Éval jeudi 3. DS de 2h sur les chapitres 1 et 3",
-         "id": "sarah|2026-12-01|rev|ses-faire-la-fiche-de-revision"
-        },
-        {
-         "t": "17h55",
-         "k": "rep",
-         "l": "Pause 10 min"
-        },
-        {
-         "t": "18h05",
-         "k": "rev",
-         "l": "SES : se faire interroger",
-         "d": "Éval jeudi 3. Un parent pose 10 questions à partir de la fiche.",
-         "id": "sarah|2026-12-01|rev|ses-se-faire-interroger"
-        },
-        {
-         "t": "18h25",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "18h30",
+         "t": "10h15",
          "k": "app",
-         "l": "Anglais : Apprendre le vocabulaire de la leçon 5",
-         "d": "À faire aujourd’hui (ajouté par les parents). Lire 2 fois, cacher, redire à voix haute.",
-         "id": "sarah|2026-12-01|app|anglais-apprendre-le-vocabulaire-de-la-l",
-         "x": 1,
-         "xid": "x1",
-         "xdue": "2026-12-02"
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "sarah|2026-12-01|app|garder-le-rythme-20-min"
         },
         {
-         "t": "18h45",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Physique-Chimie",
-           "Maths"
-          ],
-          "tomorrow": [
-           "Anglais",
-           "Maths"
-          ],
-          "idp": "sarah|2026-12-01|r"
-         }
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
         },
         {
-         "t": "19h00",
-         "k": "org",
-         "l": "Préparer le sac de demain",
-         "id": "sarah|2026-12-01|org|preparer-le-sac-de-demain"
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "sarah|2026-12-01|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
+         "k": "rep",
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
+        },
+        {
+         "t": "18h40",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "sarah|2026-12-01|ran|ranger-la-chambre-10-min"
         },
         {
          "t": "19h15",
@@ -3211,110 +1230,63 @@
          "l": "Dîner"
         },
         {
-         "t": "20h45",
+         "t": "22h45",
          "k": "lec",
          "l": "Lecture personnelle : 20 pages (au lit)",
          "d": "Lecture calme avant de dormir.",
          "id": "sarah|2026-12-01|lec|lecture-personnelle-20-pages-au-lit"
         },
         {
-         "t": "21h30",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-02": [
         {
-         "t": "12h00",
+         "t": "9h30",
          "k": "repas",
-         "l": "Déjeuner"
+         "l": "Lever + petit-déjeuner"
         },
         {
-         "t": "12h45",
-         "k": "rep",
-         "l": "Repos"
+         "t": "10h15",
+         "k": "app",
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "sarah|2026-12-02|app|garder-le-rythme-20-min"
         },
         {
-         "t": "13h45",
-         "k": "rev",
-         "l": "SES : préparer le DS (plan + fiche)",
-         "d": "Éval jeudi 3. DS de 2h sur les chapitres 1 et 3",
-         "id": "sarah|2026-12-02|rev|ses-preparer-le-ds-plan-fiche"
-        },
-        {
-         "t": "14h30",
-         "k": "rep",
-         "l": "Pause 10 min"
-        },
-        {
-         "t": "14h40",
-         "k": "rev",
-         "l": "Maths : s’entraîner (exercices)",
-         "d": "Éval jeudi 3. Refaire des exercices sans la correction, puis corriger.",
-         "id": "sarah|2026-12-02|rev|maths-sentrainer-exercices"
-        },
-        {
-         "t": "15h25",
-         "k": "rep",
-         "l": "Pause 10 min"
-        },
-        {
-         "t": "15h35",
-         "k": "rev",
-         "l": "SES : s’entraîner (exercices)",
-         "d": "Éval jeudi 3. Refaire des exercices sans la correction, puis corriger.",
-         "id": "sarah|2026-12-02|rev|ses-sentrainer-exercices"
-        },
-        {
-         "t": "16h20",
-         "k": "rep",
-         "l": "Pause 10 min"
-        },
-        {
-         "t": "16h30",
-         "k": "rev",
-         "l": "Maths : se faire interroger",
-         "d": "Éval jeudi 3. Un parent pose 10 questions à partir de la fiche.",
-         "id": "sarah|2026-12-02|rev|maths-se-faire-interroger"
-        },
-        {
-         "t": "16h50",
+         "t": "10h35",
          "k": "rep",
          "l": "Pause 5 min"
         },
         {
-         "t": "16h55",
+         "t": "10h40",
          "k": "ran",
          "l": "Grand rangement de la chambre (30 min)",
          "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
          "id": "sarah|2026-12-02|ran|grand-rangement-de-la-chambre-30-min"
         },
         {
-         "t": "17h25",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Anglais",
-           "Maths"
-          ],
-          "tomorrow": [
-           "Français",
-           "Histoire-Géo"
-          ],
-          "idp": "sarah|2026-12-02|r"
-         }
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
         },
         {
-         "t": "17h40",
-         "k": "org",
-         "l": "Préparer le sac de demain",
-         "id": "sarah|2026-12-02|org|preparer-le-sac-de-demain"
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "sarah|2026-12-02|cor|debarrasser-la-table-lave-vaisselle"
         },
         {
-         "t": "18h00",
-         "k": "act",
-         "l": "Théâtre 18h00 – 19h00"
+         "t": "13h00",
+         "k": "rep",
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
         },
         {
          "t": "19h15",
@@ -3328,76 +1300,54 @@
          "l": "Dîner"
         },
         {
-         "t": "20h45",
+         "t": "22h45",
          "k": "lec",
          "l": "Lecture personnelle : 20 pages (au lit)",
          "d": "Lecture calme avant de dormir.",
          "id": "sarah|2026-12-02|lec|lecture-personnelle-20-pages-au-lit"
         },
         {
-         "t": "21h30",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-03": [
         {
-         "t": "8h00",
+         "t": "9h30",
          "k": "repas",
-         "l": "Petit-déjeuner (cours à 10h05)"
+         "l": "Lever + petit-déjeuner"
         },
         {
-         "t": "8h30",
-         "k": "rev",
-         "l": "Maths : relire la fiche (10 min)",
-         "d": "Éval aujourd’hui : un dernier coup d’œil, rien de nouveau.",
-         "id": "sarah|2026-12-03|rev|maths-relire-la-fiche-10-min"
+         "t": "10h15",
+         "k": "app",
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "sarah|2026-12-03|app|garder-le-rythme-20-min"
         },
         {
-         "t": "8h40",
-         "k": "rev",
-         "l": "SES : relire la fiche (10 min)",
-         "d": "Éval aujourd’hui : un dernier coup d’œil, rien de nouveau.",
-         "id": "sarah|2026-12-03|rev|ses-relire-la-fiche-10-min"
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
         },
         {
-         "t": "8h50",
-         "k": "dev",
-         "l": "SNT : Préparer le passage oral sur Internet",
-         "d": "Pour vendredi 4.",
-         "id": "sarah|2026-12-03|dev|snt-preparer-le-passage-oral-sur-interne"
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "sarah|2026-12-03|cor|debarrasser-la-table-lave-vaisselle"
         },
         {
-         "t": "17h30",
+         "t": "13h00",
          "k": "rep",
-         "l": "Goûter + pause sans écran",
-         "d": "Souffler 30 minutes avant de s’y mettre."
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
         },
         {
          "t": "18h40",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Français",
-           "Histoire-Géo"
-          ],
-          "tomorrow": [
-           "Allemand",
-           "SES",
-           "SNT"
-          ],
-          "idp": "sarah|2026-12-03|r"
-         }
-        },
-        {
-         "t": "18h55",
-         "k": "org",
-         "l": "Préparer le sac de demain",
-         "id": "sarah|2026-12-03|org|preparer-le-sac-de-demain"
-        },
-        {
-         "t": "19h05",
          "k": "ran",
          "l": "Ranger la chambre (10 min)",
          "id": "sarah|2026-12-03|ran|ranger-la-chambre-10-min"
@@ -3414,41 +1364,54 @@
          "l": "Dîner"
         },
         {
-         "t": "20h45",
+         "t": "22h45",
          "k": "lec",
          "l": "Lecture personnelle : 20 pages (au lit)",
          "d": "Lecture calme avant de dormir.",
          "id": "sarah|2026-12-03|lec|lecture-personnelle-20-pages-au-lit"
         },
         {
-         "t": "21h30",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-04": [
         {
-         "t": "17h30",
+         "t": "9h30",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "10h15",
+         "k": "app",
+         "l": "Garder le rythme (20 min)",
+         "d": "Au choix : relire une leçon d’avant les vacances, refaire quelques exercices, ou lire. Un moment fixe, le matin par exemple, puis la journée est libre.",
+         "id": "sarah|2026-12-04|app|garder-le-rythme-20-min"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "sarah|2026-12-04|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
          "k": "rep",
-         "l": "Goûter + pause sans écran",
-         "d": "Souffler 30 minutes avant de s’y mettre."
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
         },
         {
          "t": "18h40",
-         "k": "rel",
-         "l": "Relire les leçons",
-         "rel": {
-          "today": [
-           "Allemand",
-           "SES",
-           "SNT"
-          ],
-          "tomorrow": [],
-          "idp": "sarah|2026-12-04|r"
-         }
-        },
-        {
-         "t": "18h55",
          "k": "ran",
          "l": "Ranger la chambre (10 min)",
          "id": "sarah|2026-12-04|ran|ranger-la-chambre-10-min"
@@ -3465,36 +1428,24 @@
          "l": "Dîner"
         },
         {
-         "t": "20h45",
+         "t": "22h45",
          "k": "dodo",
          "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h30",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-05": [
         {
-         "t": "8h45",
+         "t": "9h30",
          "k": "repas",
          "l": "Lever + petit-déjeuner"
         },
         {
-         "t": "9h15",
-         "k": "dev",
-         "l": "Français : Fiche d'analyse du texte : analyser les quatre mouvements",
-         "d": "Pour lundi 7.",
-         "id": "sarah|2026-12-05|dev|francais-fiche-d-analyse-du-texte-analys"
-        },
-        {
-         "t": "9h45",
-         "k": "rep",
-         "l": "Pause 5 min"
-        },
-        {
-         "t": "9h50",
+         "t": "10h15",
          "k": "cor",
          "l": "Changer les draps + aspirateur dans la chambre",
          "id": "sarah|2026-12-05|cor|changer-les-draps-aspirateur-dans-la-cha"
@@ -3532,19 +1483,19 @@
          "l": "Dîner"
         },
         {
-         "t": "20h45",
+         "t": "22h45",
          "k": "dodo",
          "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h30",
+         "t": "23h30",
          "k": "dodo",
          "l": "Coucher"
         }
        ],
        "2026-12-06": [
         {
-         "t": "8h45",
+         "t": "9h30",
          "k": "repas",
          "l": "Lever + petit-déjeuner"
         },
@@ -3572,7 +1523,7 @@
         {
          "t": "18h40",
          "k": "rel",
-         "l": "Relire les leçons",
+         "l": "Relire les leçons de la rentrée",
          "rel": {
           "today": [],
           "tomorrow": [
@@ -3585,9 +1536,9 @@
         {
          "t": "18h55",
          "k": "org",
-         "l": "Préparer la semaine (15 min)",
-         "d": "Agenda EcoleDirecte, devoirs pour lundi, sac prêt.",
-         "id": "sarah|2026-12-06|org|preparer-la-semaine-15-min"
+         "l": "Préparer le sac de la rentrée (15 min)",
+         "d": "Demain, c’est la rentrée : agenda EcoleDirecte, devoirs pour demain, trousse complète, affaires de sport si besoin.",
+         "id": "sarah|2026-12-06|org|preparer-le-sac-de-la-rentree-15-min"
         },
         {
          "t": "19h15",
@@ -3612,137 +1563,60 @@
         }
        ]
       },
-      "due": {
-       "2026-11-30": [
-        "Maths : Exercices 7 et 11 du polycopié"
-       ],
-       "2026-12-03": [
-        "Évaluation – Maths : Évaluation d'automatismes sur les fiches 1 à 4",
-        "Évaluation – SES : DS de 2h sur les chapitres 1 et 3"
-       ],
-       "2026-12-04": [
-        "SNT : Préparer le passage oral sur Internet"
-       ],
-       "2026-12-07": [
-        "Français : Fiche d'analyse du texte : analyser les quatre mouvements"
-       ],
-       "2026-12-02": [
-        "Anglais : Apprendre le vocabulaire de la leçon 5"
-       ],
-       "2026-12-01": [
-        "SVT : pas cours (Pas cours : la professeure est en formation.)"
-       ]
-      },
-      "evals": [
-       [
-        "2026-12-03",
-        "Maths : Évaluation d'automatismes sur les fiches 1 à 4"
-       ],
-       [
-        "2026-12-03",
-        "SES : DS de 2h sur les chapitres 1 et 3"
-       ]
-      ],
+      "due": {},
+      "evals": [],
       "school": {
-       "2026-11-30": "Lycée 8h00 – 17h00",
-       "2026-12-01": "Lycée 9h20 – 15h15",
-       "2026-12-02": "Lycée 8h00 – 11h00",
-       "2026-12-03": "Lycée 10h05 – 17h00",
-       "2026-12-04": "Lycée 8h00 – 17h00",
-       "2026-12-05": "Pas de cours",
-       "2026-12-06": "Pas de cours"
+       "2026-11-30": "Vacances (exemple)",
+       "2026-12-01": "Vacances (exemple)",
+       "2026-12-02": "Vacances (exemple)",
+       "2026-12-03": "Vacances (exemple)",
+       "2026-12-04": "Vacances (exemple)",
+       "2026-12-05": "Vacances (exemple)",
+       "2026-12-06": "Vacances (exemple)"
       },
-      "lessons": {
-       "2026-11-30": [
-        {
-         "s": "8h00",
-         "e": "8h55",
-         "m": "Français"
-        },
-        {
-         "s": "13h25",
-         "e": "14h20",
-         "m": "Maths"
-        },
-        {
-         "s": "16h25",
-         "e": "17h00",
-         "m": "EPS"
-        }
-       ],
-       "2026-12-01": [
-        {
-         "s": "8h00",
-         "e": "9h20",
-         "m": "SVT",
-         "x": "Annoncé par le professeur : Pas cours : la professeure est en formation."
-        },
-        {
-         "s": "9h20",
-         "e": "10h55",
-         "m": "Physique-Chimie"
-        },
-        {
-         "s": "14h20",
-         "e": "15h15",
-         "m": "Maths"
-        }
-       ],
-       "2026-12-02": [
-        {
-         "s": "8h00",
-         "e": "9h50",
-         "m": "Anglais"
-        },
-        {
-         "s": "10h05",
-         "e": "11h00",
-         "m": "Maths"
-        }
-       ],
-       "2026-12-03": [
-        {
-         "s": "10h05",
-         "e": "11h00",
-         "m": "Français"
-        },
-        {
-         "s": "14h20",
-         "e": "15h15",
-         "m": "Histoire-Géo"
-        },
-        {
-         "s": "16h25",
-         "e": "17h00",
-         "m": "Français"
-        }
-       ],
-       "2026-12-04": [
-        {
-         "s": "8h00",
-         "e": "9h50",
-         "m": "Allemand"
-        },
-        {
-         "s": "13h25",
-         "e": "14h20",
-         "m": "SES"
-        },
-        {
-         "s": "15h30",
-         "e": "17h00",
-         "m": "SNT"
-        }
-       ]
-      }
+      "lessons": {}
      }
     },
-    "notes": [
-     [
-      "Sarah : devoir découvert trop tard",
-      "« Maths : Exercices 7 et 11 du polycopié » est à rendre le lundi 30 novembre : plus de soirée libre avant. À faire le matin si possible, ou à signaler au professeur."
-     ]
-    ],
+    "notes": [],
+    "off": {
+     "2026-11-30": {
+      "k": "vac",
+      "l": "Vacances (exemple)",
+      "rentree": "2026-12-07"
+     },
+     "2026-12-01": {
+      "k": "vac",
+      "l": "Vacances (exemple)",
+      "rentree": "2026-12-07"
+     },
+     "2026-12-02": {
+      "k": "vac",
+      "l": "Vacances (exemple)",
+      "rentree": "2026-12-07"
+     },
+     "2026-12-03": {
+      "k": "vac",
+      "l": "Vacances (exemple)",
+      "rentree": "2026-12-07"
+     },
+     "2026-12-04": {
+      "k": "vac",
+      "l": "Vacances (exemple)",
+      "rentree": "2026-12-07"
+     },
+     "2026-12-05": {
+      "k": "vac",
+      "l": "Vacances (exemple)",
+      "rentree": "2026-12-07"
+     },
+     "2026-12-06": {
+      "k": "vac",
+      "l": "Vacances (exemple)",
+      "rentree": "2026-12-07"
+     }
+    },
+    "neutral": true,
+    "vac": "Vacances (exemple)",
     "calendrier": {
      "zone": "C",
      "etat": "api",
@@ -3818,7 +1692,38 @@
          "d": "Souffler 30 minutes avant de s’y mettre."
         },
         {
+         "t": "17h25",
+         "k": "rev",
+         "l": "Éducation musicale : faire la fiche de révision",
+         "d": "Éval mardi 8. QCM sur le rythme : apporter la tablette",
+         "id": "leo|2026-12-07|rev|education-musicale-faire-la-fiche-de-rev"
+        },
+        {
+         "t": "18h00",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "18h05",
+         "k": "rev",
+         "l": "Éducation musicale : s’entraîner (exercices)",
+         "d": "Éval mardi 8. Refaire des exercices sans la correction, puis corriger.",
+         "id": "leo|2026-12-07|rev|education-musicale-sentrainer-exercices"
+        },
+        {
          "t": "18h40",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "18h45",
+         "k": "rev",
+         "l": "Éducation musicale : se faire interroger",
+         "d": "Éval mardi 8. Avec Inès ou un parent : 10 questions sur la fiche.",
+         "id": "leo|2026-12-07|rev|education-musicale-se-faire-interroger"
+        },
+        {
+         "t": "19h00",
          "k": "rel",
          "l": "Relire les leçons",
          "rel": {
@@ -3837,22 +1742,10 @@
          }
         },
         {
-         "t": "18h55",
+         "t": "19h15",
          "k": "org",
          "l": "Préparer le sac de demain",
          "id": "leo|2026-12-07|org|preparer-le-sac-de-demain"
-        },
-        {
-         "t": "19h05",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "leo|2026-12-07|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Mettre la table",
-         "id": "leo|2026-12-07|cor|mettre-la-table"
         },
         {
          "t": "19h30",
@@ -3860,17 +1753,37 @@
          "l": "Dîner"
         },
         {
-         "t": "20h30",
+         "t": "20h05",
+         "k": "cor",
+         "l": "Débarrasser + lave-vaisselle",
+         "id": "leo|2026-12-07|cor|debarrasser-lave-vaisselle"
+        },
+        {
+         "t": "20h20",
+         "k": "dev",
+         "l": "Maths : Exercices n° 12, 14 et 17 page 62",
+         "d": "Pour mardi 8.",
+         "id": "leo|2026-12-07|dev|maths-exercices-n-12-14-et-17-page-62"
+        },
+        {
+         "t": "21h00",
          "k": "dodo",
          "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h15",
+         "t": "21h30",
          "k": "dodo",
-         "l": "Coucher"
+         "l": "Coucher (plus tard ce soir : grosse journée)"
         }
        ],
        "2026-12-08": [
+        {
+         "t": "7h20",
+         "k": "rev",
+         "l": "Éducation musicale : relire la fiche (10 min)",
+         "d": "Éval aujourd’hui : un dernier coup d’œil, rien de nouveau.",
+         "id": "leo|2026-12-08|rev|education-musicale-relire-la-fiche-10-mi"
+        },
         {
          "t": "17h30",
          "k": "rep",
@@ -3878,7 +1791,24 @@
          "d": "Souffler 30 minutes avant de s’y mettre."
         },
         {
-         "t": "18h30",
+         "t": "18h00",
+         "k": "rev",
+         "l": "Physique-Chimie : faire la fiche de révision",
+         "d": "Éval vendredi 11. Évaluation sur les atomes et les molécules",
+         "id": "leo|2026-12-08|rev|physique-chimie-faire-la-fiche-de-revisi"
+        },
+        {
+         "t": "18h35",
+         "k": "dev",
+         "l": "Maths : Exercices 4 à 7 page 52",
+         "d": "À faire aujourd’hui (ajouté par les parents).",
+         "id": "leo|2026-12-08|dev|maths-exercices-4-a-7-page-52",
+         "x": 1,
+         "xid": "x2",
+         "xdue": "2026-12-09"
+        },
+        {
+         "t": "19h05",
          "k": "rel",
          "l": "Relire les leçons",
          "rel": {
@@ -3891,25 +1821,36 @@
          }
         },
         {
-         "t": "18h40",
-         "k": "org",
-         "l": "Préparer le sac de sport + sac de demain",
-         "id": "leo|2026-12-08|org|preparer-le-sac-de-sport-sac-de-demain"
-        },
-        {
-         "t": "18h50",
-         "k": "repas",
-         "l": "Dîner léger avant le sport"
-        },
-        {
          "t": "19h15",
          "k": "act",
          "l": "Judo 19h30 – 20h30"
         },
         {
+         "t": "19h15",
+         "k": "org",
+         "l": "Préparer le sac de sport + sac de demain",
+         "id": "leo|2026-12-08|org|preparer-le-sac-de-sport-sac-de-demain"
+        },
+        {
+         "t": "19h25",
+         "k": "repas",
+         "l": "Dîner léger avant le sport"
+        },
+        {
          "t": "20h45",
          "k": "rep",
          "l": "Douche + collation"
+        },
+        {
+         "t": "20h45",
+         "k": "dev",
+         "l": "Maths : Exercices 4 à 7 page 52",
+         "d": "À faire aujourd’hui (ajouté par les parents).",
+         "id": "leo|2026-12-08|dev|maths-exercices-4-a-7-page-52#1",
+         "over": 1,
+         "x": 1,
+         "xid": "x3",
+         "xdue": "2026-12-09"
         },
         {
          "t": "21h30",
@@ -3925,6 +1866,25 @@
         },
         {
          "t": "9h15",
+         "k": "rev",
+         "l": "Physique-Chimie : s’entraîner (exercices)",
+         "d": "Éval vendredi 11. Refaire des exercices sans la correction, puis corriger.",
+         "id": "leo|2026-12-09|rev|physique-chimie-sentrainer-exercices"
+        },
+        {
+         "t": "9h50",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "9h55",
+         "k": "app",
+         "l": "Français : Apprendre par cœur la leçon sur les propositions subordonnées",
+         "d": "Pour jeudi 10. Lire 2 fois, cacher, redire à voix haute.",
+         "id": "leo|2026-12-09|app|francais-apprendre-par-cur-la-lecon-sur-"
+        },
+        {
+         "t": "10h10",
          "k": "ran",
          "l": "Grand rangement de la chambre (30 min)",
          "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
@@ -3990,8 +1950,10 @@
         },
         {
          "t": "20h30",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
+         "k": "lec",
+         "l": "Français : Lire le chapitre 3 du roman et faire un résumé de 5 lignes (au lit)",
+         "d": "Pour jeudi 10.  Lecture calme avant de dormir.",
+         "id": "leo|2026-12-09|lec|francais-lire-le-chapitre-3-du-roman-et-"
         },
         {
          "t": "21h15",
@@ -4001,10 +1963,36 @@
        ],
        "2026-12-10": [
         {
+         "t": "7h20",
+         "k": "app",
+         "l": "Réciter à Inès : Français, par cœur la leçon sur les propositions subordonné…",
+         "d": "5 minutes au petit-déjeuner.",
+         "id": "leo|2026-12-10|app|reciter-a-ines-francais-par-cur-la-lecon"
+        },
+        {
          "t": "16h55",
          "k": "rep",
          "l": "Goûter + pause sans écran",
          "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "17h25",
+         "k": "rev",
+         "l": "Physique-Chimie : se faire interroger",
+         "d": "Éval vendredi 11. Avec Inès ou un parent : 10 questions sur la fiche.",
+         "id": "leo|2026-12-10|rev|physique-chimie-se-faire-interroger"
+        },
+        {
+         "t": "17h45",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "17h50",
+         "k": "app",
+         "l": "Histoire-Géo : Apprendre le vocabulaire du chapitre 4",
+         "d": "Pour vendredi 11. Lire 2 fois, cacher, redire à voix haute.",
+         "id": "leo|2026-12-10|app|histoire-geo-apprendre-le-vocabulaire-du"
         },
         {
          "t": "18h40",
@@ -4061,6 +2049,20 @@
         }
        ],
        "2026-12-11": [
+        {
+         "t": "7h20",
+         "k": "rev",
+         "l": "Physique-Chimie : relire la fiche (10 min)",
+         "d": "Éval aujourd’hui : un dernier coup d’œil, rien de nouveau.",
+         "id": "leo|2026-12-11|rev|physique-chimie-relire-la-fiche-10-min"
+        },
+        {
+         "t": "7h30",
+         "k": "app",
+         "l": "Réciter à Inès : Histoire-Géo, le vocabulaire du chapitre 4",
+         "d": "5 minutes au petit-déjeuner.",
+         "id": "leo|2026-12-11|app|reciter-a-ines-histoire-geo-le-vocabulai"
+        },
         {
          "t": "16h55",
          "k": "rep",
@@ -4125,9 +2127,10 @@
         },
         {
          "t": "9h15",
-         "k": "cor",
-         "l": "Changer les draps + aspirateur dans la chambre",
-         "id": "leo|2026-12-12|cor|changer-les-draps-aspirateur-dans-la-cha"
+         "k": "dev",
+         "l": "Anglais : Rédiger 10 lignes sur votre dernier voyage",
+         "d": "Pour lundi 14.",
+         "id": "leo|2026-12-12|dev|anglais-rediger-10-lignes-sur-votre-dern"
         },
         {
          "t": "9h45",
@@ -4149,6 +2152,12 @@
          "t": "13h00",
          "k": "rep",
          "l": "Temps libre"
+        },
+        {
+         "t": "14h30",
+         "k": "cor",
+         "l": "Changer les draps + aspirateur dans la chambre",
+         "id": "leo|2026-12-12|cor|changer-les-draps-aspirateur-dans-la-cha"
         },
         {
          "t": "16h00",
@@ -4206,16 +2215,26 @@
         },
         {
          "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [],
+          "tomorrow": [
+           "Technologie",
+           "Histoire-Géo",
+           "Français",
+           "Espagnol",
+           "Anglais"
+          ],
+          "idp": "leo|2026-12-13|r"
+         }
+        },
+        {
+         "t": "18h55",
          "k": "org",
          "l": "Préparer la semaine (15 min)",
          "d": "Agenda EcoleDirecte, devoirs pour lundi, sac prêt.",
          "id": "leo|2026-12-13|org|preparer-la-semaine-15-min"
-        },
-        {
-         "t": "18h55",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "leo|2026-12-13|ran|ranger-la-chambre-10-min"
         },
         {
          "t": "19h15",
@@ -4241,14 +2260,39 @@
        ]
       },
       "due": {
-       "2026-12-07": [
+       "2026-12-08": [
+        "Maths : Exercices n° 12, 14 et 17 page 62",
+        "Évaluation – Éducation musicale : QCM sur le rythme : apporter la tablette"
+       ],
+       "2026-12-10": [
+        "Français : Apprendre par cœur la leçon sur les propositions subordonnées",
+        "Français : Lire le chapitre 3 du roman et faire un résumé de 5 lignes"
+       ],
+       "2026-12-11": [
+        "Évaluation – Physique-Chimie : Évaluation sur les atomes et les molécules",
+        "Histoire-Géo : Apprendre le vocabulaire du chapitre 4"
+       ],
+       "2026-12-14": [
         "Anglais : Rédiger 10 lignes sur votre dernier voyage"
+       ],
+       "2026-12-09": [
+        "Maths : Exercices 4 à 7 page 52",
+        "Maths : Exercices 4 à 7 page 52"
        ],
        "2026-12-12": [
         "Piano : travailler le morceau (20 min)"
        ]
       },
-      "evals": [],
+      "evals": [
+       [
+        "2026-12-08",
+        "Éducation musicale : QCM sur le rythme : apporter la tablette"
+       ],
+       [
+        "2026-12-11",
+        "Physique-Chimie : Évaluation sur les atomes et les molécules"
+       ]
+      ],
       "school": {
        "2026-12-07": "Collège 8h00 – 16h25",
        "2026-12-08": "Collège 8h00 – 17h00",
@@ -4359,7 +2403,38 @@
          "d": "Souffler 30 minutes avant de s’y mettre."
         },
         {
+         "t": "17h25",
+         "k": "rev",
+         "l": "Éducation musicale : faire la fiche de révision",
+         "d": "Éval mardi 8. QCM sur le rythme : apporter la tablette",
+         "id": "ines|2026-12-07|rev|education-musicale-faire-la-fiche-de-rev"
+        },
+        {
+         "t": "18h00",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "18h05",
+         "k": "rev",
+         "l": "Éducation musicale : s’entraîner (exercices)",
+         "d": "Éval mardi 8. Refaire des exercices sans la correction, puis corriger.",
+         "id": "ines|2026-12-07|rev|education-musicale-sentrainer-exercices"
+        },
+        {
          "t": "18h40",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "18h45",
+         "k": "rev",
+         "l": "Éducation musicale : se faire interroger",
+         "d": "Éval mardi 8. Avec Léo ou un parent : 10 questions sur la fiche.",
+         "id": "ines|2026-12-07|rev|education-musicale-se-faire-interroger"
+        },
+        {
+         "t": "19h00",
          "k": "rel",
          "l": "Relire les leçons",
          "rel": {
@@ -4378,22 +2453,10 @@
          }
         },
         {
-         "t": "18h55",
+         "t": "19h15",
          "k": "org",
          "l": "Préparer le sac de demain",
          "id": "ines|2026-12-07|org|preparer-le-sac-de-demain"
-        },
-        {
-         "t": "19h05",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "ines|2026-12-07|ran|ranger-la-chambre-10-min"
-        },
-        {
-         "t": "19h15",
-         "k": "cor",
-         "l": "Débarrasser + lave-vaisselle",
-         "id": "ines|2026-12-07|cor|debarrasser-lave-vaisselle"
         },
         {
          "t": "19h30",
@@ -4401,17 +2464,37 @@
          "l": "Dîner"
         },
         {
-         "t": "20h30",
+         "t": "20h05",
+         "k": "cor",
+         "l": "Débarrasser + lave-vaisselle",
+         "id": "ines|2026-12-07|cor|debarrasser-lave-vaisselle"
+        },
+        {
+         "t": "20h20",
+         "k": "dev",
+         "l": "Maths : Exercices n° 12, 14 et 17 page 62",
+         "d": "Pour mardi 8.",
+         "id": "ines|2026-12-07|dev|maths-exercices-n-12-14-et-17-page-62"
+        },
+        {
+         "t": "21h00",
          "k": "dodo",
          "l": "Écrans coupés, temps calme"
         },
         {
-         "t": "21h15",
+         "t": "21h30",
          "k": "dodo",
-         "l": "Coucher"
+         "l": "Coucher (plus tard ce soir : grosse journée)"
         }
        ],
        "2026-12-08": [
+        {
+         "t": "7h20",
+         "k": "rev",
+         "l": "Éducation musicale : relire la fiche (10 min)",
+         "d": "Éval aujourd’hui : un dernier coup d’œil, rien de nouveau.",
+         "id": "ines|2026-12-08|rev|education-musicale-relire-la-fiche-10-mi"
+        },
         {
          "t": "17h30",
          "k": "rep",
@@ -4466,6 +2549,37 @@
         },
         {
          "t": "9h15",
+         "k": "rev",
+         "l": "Physique-Chimie : faire la fiche de révision",
+         "d": "Éval vendredi 11. Évaluation sur les atomes et les molécules",
+         "id": "ines|2026-12-09|rev|physique-chimie-faire-la-fiche-de-revisi"
+        },
+        {
+         "t": "9h50",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "9h55",
+         "k": "rev",
+         "l": "Physique-Chimie : s’entraîner (exercices)",
+         "d": "Éval vendredi 11. Refaire des exercices sans la correction, puis corriger.",
+         "id": "ines|2026-12-09|rev|physique-chimie-sentrainer-exercices"
+        },
+        {
+         "t": "10h30",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "10h35",
+         "k": "app",
+         "l": "Français : Apprendre par cœur la leçon sur les propositions subordonnées",
+         "d": "Pour jeudi 10. Lire 2 fois, cacher, redire à voix haute.",
+         "id": "ines|2026-12-09|app|francais-apprendre-par-cur-la-lecon-sur-"
+        },
+        {
+         "t": "10h50",
          "k": "ran",
          "l": "Grand rangement de la chambre (30 min)",
          "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
@@ -4526,8 +2640,10 @@
         },
         {
          "t": "20h30",
-         "k": "dodo",
-         "l": "Écrans coupés, temps calme"
+         "k": "lec",
+         "l": "Français : Lire le chapitre 3 du roman et faire un résumé de 5 lignes (au lit)",
+         "d": "Pour jeudi 10.  Lecture calme avant de dormir.",
+         "id": "ines|2026-12-09|lec|francais-lire-le-chapitre-3-du-roman-et-"
         },
         {
          "t": "21h15",
@@ -4537,13 +2653,39 @@
        ],
        "2026-12-10": [
         {
+         "t": "7h20",
+         "k": "app",
+         "l": "Réciter à Léo : Français, par cœur la leçon sur les propositions subordonné…",
+         "d": "5 minutes au petit-déjeuner.",
+         "id": "ines|2026-12-10|app|reciter-a-leo-francais-par-cur-la-lecon-"
+        },
+        {
          "t": "16h55",
          "k": "rep",
          "l": "Goûter + pause sans écran",
          "d": "Souffler 30 minutes avant de s’y mettre."
         },
         {
-         "t": "18h00",
+         "t": "17h25",
+         "k": "rev",
+         "l": "Physique-Chimie : se faire interroger",
+         "d": "Éval vendredi 11. Avec Léo ou un parent : 10 questions sur la fiche.",
+         "id": "ines|2026-12-10|rev|physique-chimie-se-faire-interroger"
+        },
+        {
+         "t": "17h45",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "17h50",
+         "k": "app",
+         "l": "Histoire-Géo : Apprendre le vocabulaire du chapitre 4",
+         "d": "Pour vendredi 11. Lire 2 fois, cacher, redire à voix haute.",
+         "id": "ines|2026-12-10|app|histoire-geo-apprendre-le-vocabulaire-du"
+        },
+        {
+         "t": "18h05",
          "k": "rel",
          "l": "Relire les leçons",
          "rel": {
@@ -4563,13 +2705,13 @@
          }
         },
         {
-         "t": "18h10",
+         "t": "18h15",
          "k": "org",
          "l": "Préparer le sac de sport + sac de demain",
          "id": "ines|2026-12-10|org|preparer-le-sac-de-sport-sac-de-demain"
         },
         {
-         "t": "18h20",
+         "t": "18h25",
          "k": "repas",
          "l": "Dîner léger avant le sport"
         },
@@ -4590,6 +2732,20 @@
         }
        ],
        "2026-12-11": [
+        {
+         "t": "7h20",
+         "k": "rev",
+         "l": "Physique-Chimie : relire la fiche (10 min)",
+         "d": "Éval aujourd’hui : un dernier coup d’œil, rien de nouveau.",
+         "id": "ines|2026-12-11|rev|physique-chimie-relire-la-fiche-10-min"
+        },
+        {
+         "t": "7h30",
+         "k": "app",
+         "l": "Réciter à Léo : Histoire-Géo, le vocabulaire du chapitre 4",
+         "d": "5 minutes au petit-déjeuner.",
+         "id": "ines|2026-12-11|app|reciter-a-leo-histoire-geo-le-vocabulair"
+        },
         {
          "t": "16h55",
          "k": "rep",
@@ -4647,6 +2803,18 @@
         },
         {
          "t": "9h15",
+         "k": "dev",
+         "l": "Anglais : Rédiger 10 lignes sur votre dernier voyage",
+         "d": "Pour lundi 14.",
+         "id": "ines|2026-12-12|dev|anglais-rediger-10-lignes-sur-votre-dern"
+        },
+        {
+         "t": "9h40",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "9h45",
          "k": "cor",
          "l": "Changer les draps + aspirateur dans la chambre",
          "id": "ines|2026-12-12|cor|changer-les-draps-aspirateur-dans-la-cha"
@@ -4723,16 +2891,26 @@
         },
         {
          "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [],
+          "tomorrow": [
+           "Technologie",
+           "Histoire-Géo",
+           "Français",
+           "Espagnol",
+           "Anglais"
+          ],
+          "idp": "ines|2026-12-13|r"
+         }
+        },
+        {
+         "t": "18h55",
          "k": "org",
          "l": "Préparer la semaine (15 min)",
          "d": "Agenda EcoleDirecte, devoirs pour lundi, sac prêt.",
          "id": "ines|2026-12-13|org|preparer-la-semaine-15-min"
-        },
-        {
-         "t": "18h55",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "ines|2026-12-13|ran|ranger-la-chambre-10-min"
         },
         {
          "t": "19h15",
@@ -4758,11 +2936,32 @@
        ]
       },
       "due": {
-       "2026-12-07": [
+       "2026-12-08": [
+        "Maths : Exercices n° 12, 14 et 17 page 62",
+        "Évaluation – Éducation musicale : QCM sur le rythme : apporter la tablette"
+       ],
+       "2026-12-10": [
+        "Français : Apprendre par cœur la leçon sur les propositions subordonnées",
+        "Français : Lire le chapitre 3 du roman et faire un résumé de 5 lignes"
+       ],
+       "2026-12-11": [
+        "Évaluation – Physique-Chimie : Évaluation sur les atomes et les molécules",
+        "Histoire-Géo : Apprendre le vocabulaire du chapitre 4"
+       ],
+       "2026-12-14": [
         "Anglais : Rédiger 10 lignes sur votre dernier voyage"
        ]
       },
-      "evals": [],
+      "evals": [
+       [
+        "2026-12-08",
+        "Éducation musicale : QCM sur le rythme : apporter la tablette"
+       ],
+       [
+        "2026-12-11",
+        "Physique-Chimie : Évaluation sur les atomes et les molécules"
+       ]
+      ],
       "school": {
        "2026-12-07": "Collège 8h00 – 16h25",
        "2026-12-08": "Collège 8h00 – 17h00",
@@ -4873,6 +3072,16 @@
          "d": "Souffler 30 minutes avant de s’y mettre."
         },
         {
+         "t": "18h00",
+         "k": "app",
+         "l": "Anglais : Apprendre le vocabulaire de la leçon 5",
+         "d": "À faire aujourd’hui (ajouté par les parents). Lire 2 fois, cacher, redire à voix haute.",
+         "id": "sarah|2026-12-07|app|anglais-apprendre-le-vocabulaire-de-la-l",
+         "x": 1,
+         "xid": "x1",
+         "xdue": "2026-12-08"
+        },
+        {
          "t": "18h40",
          "k": "rel",
          "l": "Relire les leçons",
@@ -4882,7 +3091,6 @@
            "Maths"
           ],
           "tomorrow": [
-           "SVT",
            "Physique-Chimie",
            "Maths"
           ],
@@ -4933,12 +3141,42 @@
          "d": "Souffler 30 minutes avant de s’y mettre."
         },
         {
+         "t": "16h15",
+         "k": "rev",
+         "l": "Maths : faire la fiche de révision",
+         "d": "Éval jeudi 10. Évaluation d'automatismes sur les fiches 1 à 4",
+         "id": "sarah|2026-12-08|rev|maths-faire-la-fiche-de-revision"
+        },
+        {
+         "t": "17h00",
+         "k": "rep",
+         "l": "Pause 10 min"
+        },
+        {
+         "t": "17h10",
+         "k": "rev",
+         "l": "SES : faire la fiche de révision",
+         "d": "Éval jeudi 10. DS de 2h sur les chapitres 1 et 3",
+         "id": "sarah|2026-12-08|rev|ses-faire-la-fiche-de-revision"
+        },
+        {
+         "t": "17h55",
+         "k": "rep",
+         "l": "Pause 10 min"
+        },
+        {
+         "t": "18h05",
+         "k": "rev",
+         "l": "SES : se faire interroger",
+         "d": "Éval jeudi 10. Un parent pose 10 questions à partir de la fiche.",
+         "id": "sarah|2026-12-08|rev|ses-se-faire-interroger"
+        },
+        {
          "t": "18h40",
          "k": "rel",
          "l": "Relire les leçons",
          "rel": {
           "today": [
-           "SVT",
            "Physique-Chimie",
            "Maths"
           ],
@@ -4998,13 +3236,61 @@
         },
         {
          "t": "13h45",
+         "k": "rev",
+         "l": "SES : préparer le DS (plan + fiche)",
+         "d": "Éval jeudi 10. DS de 2h sur les chapitres 1 et 3",
+         "id": "sarah|2026-12-09|rev|ses-preparer-le-ds-plan-fiche"
+        },
+        {
+         "t": "14h30",
+         "k": "rep",
+         "l": "Pause 10 min"
+        },
+        {
+         "t": "14h40",
+         "k": "rev",
+         "l": "Maths : s’entraîner (exercices)",
+         "d": "Éval jeudi 10. Refaire des exercices sans la correction, puis corriger.",
+         "id": "sarah|2026-12-09|rev|maths-sentrainer-exercices"
+        },
+        {
+         "t": "15h25",
+         "k": "rep",
+         "l": "Pause 10 min"
+        },
+        {
+         "t": "15h35",
+         "k": "rev",
+         "l": "SES : s’entraîner (exercices)",
+         "d": "Éval jeudi 10. Refaire des exercices sans la correction, puis corriger.",
+         "id": "sarah|2026-12-09|rev|ses-sentrainer-exercices"
+        },
+        {
+         "t": "16h20",
+         "k": "rep",
+         "l": "Pause 10 min"
+        },
+        {
+         "t": "16h30",
+         "k": "rev",
+         "l": "Maths : se faire interroger",
+         "d": "Éval jeudi 10. Un parent pose 10 questions à partir de la fiche.",
+         "id": "sarah|2026-12-09|rev|maths-se-faire-interroger"
+        },
+        {
+         "t": "16h50",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "16h55",
          "k": "ran",
          "l": "Grand rangement de la chambre (30 min)",
          "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
          "id": "sarah|2026-12-09|ran|grand-rangement-de-la-chambre-30-min"
         },
         {
-         "t": "17h15",
+         "t": "17h25",
          "k": "rel",
          "l": "Relire les leçons",
          "rel": {
@@ -5020,7 +3306,7 @@
          }
         },
         {
-         "t": "17h30",
+         "t": "17h40",
          "k": "org",
          "l": "Préparer le sac de demain",
          "id": "sarah|2026-12-09|org|preparer-le-sac-de-demain"
@@ -5059,6 +3345,27 @@
          "t": "8h00",
          "k": "repas",
          "l": "Petit-déjeuner (cours à 10h05)"
+        },
+        {
+         "t": "8h30",
+         "k": "rev",
+         "l": "Maths : relire la fiche (10 min)",
+         "d": "Éval aujourd’hui : un dernier coup d’œil, rien de nouveau.",
+         "id": "sarah|2026-12-10|rev|maths-relire-la-fiche-10-min"
+        },
+        {
+         "t": "8h40",
+         "k": "rev",
+         "l": "SES : relire la fiche (10 min)",
+         "d": "Éval aujourd’hui : un dernier coup d’œil, rien de nouveau.",
+         "id": "sarah|2026-12-10|rev|ses-relire-la-fiche-10-min"
+        },
+        {
+         "t": "8h50",
+         "k": "dev",
+         "l": "SNT : Préparer le passage oral sur Internet",
+         "d": "Pour vendredi 11.",
+         "id": "sarah|2026-12-10|dev|snt-preparer-le-passage-oral-sur-interne"
         },
         {
          "t": "17h30",
@@ -5176,6 +3483,18 @@
         },
         {
          "t": "9h15",
+         "k": "dev",
+         "l": "Français : Fiche d'analyse du texte : analyser les quatre mouvements",
+         "d": "Pour lundi 14.",
+         "id": "sarah|2026-12-12|dev|francais-fiche-d-analyse-du-texte-analys"
+        },
+        {
+         "t": "9h45",
+         "k": "rep",
+         "l": "Pause 5 min"
+        },
+        {
+         "t": "9h50",
          "k": "cor",
          "l": "Changer les draps + aspirateur dans la chambre",
          "id": "sarah|2026-12-12|cor|changer-les-draps-aspirateur-dans-la-cha"
@@ -5252,16 +3571,23 @@
         },
         {
          "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [],
+          "tomorrow": [
+           "Français",
+           "Maths"
+          ],
+          "idp": "sarah|2026-12-13|r"
+         }
+        },
+        {
+         "t": "18h55",
          "k": "org",
          "l": "Préparer la semaine (15 min)",
          "d": "Agenda EcoleDirecte, devoirs pour lundi, sac prêt.",
          "id": "sarah|2026-12-13|org|preparer-la-semaine-15-min"
-        },
-        {
-         "t": "18h55",
-         "k": "ran",
-         "l": "Ranger la chambre (10 min)",
-         "id": "sarah|2026-12-13|ran|ranger-la-chambre-10-min"
         },
         {
          "t": "19h15",
@@ -5288,13 +3614,36 @@
       },
       "due": {
        "2026-12-07": [
+        "Maths : Exercices 7 et 11 du polycopié"
+       ],
+       "2026-12-10": [
+        "Évaluation – Maths : Évaluation d'automatismes sur les fiches 1 à 4",
+        "Évaluation – SES : DS de 2h sur les chapitres 1 et 3"
+       ],
+       "2026-12-11": [
+        "SNT : Préparer le passage oral sur Internet"
+       ],
+       "2026-12-14": [
         "Français : Fiche d'analyse du texte : analyser les quatre mouvements"
+       ],
+       "2026-12-08": [
+        "Anglais : Apprendre le vocabulaire de la leçon 5",
+        "SVT : pas cours (Pas cours : la professeure est en formation.)"
        ]
       },
-      "evals": [],
+      "evals": [
+       [
+        "2026-12-10",
+        "Maths : Évaluation d'automatismes sur les fiches 1 à 4"
+       ],
+       [
+        "2026-12-10",
+        "SES : DS de 2h sur les chapitres 1 et 3"
+       ]
+      ],
       "school": {
        "2026-12-07": "Lycée 8h00 – 17h00",
-       "2026-12-08": "Lycée 8h00 – 15h15",
+       "2026-12-08": "Lycée 9h20 – 15h15",
        "2026-12-09": "Lycée 8h00 – 11h00",
        "2026-12-10": "Lycée 10h05 – 17h00",
        "2026-12-11": "Lycée 8h00 – 17h00",
@@ -5323,7 +3672,8 @@
         {
          "s": "8h00",
          "e": "9h20",
-         "m": "SVT"
+         "m": "SVT",
+         "x": "Annoncé par le professeur : Pas cours : la professeure est en formation."
         },
         {
          "s": "9h20",
@@ -5387,16 +3737,1668 @@
     },
     "notes": [
      [
+      "Sarah : devoir découvert trop tard",
+      "« Maths : Exercices 7 et 11 du polycopié » est à rendre le lundi 7 décembre : plus de soirée libre avant. À faire le matin si possible, ou à signaler au professeur."
+     ],
+     [
+      "Léo : journée trop chargée le mardi 8 décembre",
+      "Pas de place avant le coucher pour : Maths : Exercices 4 à 7 page 52. À faire plus tôt ou à décaler."
+     ]
+    ],
+    "calendrier": {
+     "zone": "C",
+     "etat": "api",
+     "next": null
+    }
+   },
+   "source": "auto"
+  },
+  {
+   "week_start": "2026-12-14",
+   "data": {
+    "week_start": "2026-12-14",
+    "title": "Du lundi 14 au dimanche 20 décembre 2026",
+    "days": [
+     {
+      "date": "2026-12-14",
+      "wd": 1,
+      "short": "Lun",
+      "num": 14,
+      "long": "Lundi 14 décembre"
+     },
+     {
+      "date": "2026-12-15",
+      "wd": 2,
+      "short": "Mar",
+      "num": 15,
+      "long": "Mardi 15 décembre"
+     },
+     {
+      "date": "2026-12-16",
+      "wd": 3,
+      "short": "Mer",
+      "num": 16,
+      "long": "Mercredi 16 décembre"
+     },
+     {
+      "date": "2026-12-17",
+      "wd": 4,
+      "short": "Jeu",
+      "num": 17,
+      "long": "Jeudi 17 décembre"
+     },
+     {
+      "date": "2026-12-18",
+      "wd": 5,
+      "short": "Ven",
+      "num": 18,
+      "long": "Vendredi 18 décembre"
+     },
+     {
+      "date": "2026-12-19",
+      "wd": 6,
+      "short": "Sam",
+      "num": 19,
+      "long": "Samedi 19 décembre"
+     },
+     {
+      "date": "2026-12-20",
+      "wd": 0,
+      "short": "Dim",
+      "num": 20,
+      "long": "Dimanche 20 décembre"
+     }
+    ],
+    "children": {
+     "leo": {
+      "blocks": {
+       "2026-12-14": [
+        {
+         "t": "16h55",
+         "k": "rep",
+         "l": "Goûter + pause sans écran",
+         "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "Technologie",
+           "Histoire-Géo",
+           "Français",
+           "Espagnol",
+           "Anglais"
+          ],
+          "tomorrow": [
+           "Éducation musicale",
+           "Maths"
+          ],
+          "idp": "leo|2026-12-14|r"
+         }
+        },
+        {
+         "t": "18h55",
+         "k": "org",
+         "l": "Préparer le sac de demain",
+         "id": "leo|2026-12-14|org|preparer-le-sac-de-demain"
+        },
+        {
+         "t": "19h05",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "leo|2026-12-14|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Mettre la table",
+         "id": "leo|2026-12-14|cor|mettre-la-table"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h30",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h15",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-15": [
+        {
+         "t": "17h30",
+         "k": "rep",
+         "l": "Goûter + pause sans écran",
+         "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "18h30",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "Éducation musicale",
+           "Maths"
+          ],
+          "tomorrow": [],
+          "idp": "leo|2026-12-15|r"
+         }
+        },
+        {
+         "t": "18h40",
+         "k": "org",
+         "l": "Préparer le sac de sport + sac de demain",
+         "id": "leo|2026-12-15|org|preparer-le-sac-de-sport-sac-de-demain"
+        },
+        {
+         "t": "18h50",
+         "k": "repas",
+         "l": "Dîner léger avant le sport"
+        },
+        {
+         "t": "19h15",
+         "k": "act",
+         "l": "Judo 19h30 – 20h30"
+        },
+        {
+         "t": "20h45",
+         "k": "rep",
+         "l": "Douche + collation"
+        },
+        {
+         "t": "21h30",
+         "k": "dodo",
+         "l": "Coucher (22h au plus tard)"
+        }
+       ],
+       "2026-12-16": [
+        {
+         "t": "8h45",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "9h15",
+         "k": "ran",
+         "l": "Grand rangement de la chambre (30 min)",
+         "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
+         "id": "leo|2026-12-16|ran|grand-rangement-de-la-chambre-30-min"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "leo|2026-12-16|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
+         "k": "rep",
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
+        },
+        {
+         "t": "17h00",
+         "k": "act",
+         "l": "Cours de piano 17h00 – 18h00"
+        },
+        {
+         "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [],
+          "tomorrow": [
+           "Arts plastiques",
+           "Français",
+           "SVT",
+           "Anglais"
+          ],
+          "idp": "leo|2026-12-16|r"
+         }
+        },
+        {
+         "t": "18h55",
+         "k": "org",
+         "l": "Préparer le sac de demain",
+         "id": "leo|2026-12-16|org|preparer-le-sac-de-demain"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Aider à préparer le dîner",
+         "id": "leo|2026-12-16|cor|aider-a-preparer-le-diner"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h30",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h15",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-17": [
+        {
+         "t": "16h55",
+         "k": "rep",
+         "l": "Goûter + pause sans écran",
+         "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "Arts plastiques",
+           "Français",
+           "SVT",
+           "Anglais"
+          ],
+          "tomorrow": [
+           "Physique-Chimie",
+           "Histoire-Géo",
+           "Maths",
+           "Anglais"
+          ],
+          "idp": "leo|2026-12-17|r"
+         }
+        },
+        {
+         "t": "18h55",
+         "k": "org",
+         "l": "Préparer le sac de demain",
+         "id": "leo|2026-12-17|org|preparer-le-sac-de-demain"
+        },
+        {
+         "t": "19h05",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "leo|2026-12-17|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Mettre la table",
+         "id": "leo|2026-12-17|cor|mettre-la-table"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h30",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h15",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-18": [
+        {
+         "t": "16h55",
+         "k": "rep",
+         "l": "Goûter + pause sans écran",
+         "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "17h25",
+         "k": "dev",
+         "l": "Piano : travailler le morceau (20 min)",
+         "d": "Pour samedi 19.",
+         "id": "leo|2026-12-18|dev|piano-travailler-le-morceau-20-min"
+        },
+        {
+         "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "Physique-Chimie",
+           "Histoire-Géo",
+           "Maths",
+           "Anglais"
+          ],
+          "tomorrow": [],
+          "idp": "leo|2026-12-18|r"
+         }
+        },
+        {
+         "t": "18h55",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "leo|2026-12-18|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Débarrasser + lave-vaisselle",
+         "id": "leo|2026-12-18|cor|debarrasser-lave-vaisselle"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h30",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h15",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-19": [
+        {
+         "t": "8h45",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "9h15",
+         "k": "cor",
+         "l": "Changer les draps + aspirateur dans la chambre",
+         "id": "leo|2026-12-19|cor|changer-les-draps-aspirateur-dans-la-cha"
+        },
+        {
+         "t": "9h45",
+         "k": "act",
+         "l": "Football 10h00 – 12h00"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "leo|2026-12-19|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
+         "k": "rep",
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Aider à préparer le dîner",
+         "id": "leo|2026-12-19|cor|aider-a-preparer-le-diner"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h30",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h15",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-20": [
+        {
+         "t": "8h45",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "leo|2026-12-20|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
+         "k": "rep",
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
+        },
+        {
+         "t": "18h40",
+         "k": "org",
+         "l": "Préparer la semaine (15 min)",
+         "d": "Agenda EcoleDirecte, devoirs pour lundi, sac prêt.",
+         "id": "leo|2026-12-20|org|preparer-la-semaine-15-min"
+        },
+        {
+         "t": "18h55",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "leo|2026-12-20|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Mettre la table",
+         "id": "leo|2026-12-20|cor|mettre-la-table"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h30",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h15",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ]
+      },
+      "due": {
+       "2026-12-14": [
+        "Anglais : Rédiger 10 lignes sur votre dernier voyage"
+       ],
+       "2026-12-19": [
+        "Piano : travailler le morceau (20 min)"
+       ]
+      },
+      "evals": [],
+      "school": {
+       "2026-12-14": "Collège 8h00 – 16h25",
+       "2026-12-15": "Collège 8h00 – 17h00",
+       "2026-12-16": "Pas de cours",
+       "2026-12-17": "Collège 8h00 – 16h25",
+       "2026-12-18": "Collège 8h00 – 16h25",
+       "2026-12-19": "Pas de cours",
+       "2026-12-20": "Pas de cours"
+      },
+      "lessons": {
+       "2026-12-14": [
+        {
+         "s": "8h00",
+         "e": "8h55",
+         "m": "Technologie"
+        },
+        {
+         "s": "8h55",
+         "e": "9h50",
+         "m": "Histoire-Géo"
+        },
+        {
+         "s": "10h05",
+         "e": "11h00",
+         "m": "Français"
+        },
+        {
+         "s": "13h25",
+         "e": "14h20",
+         "m": "Espagnol"
+        },
+        {
+         "s": "15h30",
+         "e": "16h25",
+         "m": "Anglais"
+        }
+       ],
+       "2026-12-15": [
+        {
+         "s": "8h00",
+         "e": "8h55",
+         "m": "Éducation musicale"
+        },
+        {
+         "s": "10h05",
+         "e": "11h00",
+         "m": "Maths"
+        },
+        {
+         "s": "15h30",
+         "e": "17h00",
+         "m": "EPS"
+        }
+       ],
+       "2026-12-17": [
+        {
+         "s": "8h00",
+         "e": "8h55",
+         "m": "Arts plastiques"
+        },
+        {
+         "s": "10h05",
+         "e": "11h00",
+         "m": "Français"
+        },
+        {
+         "s": "14h20",
+         "e": "15h15",
+         "m": "SVT"
+        },
+        {
+         "s": "15h30",
+         "e": "16h25",
+         "m": "Anglais"
+        }
+       ],
+       "2026-12-18": [
+        {
+         "s": "8h00",
+         "e": "8h55",
+         "m": "Physique-Chimie"
+        },
+        {
+         "s": "8h55",
+         "e": "9h50",
+         "m": "Histoire-Géo"
+        },
+        {
+         "s": "11h00",
+         "e": "11h55",
+         "m": "Maths"
+        },
+        {
+         "s": "15h30",
+         "e": "16h25",
+         "m": "Anglais"
+        }
+       ]
+      }
+     },
+     "ines": {
+      "blocks": {
+       "2026-12-14": [
+        {
+         "t": "16h55",
+         "k": "rep",
+         "l": "Goûter + pause sans écran",
+         "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "Technologie",
+           "Histoire-Géo",
+           "Français",
+           "Espagnol",
+           "Anglais"
+          ],
+          "tomorrow": [
+           "Éducation musicale",
+           "Maths"
+          ],
+          "idp": "ines|2026-12-14|r"
+         }
+        },
+        {
+         "t": "18h55",
+         "k": "org",
+         "l": "Préparer le sac de demain",
+         "id": "ines|2026-12-14|org|preparer-le-sac-de-demain"
+        },
+        {
+         "t": "19h05",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "ines|2026-12-14|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Débarrasser + lave-vaisselle",
+         "id": "ines|2026-12-14|cor|debarrasser-lave-vaisselle"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h30",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h15",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-15": [
+        {
+         "t": "17h30",
+         "k": "rep",
+         "l": "Goûter + pause sans écran",
+         "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "17h45",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "Éducation musicale",
+           "Maths"
+          ],
+          "tomorrow": [],
+          "idp": "ines|2026-12-15|r"
+         }
+        },
+        {
+         "t": "17h55",
+         "k": "org",
+         "l": "Préparer le sac de sport + sac de demain",
+         "id": "ines|2026-12-15|org|preparer-le-sac-de-sport-sac-de-demain"
+        },
+        {
+         "t": "18h05",
+         "k": "repas",
+         "l": "En-cas avant le sport"
+        },
+        {
+         "t": "18h15",
+         "k": "act",
+         "l": "Basket 18h30 – 20h00"
+        },
+        {
+         "t": "20h15",
+         "k": "repas",
+         "l": "Dîner (préparé à l’avance) + douche"
+        },
+        {
+         "t": "21h30",
+         "k": "dodo",
+         "l": "Coucher (22h au plus tard)"
+        }
+       ],
+       "2026-12-16": [
+        {
+         "t": "8h45",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "9h15",
+         "k": "ran",
+         "l": "Grand rangement de la chambre (30 min)",
+         "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
+         "id": "ines|2026-12-16|ran|grand-rangement-de-la-chambre-30-min"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "ines|2026-12-16|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
+         "k": "rep",
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
+        },
+        {
+         "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [],
+          "tomorrow": [
+           "Arts plastiques",
+           "Français",
+           "SVT",
+           "Anglais"
+          ],
+          "idp": "ines|2026-12-16|r"
+         }
+        },
+        {
+         "t": "18h55",
+         "k": "org",
+         "l": "Préparer le sac de demain",
+         "id": "ines|2026-12-16|org|preparer-le-sac-de-demain"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Mettre la table",
+         "id": "ines|2026-12-16|cor|mettre-la-table"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h30",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h15",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-17": [
+        {
+         "t": "16h55",
+         "k": "rep",
+         "l": "Goûter + pause sans écran",
+         "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "18h00",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "Arts plastiques",
+           "Français",
+           "SVT",
+           "Anglais"
+          ],
+          "tomorrow": [
+           "Physique-Chimie",
+           "Histoire-Géo",
+           "Maths",
+           "Anglais"
+          ],
+          "idp": "ines|2026-12-17|r"
+         }
+        },
+        {
+         "t": "18h10",
+         "k": "org",
+         "l": "Préparer le sac de sport + sac de demain",
+         "id": "ines|2026-12-17|org|preparer-le-sac-de-sport-sac-de-demain"
+        },
+        {
+         "t": "18h20",
+         "k": "repas",
+         "l": "Dîner léger avant le sport"
+        },
+        {
+         "t": "18h45",
+         "k": "act",
+         "l": "Basket 19h00 – 20h30"
+        },
+        {
+         "t": "20h45",
+         "k": "rep",
+         "l": "Douche + collation"
+        },
+        {
+         "t": "21h30",
+         "k": "dodo",
+         "l": "Coucher (22h au plus tard)"
+        }
+       ],
+       "2026-12-18": [
+        {
+         "t": "16h55",
+         "k": "rep",
+         "l": "Goûter + pause sans écran",
+         "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "Physique-Chimie",
+           "Histoire-Géo",
+           "Maths",
+           "Anglais"
+          ],
+          "tomorrow": [],
+          "idp": "ines|2026-12-18|r"
+         }
+        },
+        {
+         "t": "18h55",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "ines|2026-12-18|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Aider à préparer le dîner",
+         "id": "ines|2026-12-18|cor|aider-a-preparer-le-diner"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h30",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h15",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-19": [
+        {
+         "t": "8h45",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "9h15",
+         "k": "cor",
+         "l": "Changer les draps + aspirateur dans la chambre",
+         "id": "ines|2026-12-19|cor|changer-les-draps-aspirateur-dans-la-cha"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "ines|2026-12-19|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
+         "k": "rep",
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Mettre la table",
+         "id": "ines|2026-12-19|cor|mettre-la-table"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h30",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h15",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-20": [
+        {
+         "t": "8h45",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "ines|2026-12-20|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
+         "k": "rep",
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
+        },
+        {
+         "t": "18h40",
+         "k": "org",
+         "l": "Préparer la semaine (15 min)",
+         "d": "Agenda EcoleDirecte, devoirs pour lundi, sac prêt.",
+         "id": "ines|2026-12-20|org|preparer-la-semaine-15-min"
+        },
+        {
+         "t": "18h55",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "ines|2026-12-20|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Débarrasser + lave-vaisselle",
+         "id": "ines|2026-12-20|cor|debarrasser-lave-vaisselle"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h30",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h15",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ]
+      },
+      "due": {
+       "2026-12-14": [
+        "Anglais : Rédiger 10 lignes sur votre dernier voyage"
+       ]
+      },
+      "evals": [],
+      "school": {
+       "2026-12-14": "Collège 8h00 – 16h25",
+       "2026-12-15": "Collège 8h00 – 17h00",
+       "2026-12-16": "Pas de cours",
+       "2026-12-17": "Collège 8h00 – 16h25",
+       "2026-12-18": "Collège 8h00 – 16h25",
+       "2026-12-19": "Pas de cours",
+       "2026-12-20": "Pas de cours"
+      },
+      "lessons": {
+       "2026-12-14": [
+        {
+         "s": "8h00",
+         "e": "8h55",
+         "m": "Technologie"
+        },
+        {
+         "s": "8h55",
+         "e": "9h50",
+         "m": "Histoire-Géo"
+        },
+        {
+         "s": "10h05",
+         "e": "11h00",
+         "m": "Français"
+        },
+        {
+         "s": "13h25",
+         "e": "14h20",
+         "m": "Espagnol"
+        },
+        {
+         "s": "15h30",
+         "e": "16h25",
+         "m": "Anglais"
+        }
+       ],
+       "2026-12-15": [
+        {
+         "s": "8h00",
+         "e": "8h55",
+         "m": "Éducation musicale"
+        },
+        {
+         "s": "10h05",
+         "e": "11h00",
+         "m": "Maths"
+        },
+        {
+         "s": "15h30",
+         "e": "17h00",
+         "m": "EPS"
+        }
+       ],
+       "2026-12-17": [
+        {
+         "s": "8h00",
+         "e": "8h55",
+         "m": "Arts plastiques"
+        },
+        {
+         "s": "10h05",
+         "e": "11h00",
+         "m": "Français"
+        },
+        {
+         "s": "14h20",
+         "e": "15h15",
+         "m": "SVT"
+        },
+        {
+         "s": "15h30",
+         "e": "16h25",
+         "m": "Anglais"
+        }
+       ],
+       "2026-12-18": [
+        {
+         "s": "8h00",
+         "e": "8h55",
+         "m": "Physique-Chimie"
+        },
+        {
+         "s": "8h55",
+         "e": "9h50",
+         "m": "Histoire-Géo"
+        },
+        {
+         "s": "11h00",
+         "e": "11h55",
+         "m": "Maths"
+        },
+        {
+         "s": "15h30",
+         "e": "16h25",
+         "m": "Anglais"
+        }
+       ]
+      }
+     },
+     "sarah": {
+      "blocks": {
+       "2026-12-14": [
+        {
+         "t": "17h30",
+         "k": "rep",
+         "l": "Goûter + pause sans écran",
+         "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "Français",
+           "Maths"
+          ],
+          "tomorrow": [
+           "SVT",
+           "Physique-Chimie",
+           "Maths"
+          ],
+          "idp": "sarah|2026-12-14|r"
+         }
+        },
+        {
+         "t": "18h55",
+         "k": "org",
+         "l": "Préparer le sac de demain",
+         "id": "sarah|2026-12-14|org|preparer-le-sac-de-demain"
+        },
+        {
+         "t": "19h05",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "sarah|2026-12-14|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Aider à préparer le dîner",
+         "id": "sarah|2026-12-14|cor|aider-a-preparer-le-diner"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h45",
+         "k": "lec",
+         "l": "Lecture personnelle : 20 pages (au lit)",
+         "d": "Lecture calme avant de dormir.",
+         "id": "sarah|2026-12-14|lec|lecture-personnelle-20-pages-au-lit"
+        },
+        {
+         "t": "21h30",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-15": [
+        {
+         "t": "15h45",
+         "k": "rep",
+         "l": "Goûter + pause sans écran",
+         "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "SVT",
+           "Physique-Chimie",
+           "Maths"
+          ],
+          "tomorrow": [
+           "Anglais",
+           "Maths"
+          ],
+          "idp": "sarah|2026-12-15|r"
+         }
+        },
+        {
+         "t": "18h55",
+         "k": "org",
+         "l": "Préparer le sac de demain",
+         "id": "sarah|2026-12-15|org|preparer-le-sac-de-demain"
+        },
+        {
+         "t": "19h05",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "sarah|2026-12-15|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Mettre la table",
+         "id": "sarah|2026-12-15|cor|mettre-la-table"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h45",
+         "k": "lec",
+         "l": "Lecture personnelle : 20 pages (au lit)",
+         "d": "Lecture calme avant de dormir.",
+         "id": "sarah|2026-12-15|lec|lecture-personnelle-20-pages-au-lit"
+        },
+        {
+         "t": "21h30",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-16": [
+        {
+         "t": "12h00",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "rep",
+         "l": "Repos"
+        },
+        {
+         "t": "13h45",
+         "k": "ran",
+         "l": "Grand rangement de la chambre (30 min)",
+         "d": "Bureau, sol, armoire, linge sale au panier, poubelle vidée.",
+         "id": "sarah|2026-12-16|ran|grand-rangement-de-la-chambre-30-min"
+        },
+        {
+         "t": "17h15",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "Anglais",
+           "Maths"
+          ],
+          "tomorrow": [
+           "Français",
+           "Histoire-Géo"
+          ],
+          "idp": "sarah|2026-12-16|r"
+         }
+        },
+        {
+         "t": "17h30",
+         "k": "org",
+         "l": "Préparer le sac de demain",
+         "id": "sarah|2026-12-16|org|preparer-le-sac-de-demain"
+        },
+        {
+         "t": "18h00",
+         "k": "act",
+         "l": "Théâtre 18h00 – 19h00"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Débarrasser + lave-vaisselle",
+         "id": "sarah|2026-12-16|cor|debarrasser-lave-vaisselle"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h45",
+         "k": "lec",
+         "l": "Lecture personnelle : 20 pages (au lit)",
+         "d": "Lecture calme avant de dormir.",
+         "id": "sarah|2026-12-16|lec|lecture-personnelle-20-pages-au-lit"
+        },
+        {
+         "t": "21h30",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-17": [
+        {
+         "t": "8h00",
+         "k": "repas",
+         "l": "Petit-déjeuner (cours à 10h05)"
+        },
+        {
+         "t": "17h30",
+         "k": "rep",
+         "l": "Goûter + pause sans écran",
+         "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "Français",
+           "Histoire-Géo"
+          ],
+          "tomorrow": [
+           "Allemand",
+           "SES",
+           "SNT"
+          ],
+          "idp": "sarah|2026-12-17|r"
+         }
+        },
+        {
+         "t": "18h55",
+         "k": "org",
+         "l": "Préparer le sac de demain",
+         "id": "sarah|2026-12-17|org|preparer-le-sac-de-demain"
+        },
+        {
+         "t": "19h05",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "sarah|2026-12-17|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Aider à préparer le dîner",
+         "id": "sarah|2026-12-17|cor|aider-a-preparer-le-diner"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h45",
+         "k": "lec",
+         "l": "Lecture personnelle : 20 pages (au lit)",
+         "d": "Lecture calme avant de dormir.",
+         "id": "sarah|2026-12-17|lec|lecture-personnelle-20-pages-au-lit"
+        },
+        {
+         "t": "21h30",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-18": [
+        {
+         "t": "17h30",
+         "k": "rep",
+         "l": "Goûter + pause sans écran",
+         "d": "Souffler 30 minutes avant de s’y mettre."
+        },
+        {
+         "t": "18h40",
+         "k": "rel",
+         "l": "Relire les leçons",
+         "rel": {
+          "today": [
+           "Allemand",
+           "SES",
+           "SNT"
+          ],
+          "tomorrow": [],
+          "idp": "sarah|2026-12-18|r"
+         }
+        },
+        {
+         "t": "18h55",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "sarah|2026-12-18|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Mettre la table",
+         "id": "sarah|2026-12-18|cor|mettre-la-table"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h45",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h30",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-19": [
+        {
+         "t": "8h45",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "9h15",
+         "k": "cor",
+         "l": "Changer les draps + aspirateur dans la chambre",
+         "id": "sarah|2026-12-19|cor|changer-les-draps-aspirateur-dans-la-cha"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "sarah|2026-12-19|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
+         "k": "rep",
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Débarrasser + lave-vaisselle",
+         "id": "sarah|2026-12-19|cor|debarrasser-lave-vaisselle"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h45",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h30",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ],
+       "2026-12-20": [
+        {
+         "t": "8h45",
+         "k": "repas",
+         "l": "Lever + petit-déjeuner"
+        },
+        {
+         "t": "12h15",
+         "k": "repas",
+         "l": "Déjeuner"
+        },
+        {
+         "t": "12h45",
+         "k": "cor",
+         "l": "Débarrasser la table + lave-vaisselle",
+         "id": "sarah|2026-12-20|cor|debarrasser-la-table-lave-vaisselle"
+        },
+        {
+         "t": "13h00",
+         "k": "rep",
+         "l": "Temps libre"
+        },
+        {
+         "t": "16h00",
+         "k": "rep",
+         "l": "Goûter"
+        },
+        {
+         "t": "18h40",
+         "k": "org",
+         "l": "Préparer la semaine (15 min)",
+         "d": "Agenda EcoleDirecte, devoirs pour lundi, sac prêt.",
+         "id": "sarah|2026-12-20|org|preparer-la-semaine-15-min"
+        },
+        {
+         "t": "18h55",
+         "k": "ran",
+         "l": "Ranger la chambre (10 min)",
+         "id": "sarah|2026-12-20|ran|ranger-la-chambre-10-min"
+        },
+        {
+         "t": "19h15",
+         "k": "cor",
+         "l": "Aider à préparer le dîner",
+         "id": "sarah|2026-12-20|cor|aider-a-preparer-le-diner"
+        },
+        {
+         "t": "19h30",
+         "k": "repas",
+         "l": "Dîner"
+        },
+        {
+         "t": "20h45",
+         "k": "dodo",
+         "l": "Écrans coupés, temps calme"
+        },
+        {
+         "t": "21h30",
+         "k": "dodo",
+         "l": "Coucher"
+        }
+       ]
+      },
+      "due": {
+       "2026-12-14": [
+        "Français : Fiche d'analyse du texte : analyser les quatre mouvements"
+       ]
+      },
+      "evals": [],
+      "school": {
+       "2026-12-14": "Lycée 8h00 – 17h00",
+       "2026-12-15": "Lycée 8h00 – 15h15",
+       "2026-12-16": "Lycée 8h00 – 11h00",
+       "2026-12-17": "Lycée 10h05 – 17h00",
+       "2026-12-18": "Lycée 8h00 – 17h00",
+       "2026-12-19": "Pas de cours",
+       "2026-12-20": "Pas de cours"
+      },
+      "lessons": {
+       "2026-12-14": [
+        {
+         "s": "8h00",
+         "e": "8h55",
+         "m": "Français"
+        },
+        {
+         "s": "13h25",
+         "e": "14h20",
+         "m": "Maths"
+        },
+        {
+         "s": "16h25",
+         "e": "17h00",
+         "m": "EPS"
+        }
+       ],
+       "2026-12-15": [
+        {
+         "s": "8h00",
+         "e": "9h20",
+         "m": "SVT"
+        },
+        {
+         "s": "9h20",
+         "e": "10h55",
+         "m": "Physique-Chimie"
+        },
+        {
+         "s": "14h20",
+         "e": "15h15",
+         "m": "Maths"
+        }
+       ],
+       "2026-12-16": [
+        {
+         "s": "8h00",
+         "e": "9h50",
+         "m": "Anglais"
+        },
+        {
+         "s": "10h05",
+         "e": "11h00",
+         "m": "Maths"
+        }
+       ],
+       "2026-12-17": [
+        {
+         "s": "10h05",
+         "e": "11h00",
+         "m": "Français"
+        },
+        {
+         "s": "14h20",
+         "e": "15h15",
+         "m": "Histoire-Géo"
+        },
+        {
+         "s": "16h25",
+         "e": "17h00",
+         "m": "Français"
+        }
+       ],
+       "2026-12-18": [
+        {
+         "s": "8h00",
+         "e": "9h50",
+         "m": "Allemand"
+        },
+        {
+         "s": "13h25",
+         "e": "14h20",
+         "m": "SES"
+        },
+        {
+         "s": "15h30",
+         "e": "17h00",
+         "m": "SNT"
+        }
+       ]
+      }
+     }
+    },
+    "notes": [
+     [
       "Léo : devoir découvert trop tard",
-      "« Anglais : Rédiger 10 lignes sur votre dernier voyage » est à rendre le lundi 7 décembre : plus de soirée libre avant. À faire le matin si possible, ou à signaler au professeur."
+      "« Anglais : Rédiger 10 lignes sur votre dernier voyage » est à rendre le lundi 14 décembre : plus de soirée libre avant. À faire le matin si possible, ou à signaler au professeur."
      ],
      [
       "Inès : devoir découvert trop tard",
-      "« Anglais : Rédiger 10 lignes sur votre dernier voyage » est à rendre le lundi 7 décembre : plus de soirée libre avant. À faire le matin si possible, ou à signaler au professeur."
+      "« Anglais : Rédiger 10 lignes sur votre dernier voyage » est à rendre le lundi 14 décembre : plus de soirée libre avant. À faire le matin si possible, ou à signaler au professeur."
      ],
      [
       "Sarah : devoir découvert trop tard",
-      "« Français : Fiche d'analyse du texte : analyser les quatre mouvements » est à rendre le lundi 7 décembre : plus de soirée libre avant. À faire le matin si possible, ou à signaler au professeur."
+      "« Français : Fiche d'analyse du texte : analyser les quatre mouvements » est à rendre le lundi 14 décembre : plus de soirée libre avant. À faire le matin si possible, ou à signaler au professeur."
      ]
     ],
     "calendrier": {
@@ -5413,7 +5415,7 @@
   {
    "id": "x1",
    "child": "sarah",
-   "due": "2026-12-02",
+   "due": "2026-12-08",
    "subject": "Anglais",
    "text": "Apprendre le vocabulaire de la leçon 5",
    "kind": "app"
@@ -5421,7 +5423,7 @@
   {
    "id": "x2",
    "child": "leo",
-   "due": "2026-12-05",
+   "due": "2026-12-09",
    "subject": "Maths",
    "text": "Exercices 4 à 7 page 52",
    "kind": "dev"
@@ -5429,7 +5431,7 @@
   {
    "id": "x3",
    "child": "leo",
-   "due": "2026-12-05",
+   "due": "2026-12-09",
    "subject": "Maths",
    "text": "Exercices 4 à 7 page 52",
    "kind": "dev"
@@ -5437,7 +5439,7 @@
  ],
  "sync": {
   "status": "ok",
-  "ran_at": "2026-12-05T17:05:00",
+  "ran_at": "2026-12-07T17:05:00",
   "message": "Démo : données fictives."
  },
  "ideas": [
@@ -5447,7 +5449,7 @@
    "kind": "sortie",
    "title": "Cinéma entre amis",
    "detail": "Séance de l’après-midi",
-   "date": "2026-12-05",
+   "date": "2026-12-12",
    "time": "15h00"
   },
   {
@@ -5472,7 +5474,7 @@
    "kind": "sortie",
    "title": "Patinoire avec mes amies",
    "detail": "Samedi après le match",
-   "date": "2026-12-05"
+   "date": "2026-12-12"
   }
  ],
  "stamps": [
@@ -5482,8 +5484,8 @@
    "title": "SVT : la digestion",
    "note": "17/20",
    "message": "Tes révisions ont payé !",
-   "date": "2026-11-27",
-   "created_at": "2026-11-27T19:00:00"
+   "date": "2026-12-04",
+   "created_at": "2026-12-04T19:00:00"
   }
  ],
  "reading": [
@@ -5493,7 +5495,7 @@
    "title": "Le Comte de Monte-Cristo (version abrégée)",
    "author": "Alexandre Dumas",
    "pages": 250,
-   "started": "2026-11-24",
+   "started": "2026-12-01",
    "status": "en_cours",
    "book_id": null,
    "sheet": {},
@@ -5583,7 +5585,7 @@
   {
    "id": "n1",
    "child": "leo",
-   "date": "2026-11-26",
+   "date": "2026-12-03",
    "source": "mail",
    "subject": "Mathématiques",
    "teacher": "Mme Martin",
@@ -5599,7 +5601,7 @@
   {
    "id": "n2",
    "child": "sarah",
-   "date": "2026-11-22",
+   "date": "2026-11-29",
    "source": "reunion",
    "subject": "Français",
    "teacher": "M. Bernard",
@@ -5620,7 +5622,7 @@
    "title": "Le Petit Prince",
    "author": "Antoine de Saint-Exupéry",
    "pages": 96,
-   "finished": "2026-11-21"
+   "finished": "2026-11-28"
   },
   {
    "id": "b2",
@@ -5628,7 +5630,7 @@
    "title": "L'Île au trésor",
    "author": "Robert Louis Stevenson",
    "pages": 320,
-   "finished": "2026-11-28"
+   "finished": "2026-12-05"
   },
   {
    "id": "b3",
@@ -5636,7 +5638,7 @@
    "title": "Antigone",
    "author": "Jean Anouilh",
    "pages": 122,
-   "finished": "2026-11-25"
+   "finished": "2026-12-02"
   }
  ],
  "challenges": [
@@ -5644,10 +5646,10 @@
    "id": "c1",
    "title": "La maison rangée, tous ensemble",
    "detail": "Chacun range sa chambre et une pièce commune avant dimanche soir.",
-   "due": "2026-12-06",
+   "due": "2026-12-13",
    "reward": "Une sortie au cinéma en famille",
    "status": "en_cours",
-   "created_at": "2026-11-30T08:00:00"
+   "created_at": "2026-12-07T08:00:00"
   }
  ],
  "sensei": [
@@ -5655,7 +5657,7 @@
    "id": "m1",
    "child": "tous",
    "text": "Belle semaine à tous ! Les évaluations se préparent sur 3 jours : on commence ce soir.",
-   "created_at": "2026-11-30T07:30:00"
+   "created_at": "2026-12-07T07:30:00"
   }
  ]
 }
