@@ -5,7 +5,7 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
-## [0.28.0] – préversion
+## [0.28.0] – 2026-12-07
 
 Nouveautés (évolutions E6 et E2, amélioration A9 du backlog). **Bloc SQL « v0.28.0 »** (fin de `supabase/schema.sql`) :
 deux colonnes facultatives sur la table `ideas` ; le site marche aussi sans.
