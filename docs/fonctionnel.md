@@ -95,6 +95,10 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
   - **À vérifier** (0.22.2) : les alertes du planning (devoir découvert trop tard, journée trop chargée, évaluation
     saisie deux fois, devoirs identiques à la semaine passée), réservées aux parents ; chiffre sur l'onglet Semaine ;
     alertes passées dans « Historique » replié (3 dernières semaines). Jamais dans l'écran Conseils.
+    **Alerte traitée** (0.28.0) : le bouton « Traitée » range une alerte en cours dans l'historique (« Remettre à
+    vérifier » l'en ressort) ; choix partagé entre les appareils. L'alerte reste traitée tant que son titre et son
+    texte ne changent pas ; si la synchro en produit une différente, elle réapparaît dans « À vérifier ».
+    « Synchro trop ancienne » ne peut pas être marquée traitée.
     **Synchro trop ancienne** (0.26.0) : si la dernière synchro réussie (table `sync_log`, statut `ok`) date de plus
     de 24 h, une alerte s'affiche en tête, avec le jour et l'heure de cette synchro et le geste à faire (PC allumé,
     « Synchro planning ») ; elle disparaît d'elle-même à la synchro réussie suivante, ne passe jamais dans
@@ -104,7 +108,9 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
     un clic ouvre sa journée ;
   - **Avancement de la semaine** : tableau enfant × jour ;
   - **Points difficiles** (missions notées 4 ou 5) et **Méthodes de travail**, chacun avec un « Conseil pour vous » replié.
-- **Enfants** (chiffre rouge = idées à valider) : **Idées proposées** (accepter / refuser), **Bibliothèque des
+- **Enfants** (chiffre rouge = idées à valider) : **Idées proposées** (accepter / refuser, ou **Modifier** pour une contre-proposition (0.28.0) : titre, précisions,
+  date et petit mot facultatif ; la version du parent vaut directement, l'enfant voit dans « Mes propositions »
+  son idée d'origine, la version du mentor et le mot, sous la mention « Contre-proposition du mentor »), **Bibliothèque des
   enfants**, **Missions ajoutées à la main** (0.22.4 : à venir et passées, filtre par enfant, date « à faire », « En double ? »
   quand le même enfant a la même matière et la même consigne le même jour « à faire » (règle de la 0.26.2), **Modifier** sur place, **Supprimer** avec confirmation ; la journée de
   l'enfant change tout de suite, sans attendre la synchro), **Sceaux et messages du

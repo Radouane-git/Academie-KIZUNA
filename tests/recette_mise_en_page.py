@@ -1,4 +1,5 @@
-import asyncio, json
+import asyncio, json, sys
+U=sys.argv[1] if len(sys.argv)>1 else "http://localhost:8765/?demo"   # préversion : http://localhost:8765/preview/?demo
 from playwright.async_api import async_playwright
 from navigateur import CHROME
 KIDS=["leo","ines","sarah"]
@@ -23,7 +24,7 @@ async def run():
       pg=await ctx.new_page(); errs=[]
       pg.on("pageerror",lambda e:errs.append(str(e)))
       pg.on("console",lambda m:errs.append("console:"+m.text) if m.type=="error" and "fonts" not in m.text and "Failed to load" not in m.text else None)
-      await pg.goto("http://localhost:8765/?demo#accueil"); await pg.wait_for_timeout(1500)
+      await pg.goto(U+"#accueil"); await pg.wait_for_timeout(1500)
       for r in ROUTES:
         await pg.evaluate("h=>location.hash=h","#"+r); await pg.wait_for_timeout(500)
         m=await pg.evaluate(JS)

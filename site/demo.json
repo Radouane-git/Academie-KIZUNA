@@ -5475,6 +5475,22 @@
    "title": "Patinoire avec mes amies",
    "detail": "Samedi après le match",
    "date": "2026-12-12"
+  },
+  {
+   "id": "d5",
+   "child": "leo",
+   "proposed_by": "leo",
+   "status": "ok",
+   "kind": "sport",
+   "title": "Vélo au parc dimanche matin",
+   "detail": "Avec le casque, retour pour midi",
+   "date": "2026-12-13",
+   "original": {
+    "title": "Vélo au parc samedi",
+    "detail": "Toute la journée",
+    "date": "2026-12-12"
+   },
+   "mentor_note": "Samedi, il y a le match : on garde dimanche matin."
   }
  ],
  "stamps": [

@@ -8,9 +8,12 @@ cd site && python3 -m http.server 8765 &      # le site en local
 python3 tests/recette_mise_en_page.py         # 4 largeurs : débordements, bandeau sur une ligne, zones < 44 px, erreurs JS
 python3 tests/recette_contrastes.py           # contraste du texte (4,5:1, ou 3:1 pour les grands titres), puis écrans des enfants dans les 9 couleurs de héros, journée bouclée
 python3 tests/recette_clavier.py              # contour visible à chaque élément atteint avec Tab
-python3 tests/recette_parcours.py             # 45 parcours : Commencer, cocher, livres, sceau, message du mentor, mission (ajouter, modifier, supprimer)…
+python3 tests/recette_parcours.py             # 52 parcours : Commencer, cocher, livres, sceau, message du mentor, mission (ajouter, modifier, supprimer), alerte traitée, contre-proposition…
 python3 tests/recette_carnet.py              # fiche du carnet de lecture : ordre des chapitres et des pages, impression sans boutons, fichier Word (téléphone et ordinateur)
 ```
+
+Préversion : donner son adresse en argument, ex. `python3 tests/recette_parcours.py "http://localhost:8765/preview/?demo"`
+(même chose pour les autres scripts) ; comparer avec le résultat sur la production, seules les différences comptent.
 
 Chrome est trouvé tout seul par `tests/navigateur.py` : `/usr/bin/google-chrome` sous Linux, ou les emplacements
 habituels sous Windows (`py -m pip install playwright`, puis `py` à la place de `python3`) ; un autre chemin se donne

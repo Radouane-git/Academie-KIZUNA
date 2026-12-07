@@ -269,3 +269,10 @@ alter table public.challenges enable row level security;
 drop policy if exists "famille challenges" on public.challenges;
 create policy "famille challenges" on public.challenges for all to authenticated using (public.is_family()) with check (public.is_family());
 grant select, insert, update, delete on public.challenges to authenticated;
+
+-- ============================================================ v0.28.0 : contre-proposition du mentor sur une idée d'enfant
+-- original : l'idée telle que l'enfant l'a proposée ({title, detail, date}), gardée quand un parent la modifie avant de la valider.
+-- mentor_note : petit mot facultatif du parent qui accompagne sa version.
+-- Les alertes « À vérifier » traitées n'ont pas besoin de bloc : elles sont retenues dans la table checks (« alerte|… »).
+alter table public.ideas add column if not exists original jsonb;
+alter table public.ideas add column if not exists mentor_note text;

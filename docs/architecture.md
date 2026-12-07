@@ -82,7 +82,7 @@ Semaines calculées : semaine en cours + suivante (+ une troisième le week-end)
 | `plans` | une ligne par semaine (`week_start`, `data` JSON, `source` : `auto` ou verrouillée) | synchro, import |
 | `checks` | une ligne par case cochée (`id` de la tâche, `difficulty` 1 à 5, `method` liste, `minutes` — facultatifs) | site |
 | `extras` | missions ajoutées à la main | site |
-| `ideas` | idées de loisirs (`status` : ok / proposee / non ; `proposed_by` : enfant qui propose) | site |
+| `ideas` | idées de loisirs (`status` : ok / proposee / non ; `proposed_by` : enfant qui propose ; 0.28.0 : `original`, l'idée telle que proposée quand le parent l'a modifiée, `{title, detail, date}` ; `mentor_note`, mot facultatif du parent) | site |
 | `stamps` | tampons de l'Académie | site |
 | `sensei_messages` | mots du sensei | site |
 | `books` | livres lus | site |
@@ -95,7 +95,8 @@ Semaines calculées : semaine en cours + suivante (+ une troisième le week-end)
 
 Identifiants de tâches (stables d'une synchro à l'autre, servent de clé aux coches) :
 `<enfant>|<date>|<type>|<texte-simplifié>` ; pastilles de relecture `<…>|r|t|<matière>` et `<…>|r|d|<matière>` ;
-idées `idea|<uuid>` ; objectif tenu dans la semaine `goal|<id du retour>|<lundi>`.
+idées `idea|<uuid>` ; objectif tenu dans la semaine `goal|<id du retour>|<lundi>` ; alerte « À vérifier » traitée
+`alerte|<empreinte du titre et du texte>` (0.28.0 : la même alerte garde la même empreinte d'une synchro à l'autre).
 
 Évolution du schéma : chaque version qui ajoute une table ajoute un bloc à la fin de `schema.sql`
 (idempotent : `create table if not exists`, `drop policy if exists`) à exécuter dans le SQL Editor.

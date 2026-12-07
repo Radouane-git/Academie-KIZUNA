@@ -5,6 +5,27 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.28.0] – préversion
+
+Nouveautés (évolutions E6 et E2, amélioration A9 du backlog). **Bloc SQL « v0.28.0 »** (fin de `supabase/schema.sql`) :
+deux colonnes facultatives sur la table `ideas` ; le site marche aussi sans.
+- **Contre-proposition sur une idée d'un enfant** (Parent → Enfants → « Idées proposées ») : en plus d'Accepter et
+  Refuser, **Modifier** ouvre l'idée (titre, précisions, date) avec un petit mot facultatif pour l'enfant ;
+  « Valider ma version » la valide telle que modifiée, sans que l'enfant ait à l'accepter. L'enfant voit, dans
+  « Mes propositions », la mention « Contre-proposition du mentor », son idée d'origine, la version du mentor et le mot.
+  Colonnes `original` (l'idée telle que proposée) et `mentor_note`. Sans le bloc SQL, la version du parent est
+  quand même validée, et un message demande d'exécuter le bloc pour que l'enfant voie aussi son idée d'origine et le mot.
+- **Alertes « À vérifier » traitées** (Parent → Semaine) : bouton **« Traitée »** sur chaque alerte en cours ; l'alerte
+  se range dans l'historique replié, avec « Remettre à vérifier » pour annuler. Le choix est partagé entre les
+  appareils (table `checks`, identifiant `alerte|…` calculé sur le titre et le texte de l'alerte, sans bloc SQL) :
+  la même alerte reste traitée aux synchros suivantes, une alerte dont le contenu change réapparaît.
+  « Synchro trop ancienne » n'a pas de bouton : elle disparaît seule à la synchro réussie suivante.
+- **Le chemin du jour** : les noms de mission cliquables passent de 25 px à 45 px de haut (zone à toucher ≥ 44 px),
+  sans changer l'aspect de la carte.
+- Visites guidées « Vue parents » et « Enfants » mises à jour.
+- Démo : une idée de Léo déjà validée avec contre-proposition. Recette : 52 parcours (7 nouveaux) ; les scripts
+  `tests/recette_*.py` acceptent l'adresse à tester (ex. la préversion) en argument.
+
 ## [0.27.2] – 2026-12-07
 
 Correctif de la recette et de la démo, sans bloc SQL et sans changement visible pour la famille.

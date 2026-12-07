@@ -1,4 +1,5 @@
-import asyncio, json
+import asyncio, json, sys
+U=sys.argv[1] if len(sys.argv)>1 else "http://localhost:8765/?demo"   # préversion : http://localhost:8765/preview/?demo
 from playwright.async_api import async_playwright
 from navigateur import CHROME
 KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
@@ -9,7 +10,7 @@ async def run():
     await ctx.add_init_script("for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');"%json.dumps(KEYS))
     pg=await ctx.new_page()
     for r in ["accueil","leo","leo/livres","parents","parents/actions","conseils","parametres"]:
-      await pg.goto("http://localhost:8765/?demo#"+r); await pg.wait_for_timeout(1200)
+      await pg.goto(U+"#"+r); await pg.wait_for_timeout(1200)
       bad=[];n=0
       for i in range(60):
         await pg.keyboard.press("Tab"); n+=1

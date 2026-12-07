@@ -1,4 +1,5 @@
-import asyncio, json
+import asyncio, json, sys
+U=sys.argv[1] if len(sys.argv)>1 else "http://localhost:8765/?demo"   # préversion : http://localhost:8765/preview/?demo
 from playwright.async_api import async_playwright
 from navigateur import CHROME
 KIDS=["leo","ines","sarah"]
@@ -56,7 +57,7 @@ async def run():
         routes=KID_ROUTES
       tag="" if not ts else "["+"/".join(ts)+"] "
       pg=await ctx.new_page()
-      await pg.goto("http://localhost:8765/?demo#accueil"); await pg.wait_for_timeout(1500)
+      await pg.goto(U+"#accueil"); await pg.wait_for_timeout(1500)
       for r in routes:
         await pg.evaluate("h=>location.hash=h","#"+r); await pg.wait_for_timeout(400)
         bad=await pg.evaluate(JS)

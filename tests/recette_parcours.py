@@ -1,4 +1,4 @@
-import asyncio, json, datetime
+import asyncio, json, datetime, sys
 from playwright.async_api import async_playwright
 from navigateur import CHROME
 KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
@@ -22,8 +22,11 @@ async def run():
     async def demo_route(route): await route.fulfill(status=200,content_type="application/json",body=DEMO_JSON)
     await ctx.route("**/demo.json*",demo_route)
     pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-    U="http://localhost:8765/?demo"
+    U=sys.argv[1] if len(sys.argv)>1 else "http://localhost:8765/?demo"   # préversion : http://localhost:8765/preview/?demo
     async def go(h): await pg.evaluate("h=>location.hash=h","#"+h); await pg.wait_for_timeout(500)
+    async def clic(sel):   # clique s'il existe (les parcours d'une nouveauté notent ÉCHEC sur une version qui ne l'a pas, sans bloquer)
+      if await pg.locator(sel).count(): await pg.locator(sel).first.click(); await pg.wait_for_timeout(500); return True
+      return False
     async def txt(sel): return (await pg.locator(sel).first.inner_text()) if await pg.locator(sel).count() else ""
     await pg.goto(U+"#accueil"); await pg.wait_for_timeout(1500)
     ok("Accueil : une carte par enfant", await pg.locator(".home-grid .home-card, .home-grid button, .home-grid a").count()>=3)
@@ -205,12 +208,38 @@ async def run():
     await pg.fill("#te-title","Défi de test"); await pg.locator("#teamf button[type=submit]").click(); await pg.wait_for_timeout(600)
     await go("parents/enfants")
     ok("Défi d'équipe créé, visible côté parents", "Défi de test" in await pg.inner_text(".team-parents"))
+    # 0.28.0 (A9) : lignes cliquables du chemin du jour d'au moins 44 px
+    await go("leo")
+    hs=await pg.evaluate("()=>[...document.querySelectorAll('.pathcard .st-l.link')].map(e=>Math.round(e.getBoundingClientRect().height))")
+    ok("Chemin du jour : lignes cliquables d'au moins 44 px", bool(hs) and min(hs)>=44, hs)
+    # 0.28.0 (E2) : alerte « À vérifier » traitée, rangée dans l'historique, retenue, remise
+    await go("parents")
+    n0=await pg.locator(".alerts-card > .alist > li").count()
+    await clic("[data-alertok]")
+    n1=await pg.locator(".alerts-card > .alist > li").count()
+    ok("À vérifier : « Traitée » range l'alerte dans l'historique", n1==n0-1 and await pg.locator(".ahist [data-alertundo]").count()==1, f"{n0}->{n1}")
+    await pg.reload(); await pg.wait_for_timeout(1500); await go("parents")
+    ok("À vérifier : l'alerte traitée le reste après rechargement", await pg.locator(".alerts-card > .alist > li").count()==n1 and await pg.locator(".ahist [data-alertundo]").count()==1)
+    await pg.evaluate("()=>{const d=document.querySelector('.ahist');if(d)d.open=true;}")
+    await clic(".ahist [data-alertundo]")
+    ok("À vérifier : « Remettre à vérifier » la fait revenir", await pg.locator(".alerts-card > .alist > li").count()==n0)
+    # 0.28.0 (E6) : contre-proposition du mentor sur une idée d'enfant
+    await go("parents/enfants")
+    if await clic("[data-ideaedit]"):
+      await pg.fill("[data-ideaform] input[name=title]","Idée modifiée par le mentor")
+      await pg.fill("[data-ideaform] input[name=note]","Petit mot de test")
+      await clic("[data-ideaform] button[type=submit]")
+    ok("Idée : la contre-proposition vaut directement (plus « À valider »)", await pg.locator(".pend-ideas").count()==0 and "contre-proposition" in await pg.inner_text("#root"))
+    await go("ines/semaine")
+    ki=await txt(".kid-idea")
+    ok("Idée : l'enfant voit son idée, la version du mentor et son mot", all(x in ki for x in ["Contre-proposition du mentor","Ton idée","Patinoire","Idée modifiée par le mentor","Petit mot de test"]), ki[:80])
     # 0.26.0 : alerte « synchro trop ancienne » (plus de 24 h), seulement côté parents
     await go("parents")
     ok("Synchro récente : pas d'alerte « Synchro trop ancienne »", "Synchro trop ancienne" not in await pg.inner_text("#root"))
-    await pg.goto("http://localhost:8765/?demo&synchro-ancienne#parents"); await pg.wait_for_timeout(1500)
+    await pg.goto(U.replace("?demo","?demo&synchro-ancienne")+"#parents"); await pg.wait_for_timeout(1500)
     st=await txt(".alerts-card .a-sync")
     ok("Synchro vieille de 30 h : alerte en tête de « À vérifier »", "Synchro trop ancienne" in st and "il y a 30 h" in st, st[:60])
+    ok("Synchro trop ancienne : présente, mais sans bouton « Traitée »", await pg.locator(".alerts-card .a-sync").count()==1 and await pg.locator(".alerts-card .a-sync button").count()==0)
     await go("leo")
     ok("Synchro trop ancienne : invisible côté enfant", "Synchro trop ancienne" not in await pg.inner_text("#root"))
     ok("Aucune erreur JavaScript", not errs, errs[:3])
