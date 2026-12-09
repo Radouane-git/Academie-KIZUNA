@@ -67,3 +67,9 @@ Pour la suite (pannes, mises à jour, publication d'une version) : [docs/exploit
 - Planning : `scripts/planner.py` ; données de démo : `python3 scripts/demo_data.py`.
 - Avant de publier : mettre à jour `?v=` dans `site/index.html`, le `CHANGELOG.md`, puis dérouler
   [docs/recette.md](docs/recette.md).
+
+## Licence
+
+© 2026 Radouane M. **Tous droits réservés.** Ce dépôt est visible publiquement mais n'est pas un logiciel libre :
+toute copie, modification, diffusion ou utilisation, même partielle, demande l'accord écrit de l'auteur.
+Voir [LICENSE](LICENSE).
