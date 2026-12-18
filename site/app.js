@@ -120,6 +120,7 @@ function evalsFor(cid){
 }
 
 /* ------------------------------------------------------------ persistance */
+var TOUCHED={};/* coches faites sur cet appareil : end = heure de la réponse de la base */
 function setDone(id,val){
  if(val)S.done[id]=1;else delete S.done[id];
  if(!val)delete S.diff[id];
@@ -132,7 +133,8 @@ function setDone(id,val){
  if(DEMO){lsSet("planning-demo-done",JSON.stringify(S.done));lsSet("planning-demo-diff",JSON.stringify(S.diff));return;}
  if(S.offline||!sb||!navigator.onLine){queuePush(id,val);if(!S.offline)S.offline=new Date().toISOString();render();return;}
  var q=val?sb.from("checks").upsert({id:id,done:true,updated_at:new Date().toISOString()}):sb.from("checks").delete().eq("id",id);
- q.then(function(r){if(r.error){if(netErr(r.error.message)){queuePush(id,val);flash("global","Pas de réseau : la coche est gardée et partira au retour du réseau.");}else flash("global","Coche non enregistrée : "+r.error.message,true);}else saveSnap();});
+ var mine=TOUCHED[id]={v:val,end:null};
+ q.then(function(r){mine.end=Date.now();if(r.error){if(netErr(r.error.message)){queuePush(id,val);flash("global","Pas de réseau : la coche est gardée et partira au retour du réseau.");}else flash("global","Coche non enregistrée : "+r.error.message,true);}else saveSnap();});
 }
 function cheer(t){S.msg.global={t:t,e:false,cheer:true};clearTimeout(S.cheerT);S.cheerT=setTimeout(function(){if(S.msg.global&&S.msg.global.cheer){delete S.msg.global;softRender();}},3500);}
 function flash(k,text,err){S.msg[k]={t:text,e:!!err};render();setTimeout(function(){delete S.msg[k];softRender();},6000);}
@@ -149,7 +151,7 @@ function loadAll(){
   sb.from("settings").select("*"),
   sb.from("plans").select("*").order("week_start"),
   selectChecks(),
-  sb.from("extras").select("*").order("due"),
+  selectAll("extras").then(function(r){if(!r.error)r.data.sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:0;});return r;}),
   sb.from("sync_log").select("*").order("ran_at",{ascending:false}).limit(1),
   sb.from("ideas").select("*").order("created_at"),
   sb.from("stamps").select("*").order("created_at"),
@@ -193,11 +195,16 @@ function subscribe(){
  document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshChecks();});
  setInterval(refreshChecks,60000);
 }
+/* La base ne rend qu'un nombre limité de lignes par demande (1 000) : on lit par paquets, dans l'ordre des identifiants, jusqu'au paquet vide. */
+function selectAll(table,cols){var all=[];
+ function page(after){var q=sb.from(table).select(cols||"*").order("id").limit(1000);if(after!=null)q=q.gt("id",after);
+  return q.then(function(r){if(r.error)return r;if(!r.data.length)return {data:all,error:null};all=all.concat(r.data);return page(r.data[r.data.length-1].id);});}
+ return page(null);}
 function selectChecks(){
- return sb.from("checks").select("id,difficulty,method,minutes").then(function(r){if(!r.error){S.methMissing=false;S.diffMissing=false;return r;}S.methMissing=true;
-  return sb.from("checks").select("id,difficulty").then(function(r2){if(!r2.error){S.diffMissing=false;return r2;}S.diffMissing=true;return sb.from("checks").select("id");});});}
+ return selectAll("checks","id,difficulty,method,minutes").then(function(r){if(!r.error){S.methMissing=false;S.diffMissing=false;return r;}S.methMissing=true;
+  return selectAll("checks","id,difficulty").then(function(r2){if(!r2.error){S.diffMissing=false;return r2;}S.diffMissing=true;return selectAll("checks","id");});});}
 function readChecks(rows){S.done={};S.diff={};S.meth={};(rows||[]).forEach(function(x){S.done[x.id]=1;if(x.difficulty)S.diff[x.id]=x.difficulty;if(x.method||x.minutes)S.meth[x.id]={m:(x.method||"").split(",").filter(Boolean),min:x.minutes||null};});}
-function refreshChecks(){if(S.offline||!sb)return;selectChecks().then(function(r){if(!r.error){readChecks(r.data);queueGet().forEach(function(q){if(q.v)S.done[q.id]=1;else delete S.done[q.id];});softRender();saveSnap();}});}
+function refreshChecks(){if(S.offline||!sb)return;var began=Date.now();selectChecks().then(function(r){if(!r.error){readChecks(r.data);Object.keys(TOUCHED).forEach(function(id){var m=TOUCHED[id];if(m.end!==null&&m.end<began)return;if(m.v)S.done[id]=1;else{delete S.done[id];delete S.diff[id];}});queueGet().forEach(function(q){if(q.v)S.done[q.id]=1;else delete S.done[q.id];});softRender();saveSnap();}});}
 function softRender(){var a=document.activeElement;if(a&&root.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!a.classList.contains("chk"))return;var y=window.scrollY;render();if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);}
 
 /* ------------------------------------------------------------ sauvegarde (0.17) */
@@ -207,7 +214,7 @@ function doBackup(){
   var n=0;Object.keys(d.tables).forEach(function(k){n+=d.tables[k].length;});flash("backup","Sauvegarde téléchargée : "+d.plans.length+" semaines et "+n+" lignes de données.");};
  if(DEMO||S.offline){var ck={};Object.keys(S.done).forEach(function(k){ck[k]=1;});fin({format:"kizuna-sauvegarde",version:1,at:new Date().toISOString(),settings:{famille:S.fam},plans:S.plans,checks:ck,tables:{extras:S.extras,ideas:S.ideas,stamps:S.stamps,books:S.books,teacher_notes:S.notes,tips:S.tips,reading:S.reading||[]}});return;}
  flash("backup","Préparation de la sauvegarde…");
- Promise.all([sb.from("settings").select("*"),sb.from("plans").select("*")].concat(BK_TABLES.map(function(t){return sb.from(t).select("*");}))).then(function(r){
+ Promise.all([sb.from("settings").select("*"),sb.from("plans").select("*")].concat(BK_TABLES.map(function(t){return selectAll(t);}))).then(function(r){
   if(r[0].error||r[1].error){flash("backup","Erreur : "+(r[0].error||r[1].error).message,true);return;}
   var set={};r[0].data.forEach(function(x){set[x.key]=x.value;});var tb={},ck={};
   BK_TABLES.forEach(function(t,i){var x=r[i+2];tb[t]=x.error?[]:(x.data||[]);});

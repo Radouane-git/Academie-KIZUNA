@@ -9,6 +9,7 @@ python3 tests/recette_mise_en_page.py         # 4 largeurs : débordements, band
 python3 tests/recette_contrastes.py           # contraste du texte (4,5:1, ou 3:1 pour les grands titres), puis écrans des enfants dans les 9 couleurs de héros, journée bouclée
 python3 tests/recette_clavier.py              # contour visible à chaque élément atteint avec Tab
 python3 tests/recette_parcours.py             # 52 parcours : Commencer, cocher, livres, sceau, message du mentor, mission (ajouter, modifier, supprimer), alerte traitée, contre-proposition…
+python3 tests/recette_coches.py               # plus de 1 000 coches : une coche reste cochée après relecture (fausse base)
 python3 tests/recette_carnet.py              # fiche du carnet de lecture : ordre des chapitres et des pages, impression sans boutons, fichier Word (téléphone et ordinateur)
 ```
 

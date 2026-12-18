@@ -5,6 +5,15 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.28.1] – 2026-12-17
+
+Correctif : **des coches se décochaient toutes seules**. La base ne rend que 1 000 lignes par demande ; la table des
+coches les ayant dépassées, les plus récentes pouvaient manquer à la relecture. Rien n'était perdu dans la base.
+- Les coches (et les missions ajoutées) sont lues par paquets, en entier.
+- Une coche faite pendant une relecture en cours n'est plus écrasée par celle-ci.
+- La sauvegarde téléchargée contient toutes les lignes (les précédentes pouvaient être incomplètes).
+- Aucun bloc SQL, rien ne change à l'écran.
+
 ## [0.28.0] – 2026-12-07
 
 Nouveautés (évolutions E6 et E2, amélioration A9 du backlog). **Bloc SQL « v0.28.0 »** (fin de `supabase/schema.sql`) :

@@ -45,6 +45,7 @@ Principes :
 - Connexion : `signInWithPassword` avec l'e-mail du compte famille et le mot de passe familial ; session gardée
   dans le navigateur.
 - Temps réel : abonnement aux changements de la table `checks` ; relecture toutes les 60 s et au retour sur l'onglet.
+- **Lecture par paquets (0.28.1)** : la base ne rend que 1 000 lignes par demande. Les tables lues en entier (`checks`, `extras`, sauvegarde) passent par `selectAll()` (paquets triés par `id`, jusqu'au paquet vide). Une coche faite sur l'appareil pendant une relecture n'est jamais écrasée par elle (`TOUCHED`). Test : `tests/recette_coches.py`.
 - Publication : workflow `.github/workflows/pages.yml` à chaque push touchant `site/`.
 
 - **Hors ligne (0.17)** : `site/sw.js` (service worker) garde une copie des pages, scripts, icônes, de la bibliothèque
