@@ -31,7 +31,7 @@ sans toucher aux vraies coches. Compter 10 minutes.
 
 ## Paramètres
 - [ ] Changer une couleur de héros et l'enregistrer.
-- [ ] Le menu des profils (téléphone) ouvre chaque profil, la Vue parents et les Paramètres.
+- [ ] Le menu des profils (téléphone) ouvre chaque profil, l’espace Parents et les Paramètres.
 
 ## Synchro
 - [ ] Double-clic **Synchro planning** sur le PC : « Synchronisation réussie ».

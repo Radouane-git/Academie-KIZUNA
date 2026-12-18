@@ -1,0 +1,63 @@
+# DESIGN.md — Académie Kizuna
+
+La charte de l'appli en un seul fichier, lisible par une personne comme par une IA. Elle résume `docs/charte-graphique.md`
+(la référence détaillée : logo, sceaux, grades) et fixe les règles de mise en page. Les variables correspondantes sont
+déclarées au début de `site/index.html` (`--fs-*`, `--sp-*`, `--r-*`).
+
+## Polices (rien d'autre)
+
+- **Unbounded** : titres courts et chiffres des cartes.
+- **Atkinson Hyperlegible** : tout le texte.
+- **Dela Gothic One** : kanji, sceaux, logo.
+
+## Tailles de texte (5)
+
+| Nom | Taille | Variable | Usage |
+|---|---|---|---|
+| Grand titre | 28 px | `--fs-xl` | titre d'un écran |
+| Titre | 22 px | `--fs-l` | titre d'une carte |
+| Sous-titre | 18 px | `--fs-m` | titre d'une partie |
+| Texte | 16 px | `--fs` | texte courant, champs, boutons |
+| Petit texte | 14 px | `--fs-s` | précisions, étiquettes (jamais moins) |
+
+Interligne 1,5. Majuscules espacées pour de courtes étiquettes seulement.
+
+## Espacements
+
+4 · 8 · 12 · 16 · 24 · 32 px (`--sp-1` à `--sp-6`), rien entre les deux.
+
+## Coins arrondis
+
+8 px pour les boutons et les champs (`--r-s`), 16 px pour les cartes (`--r-m`), complètement rond pour les pastilles.
+
+## Boutons : trois styles, pas un de plus
+
+- Hauteur de 44 px au moins, texte **toujours centré** (même si le bouton est étiré par son voisin).
+- **Principal** (`.btn`, `.cta`) : plein corail `#FF6B4A`, texte bleu nuit foncé `#082A31` (contraste suffisant ; le blanc ne l'est pas).
+  Un seul par écran, ou un seul par formulaire ouvert.
+- **Secondaire** (`.btn.sec`, `.cta.sec`) : fond blanc, contour bleu nuit.
+- **Discret** (`.linkbtn`) : lien souligné. « Supprimer » (`.linkbtn.del`) est toujours discret, éloigné de « Modifier »,
+  et demande une confirmation (« Confirmer la suppression »).
+- Le rouge `#C62E3A` est réservé aux sceaux. Le bouton de confirmation d'une suppression est corail foncé `#B83E25`.
+
+## Couleurs (règle 60-30-10)
+
+- 60 % : fond `#F6F8F8` et cartes blanches.
+- 30 % : bleu nuit `#0D3B45`, Lagon `#0E5E6F` ou la couleur du héros de l'élève.
+- 10 % : corail `#FF6B4A` pour l'action principale seulement. Pas de grands aplats orange.
+- Contraste du texte d'au moins 4,5:1 (3:1 pour les grands titres) ; jamais l'information par la couleur seule.
+
+## Champs et textes
+
+- Exemples grisés toujours précédés de « ex. » (`placeholder="ex. …"`), pour qu'on ne les prenne pas pour une valeur.
+- Un exemple doit tenir dans son champ sur 360 px de large ; sinon le raccourcir ou élargir le champ.
+- Noms de professeurs : initiales seulement (« M. X. ») dans les exemples et la démo.
+- Un pictogramme est toujours accompagné de son mot (le bouton « Aide » porte l'ampoule et le mot).
+- Mots de l'Académie : élève, mission, épreuve, mentor, grade, sceau. L'espace des adultes s'appelle **Parents**, partout.
+- Les chapitres d'un livre s'affichent toujours dans l'ordre (1, 2, 3, 10).
+
+## État de l'alignement du code (version 0.29.0)
+
+Le code garde beaucoup de valeurs anciennes : une quarantaine de tailles de texte différentes, une quinzaine de
+rayons de coins, des espacements hors échelle. Les boutons, les champs et les nouvelles variables suivent déjà ce
+fichier ; le reste s'aligne **écran par écran** pendant les étapes 2 à 6 de la refonte, pour ne pas tout déplacer d'un coup.

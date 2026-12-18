@@ -93,7 +93,7 @@ Le test de contraste passe sur les 9 couleurs.
   dans une pastille. Pastilles de la carte : fond assombri (noir à 20 %), jamais éclairci, pour garder 4,5:1 sur toutes
   les couleurs de héros.
 - **Cartes** : blanc, coins 22–24 px, ombre douce ; carte d'action principale avec ombre « marche » (6 px, couleur des lignes).
-- **Bouton d'action** : couleur de héros, texte blanc, coins 14 px, ombre « marche » de 5 px qui s'enfonce au clic.
+- **Boutons** (0.29) : trois styles seulement, détaillés dans `DESIGN.md` (racine du dépôt, qui fait foi pour les tailles de texte, espacements et coins) : **Principal** plein corail `#FF6B4A` avec texte `#082A31` (un seul par écran), **Secondaire** à contour sur fond blanc, **Discret** en lien souligné (« Supprimer », toujours confirmé). 44 px de haut au moins, texte centré, coins 8 px. Plus d'ombre « marche ».
 - **Chemin du jour** : ronds de 56 px (48 px sur téléphone) reliés par un trait de 4 px ; étape en cours entourée
   de la couleur d'accent ; étape faite remplie de la couleur de héros avec une coche.
 - **Pictogrammes « autocollants »** (série 2) : dessin coloré dans un carré blanc arrondi, contour bleu nuit
@@ -114,7 +114,7 @@ Le test de contraste passe sur les 9 couleurs.
 
 - Pages enfants : logo, sections (pictogramme + nom), bouton de profil unique (menu), série de jours.
 - Sections depuis la 0.22 : Aujourd'hui, Ma semaine, Emploi du temps, Bibliothèque, Mon parcours ; plus de flamme.
-  Menu des profils : enfants, Vue parents, Conseils, puis **Paramètres toujours en dernier**.
+  Menu des profils : enfants, Parents, Conseils, puis **Paramètres toujours en dernier**. À droite, le bouton **Aide** (ampoule et mot) relance la visite guidée de l'écran.
 - Écran moyen (901 à 1120 px) : pictogrammes seuls sauf la section ouverte ; nom en bulle (`title`) et pour les
   lecteurs d'écran. Téléphone : barre du bas (Aujourd'hui, Semaine, Horaires, Livres, Tampons).
 - Ne pas revenir aux pictogrammes seuls partout : le survol n'existe pas sur téléphone et le nom aide les enfants.

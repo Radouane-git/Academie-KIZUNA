@@ -17,7 +17,7 @@ de l'ENT, et qu'il coche lui-même. Les parents suivent l'avancement, ajoutent c
 | Profil | Accès | Rôle |
 |---|---|---|
 | Enfant | carte sur l'accueil, pastille ou menu avatar | voit et coche sa journée, sa semaine, ses livres, son parcours (grade, sceaux) |
-| Parents | « Vue parents » | suit les enfants, donne des tampons, écrit le mot du sensei, ajoute des missions, propose des idées |
+| Parents | « Parents » | suit les enfants, donne des tampons, écrit le mot du sensei, ajoute des missions, propose des idées |
 | Paramètres | roue dentée | rubriques repliées : code parent, couleurs de héros, sauvegarde, installation sur téléphone, import d'historique, réglages avancés (JSON) |
 
 - Un seul **mot de passe familial** ouvre l'appli (demandé une fois par appareil).
@@ -86,7 +86,7 @@ nombre de sceaux, kanji 道 en filigrane), **Mon parcours de l'année** (les 6 g
 des retours partagés par les parents), **Messages de mon mentor** (les 5 derniers), **Mes sceaux** (les tampons
 donnés par les parents, kanji 努), **Mes promotions**, **Comment monter en grade**.
 
-## 4. Vue parents
+## 4. Parents
 
 Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#parents/retours`, `#parents/actions`) :
 
@@ -144,23 +144,23 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
   filtrables par moment (organisation, devoirs, révisions, leçons, lecture). Depuis la 0.21, chaque conseil
   n'affiche que son titre et sa source ; on le touche pour lire le texte.
 - Un conseil adapté s'affiche dans l'écran « mission en cours » ; « Conseil de la semaine » sur l'accueil.
-- Les parents ajoutent, modifient, suppriment les conseils (Vue parents) ; un retour de professeur peut devenir un conseil.
+- Les parents ajoutent, modifient, suppriment les conseils (Parents) ; un retour de professeur peut devenir un conseil.
 - Règle : écrire les conseils avec ses mots, ne jamais recopier de passages de livres.
-- **Conseils pour les parents** (0.13) : rubrique de la Vue parents, jamais affichée aux enfants (ni onglet Conseils,
+- **Conseils pour les parents** (0.13) : rubrique de l’espace Parents, jamais affichée aux enfants (ni onglet Conseils,
   ni missions, ni accueil). Conseils par défaut dans le code (`PARENT_TIPS`) + conseils de la famille saisis avec
   « Pour : Les parents » (`tips.child = 'parents'`, `tips.moments` = endroits : general, diff, meth, notes).
   Un conseil s'affiche aussi sous « Points difficiles », « Méthodes de travail » et « Retours des professeurs ».
 
 ## 4 ter. Code parent (0.14)
 
-- Facultatif. S'il existe, la Vue parents et les Paramètres affichent d'abord l'écran « Espace parents ».
+- Facultatif. S'il existe, l’espace Parents et les Paramètres affichent d'abord l'écran de saisie du code.
 - Toujours ouverts sans code : accueil, pages des enfants (y compris « Proposer une idée »), Conseils.
 - Déverrouillage valable jusqu'à la fermeture de l'appli, ou durablement sur l'appareil si la case est cochée.
 - Changer le code reverrouille les autres appareils. 5 codes faux : 30 secondes d'attente.
 
 ## 4 quater. Bilan de la semaine (0.15)
 
-- Vue parents → « Bilan de la semaine » (bandeau mis en avant le samedi et le dimanche). Protégé par le code parent.
+- Parents → « Bilan de la semaine » (bandeau mis en avant le samedi et le dimanche). Protégé par le code parent.
 - Par enfant : missions faites / prévues par catégorie, jours passés seulement (jusqu'à la veille en cours de
   semaine, toute la semaine le dimanche) ; les loisirs et les pauses ne comptent pas.
 - « À en parler ensemble » : au plus 4 points calculés (tampons ou régularité ≥ 85 % → féliciter ; < 70 % sur une
@@ -196,7 +196,7 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
 - Une visite par écran (table `TOURS` dans `site/app.js` : sélecteur, titre, texte). Les étapes dont l'élément est
   absent (par exemple pas de livre en cours) sont sautées.
 - Lancement automatique à la première ouverture de l'écran sur l'appareil (`localStorage` `kizuna-tour-<écran>`),
-  jamais sur l'écran du code parent ; relance par le bouton ampoule du bandeau.
+  jamais sur l'écran du code parent ; relance par le bouton « Aide » (ampoule) du bandeau.
 - Quand un écran change, mettre à jour ses étapes dans `TOURS`.
 
 ## 5. Règles du planning
@@ -235,7 +235,7 @@ Le planning est recalculé à chaque synchronisation (7h et 18h). Réglages dans
 1. Le travail peut aller jusqu'à 25 minutes avant le dîner (la corvée passe après).
 2. Puis après le dîner, jusqu'à 21h30, les plus courtes et les révisions d'abord.
 3. Ce qui ne rentre toujours pas va dans l'encadré **Pas de place avant le coucher**, et une alerte prévient les parents
-   (Vue parents → Semaine → « À vérifier »).
+   (Parents → Semaine → « À vérifier »).
 
 ### 5.4 bis Échéances et doublons
 - Rien n'est jamais placé après les cours le jour de l'échéance (sauf la relecture du matin même).
@@ -286,7 +286,7 @@ les jours à venir sont recalculés à chaque synchronisation.
   Une **semaine de vacances** (au moins 3 jours sans cours du lundi au vendredi, `neutral`) ne compte pas : ni tenue,
   ni manquée (0.25).
 - **Coup de pouce** : un parent peut accorder des semaines (`grade_bonus` d'un enfant dans les réglages de la famille),
-  pour faire monter un enfant d'un grade de façon exceptionnelle : action « Coup de pouce » de la Vue parents (0.23).
+  pour faire monter un enfant d'un grade de façon exceptionnelle : action « Coup de pouce » de l’espace Parents (0.23).
 - **Promotion** : une par année scolaire (classe lue dans `meta`, ex. « 13 ans · 4e »). En septembre, on repart Recrue ;
   l'insigne de l'année reste dans Mon parcours (remis au dernier bilan de juin ; enregistrement à venir).
 - Le niveau chiffré, les badges et la série de jours (flamme) ont été retirés en 0.22.

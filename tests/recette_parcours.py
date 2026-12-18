@@ -181,7 +181,7 @@ async def run():
     await go("conseils")
     ok("Conseils : aucune alerte du planning (réservées aux parents)", "À vérifier" not in await pg.inner_text("#root"))
     await go("parents")
-    ok("Vue parents : alertes du planning dans l'onglet Semaine", await pg.locator(".alerts-card").count()==1)
+    ok("Parents : alertes du planning dans l'onglet Semaine", await pg.locator(".alerts-card").count()==1)
     # 0.23.0 : semaine (planning / horaires), équipe, coup de pouce, défi d'équipe
     await go("leo/semaine")
     ok("Semaine : bouton Horaires présent", await pg.locator("[data-wmode=horaires]").count()==1)
