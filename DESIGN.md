@@ -30,21 +30,23 @@ Interligne 1,5. Majuscules espacées pour de courtes étiquettes seulement.
 
 8 px pour les boutons et les champs (`--r-s`), 16 px pour les cartes (`--r-m`), complètement rond pour les pastilles.
 
-## Boutons : trois styles, pas un de plus
+## Boutons : trois styles, pas un de plus, jamais d'ombre
 
 - Hauteur de 44 px au moins, texte **toujours centré** (même si le bouton est étiré par son voisin).
-- **Principal** (`.btn`, `.cta`) : plein corail `#FF6B4A`, texte bleu nuit foncé `#082A31` (contraste suffisant ; le blanc ne l'est pas).
-  Un seul par écran, ou un seul par formulaire ouvert.
-- **Secondaire** (`.btn.sec`, `.cta.sec`) : fond blanc, contour bleu nuit.
+- **Principal** (`.btn`, `.cta`) : plein, **couleur du bandeau de l'écran** (couleur du héros de l'enfant ; graphite dans Parents),
+  texte `--ctxt` (blanc, ou bleu nuit sur les couleurs claires). Un seul par écran, ou un seul par formulaire ouvert.
+- **Secondaire** (`.btn.sec`, `.cta.sec`) : fond blanc, contour et texte de la même couleur.
 - **Discret** (`.linkbtn`) : lien souligné. « Supprimer » (`.linkbtn.del`) est toujours discret, éloigné de « Modifier »,
   et demande une confirmation (« Confirmer la suppression »).
+- Variante **corail** (`.btn.coral`, essai sur « Accepter » des idées proposées) : corail profond `#D1432A`, texte blanc
+  (4,6:1). Le corail clair `#FF6B4A` avec du blanc ne passe pas (2,8:1), et avec du texte sombre il alourdit la navigation.
 - Le rouge `#C62E3A` est réservé aux sceaux. Le bouton de confirmation d'une suppression est corail foncé `#B83E25`.
 
 ## Couleurs (règle 60-30-10)
 
 - 60 % : fond `#F6F8F8` et cartes blanches.
 - 30 % : bleu nuit `#0D3B45`, Lagon `#0E5E6F` ou la couleur du héros de l'élève.
-- 10 % : corail `#FF6B4A` pour l'action principale seulement. Pas de grands aplats orange.
+- 10 % : accents (corail `#FF6B4A` pour les liserés, pastilles et détails). Pas de grands aplats orange ; le bouton principal prend la couleur du bandeau.
 - Contraste du texte d'au moins 4,5:1 (3:1 pour les grands titres) ; jamais l'information par la couleur seule.
 
 ## Champs et textes

@@ -93,7 +93,7 @@ Le test de contraste passe sur les 9 couleurs.
   dans une pastille. Pastilles de la carte : fond assombri (noir à 20 %), jamais éclairci, pour garder 4,5:1 sur toutes
   les couleurs de héros.
 - **Cartes** : blanc, coins 22–24 px, ombre douce ; carte d'action principale avec ombre « marche » (6 px, couleur des lignes).
-- **Boutons** (0.29) : trois styles seulement, détaillés dans `DESIGN.md` (racine du dépôt, qui fait foi pour les tailles de texte, espacements et coins) : **Principal** plein corail `#FF6B4A` avec texte `#082A31` (un seul par écran), **Secondaire** à contour sur fond blanc, **Discret** en lien souligné (« Supprimer », toujours confirmé). 44 px de haut au moins, texte centré, coins 8 px. Plus d'ombre « marche ».
+- **Boutons** (0.29) : trois styles seulement, sans ombre, détaillés dans `DESIGN.md` (racine du dépôt, qui fait foi pour les tailles de texte, espacements et coins) : **Principal** plein, couleur du bandeau de l'écran ; **Secondaire** à contour de cette couleur sur fond blanc ; **Discret** en lien souligné (« Supprimer », toujours confirmé). 44 px de haut au moins, texte centré, coins 8 px.
 - **Chemin du jour** : ronds de 56 px (48 px sur téléphone) reliés par un trait de 4 px ; étape en cours entourée
   de la couleur d'accent ; étape faite remplie de la couleur de héros avec une coche.
 - **Pictogrammes « autocollants »** (série 2) : dessin coloré dans un carré blanc arrondi, contour bleu nuit

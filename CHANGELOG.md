@@ -8,14 +8,16 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 ## [0.29.0] – préversion (pas encore publiée)
 
 Refonte UX, **étape 1 : fondations et petites corrections**. Aucun bloc SQL. Disponible dans `/preview/` seulement.
-- **Trois styles de boutons** : Principal (plein corail, texte bleu nuit foncé), Secondaire (contour, fond blanc),
-  Discret (lien souligné). 44 px de haut au moins, coins de 8 px. Le texte est toujours centré, même quand un bouton
+- **Trois styles de boutons, sans ombre** : Principal (plein, couleur du bandeau de l'écran), Secondaire (contour de la même
+  couleur, fond blanc), Discret (lien souligné). 44 px de haut au moins, coins de 8 px. Essai : « Accepter » des idées
+  proposées en corail profond avec texte blanc. Le texte est toujours centré, même quand un bouton
   est étiré par son voisin (cause du texte « collé en haut » des boutons gris).
 - **« Supprimer »** devient un lien discret, éloigné de « Modifier », avec « Confirmer la suppression » partout
   (la suppression d'une idée proposée n'avait pas de confirmation).
 - **Un seul nom pour l'espace des adultes : « Parents »** (menu des profils, titre, bouton « ← Parents », textes,
   visites guidées). Plus de « Parent », « Vue parents » ni « Espace parents ».
-- **Bouton « Aide »** : le mot accompagne l'ampoule.
+- **Bouton « Aide »** : le mot accompagne l'ampoule. Sur téléphone, le rond de l'initiale quitte le menu de profil
+  (le nom reste) pour que « Parents » ne soit pas coupé ; sur les très petits écrans, « Aide » ne garde que l'ampoule.
 - **Chapitres rangés dans l'ordre** dans la liste du carnet et dans la fiche de lecture préremplie.
 - **« ex. »** devant tous les exemples grisés ; quatre exemples trop longs raccourcis, champ « Récompense » du défi
   d'équipe sur toute la largeur.
