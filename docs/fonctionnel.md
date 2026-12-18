@@ -119,19 +119,29 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
   - **Retours des professeurs** par enfant : les 3 plus récents, puis « Voir les autres retours » (privé / visible
     par l'enfant, objectif et suivi, message d'origine repliable ; Modifier, En faire un conseil, Supprimer) ;
   - **Conseils pour les parents** et **Conseils de la famille**.
-- **Actions** : une grille de tuiles de même taille (4 colonnes sur ordinateur, 2 sur tablette, 1 sur téléphone),
-  chacune avec un pictogramme, un nom et une phrase d'explication ; ordre par usage, tuile « Paramètres » en dernier.
-  Le formulaire ouvert passe en haut, sur toute la largeur. « Modifier » ou « En faire un
-  conseil » depuis l'onglet Retours ouvre directement le bon formulaire ici.
+- **Actions** (refonte 0.30.0) : 8 tuiles en 3 groupes titrés, pictogramme au-dessus du mot, 2 colonnes sur téléphone
+  et tablette, 4 sur ordinateur : **Ajouter du travail** (« Mission », sur toute la largeur), **Encourager** (Message du
+  mentor, Sceau de l'effort, Défi d'équipe, Coup de pouce), **Transmettre** (Retour de professeur, Conseil, Idée de
+  loisir) ; « Paramètres » est un simple lien sous les tuiles. Une tuile ouverte prend tout l'écran (les autres se
+  cachent) ; « ← Retour » la referme. Une seule tuile ouverte à la fois. « Modifier » ou « En faire un
+  conseil » depuis les onglets Enfants ou Retours ouvre directement le bon formulaire ici.
   - **Retour de professeur** (message d'origine privé + version pour l'enfant en trois parties + objectif +
     case « Montrer à l'enfant ») ; ne jamais y écrire le nom d'un autre élève ;
   - **Conseil** ; **Sceau de l'effort** (enfant, pour quoi, note facultative, date, message) ; **Message du mentor**
     (pour un enfant ou tous) ;
-  - **Mission** (date « à faire » ou « à rendre », matière, consigne, type) ;
-  - **Saisie rapide** de plusieurs missions collées en texte (prénom, puis dates, puis une mission par ligne
+  - **Mission**, à deux onglets (0.30.0) : **« Une mission »** (enfant, deux gros boutons « À faire le… » /
+    « À rendre le… », « à faire » par défaut, date, matière, consigne, type ; après « Ajouter », le message dit qui la
+    fera, quel jour, et qu'elle apparaîtra après la prochaine synchronisation) et **« Coller une liste »** (ci-dessous) ;
+  - **Coller une liste** (ancienne « Saisie rapide ») : plusieurs missions collées en texte (prénom, puis dates, puis une mission par ligne
     « Matière : consigne », ou une mission par ligne « date ; devoirs de … ; Matière : consigne » ou « date ; M. X. - Français : consigne » ; la matière est tout ce qui précède le
     premier « : », initiales et tiret compris, et la consigne garde ses propres « : » (0.26.2) ; exemple en filigrane dans la
-    zone de saisie ; sans prénom dans le texte, choisir l'enfant dans la liste ; aperçu, puis « Enregistrer ») ;
+    zone de saisie ; sans prénom dans le texte, choisir l'enfant dans la liste ; aperçu, puis « Enregistrer »).
+    **Lecture des dates (0.30.0, anomalie A10)** : seule la date placée avant la consigne (avant le premier « : »)
+    fixe le jour ; une date dans la consigne (« dernier délai dimanche 03/01/2027 ») et un horaire (« 19h10-20h10 »)
+    restent dans le texte ; une date avec tiret (« 04-01 ») ne compte qu'en début de ligne ; l'année peut être écrite ;
+    sans année, une date passée de plus de 60 jours est lue l'année suivante (« lundi 04/01 » saisi en décembre =
+    janvier suivant). Une ligne qui n'a pas de date (ni au début, ni au-dessus) est montrée dans l'aperçu, en orange,
+    « Ligne non comprise », avec la façon de la corriger ; elle n'est jamais oubliée sans prévenir ni enregistrée ;
   - **Idée de loisir ou de sortie** (datée ou non) ;
   - **Coup de pouce** (0.23) : fait monter un enfant au grade suivant (les semaines manquantes sont accordées), après
     confirmation ; « Annuler le dernier coup de pouce » ; historique dans `grade_boosts` (réglages de la famille) ;

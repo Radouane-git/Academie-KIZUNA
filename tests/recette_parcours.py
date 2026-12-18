@@ -94,8 +94,12 @@ async def run():
       ok("Bouton Prof absent présent dans l'emploi du temps", False, "aucun [data-cancel] sur la page edt")
     # parents
     await go("parents/actions")
-    async def openf(f):
-      await pg.locator(f"[data-fold={f}]>summary").click(); await pg.wait_for_timeout(300)
+    async def openf(f):   # ouvre la tuile si elle est fermée (une tuile ouverte reste ouverte d'une visite à l'autre)
+      await pg.evaluate("f=>{KZT.clearMsg();document.querySelectorAll('.acts.big>.fold[open]').forEach(d=>{if(d.dataset.fold!==f)d.open=false})}",f); await pg.wait_for_timeout(150)   # « ← Retour » sur une autre tuile restée ouverte
+      if not await pg.evaluate("f=>{const d=document.querySelector('[data-fold='+f+']');return !!(d&&d.open)}",f):
+        await pg.locator(f"[data-fold={f}]>summary").click(); await pg.wait_for_timeout(300)
+    async def mission(onglet):   # 0.30.0 : « Mission » réunit « Une mission » et « Coller une liste »
+      await openf("missionf"); await pg.locator(f"[data-mtab={onglet}]").click(); await pg.wait_for_timeout(300)
     await openf("stampf")
     await pg.select_option("#s-child","leo"); await pg.fill("#s-title","Test : tampon"); await pg.locator("#stampf button[type=submit]").click(); await pg.wait_for_timeout(600)
     await go("leo/parcours")
@@ -120,10 +124,22 @@ async def run():
     await go("parents/enfants"); m0=await pg.locator("[data-delmsg]").count()
     await pg.locator("[data-delmsg]").first.click(); await pg.wait_for_timeout(300); await pg.locator("[data-delmsg]").first.click(); await pg.wait_for_timeout(500)
     ok("Message du mentor supprimé (après confirmation)", await pg.locator("[data-delmsg]").count()==m0-1, f"{m0}->{await pg.locator('[data-delmsg]').count()}")
-    await go("parents/actions"); await openf("addhw")
-    await pg.select_option("#x-child","leo"); await pg.select_option("#x-sem","faire")
+    # 0.30.0 : Actions en 3 groupes, 8 tuiles, une tuile ouverte prend tout l'écran
+    await go("parents/actions")
+    nt=await pg.locator(".acts.big>.fold").count(); ng=await pg.locator(".acts-group").count()
+    ok("Actions : 8 tuiles en 3 groupes (Mission, Encourager, Transmettre)", nt==8 and ng==3, f"{nt} tuiles, {ng} groupes")
+    ok("Actions : chaque tuile a un pictogramme", await pg.locator(".acts.big>.fold>summary .pic svg").count()==8, await pg.locator(".acts.big>.fold>summary .pic svg").count())
+    await openf("teamf")
+    vis=await pg.evaluate("()=>[...document.querySelectorAll('.acts.big>.fold')].filter(d=>d.offsetParent!==null).length")
+    ok("Actions : une tuile ouverte cache les autres", vis==1, vis)
+    await pg.locator("[data-fold=teamf]>summary").click(); await pg.wait_for_timeout(300)
+    vis=await pg.evaluate("()=>[...document.querySelectorAll('.acts.big>.fold')].filter(d=>d.offsetParent!==null).length")
+    ok("Actions : « ← Retour » rend les 8 tuiles", vis==8, vis)
+    await mission("one")
+    await pg.select_option("#x-child","leo"); await pg.locator("label.seg",has_text="À faire le").click()
     tom=await pg.evaluate("()=>{const d=new Date(Date.now()-new Date().getTimezoneOffset()*60000);return d.toISOString().slice(0,10)}")
     await pg.fill("#x-due",tom); await pg.fill("#x-subj","Test"); await pg.fill("#x-text","Mission de test"); await pg.locator("#addhw button[type=submit]").click(); await pg.wait_for_timeout(600)
+    ok("Mission : le message dit quand l'enfant la verra", "prochaine synchronisation" in await txt("#addhw .msg"), await txt("#addhw .msg"))
     await go("accueil"); await pg.locator(".home-card").first.click(); await pg.wait_for_timeout(600)
     t=await pg.inner_text("#root")
     ok("Mission ajoutée visible pour l'enfant", "Mission de test" in t)
@@ -140,7 +156,7 @@ async def run():
     await pg.locator(".xcard .xl",has_text="Mission de test").locator("[data-delx]").click(); await pg.wait_for_timeout(500)
     await go("accueil"); await pg.locator(".home-card").first.click(); await pg.wait_for_timeout(600)
     ok("Mission supprimée : disparue de la journée de l'enfant", "Mission de test" not in await pg.inner_text("#root"))
-    await go("parents/actions"); await openf("bulk")
+    await go("parents/actions"); await mission("list")
     await pg.fill("#bulk-text","Léo\nlundi 30/11 :\n * lire 20 pages\n * apprendre le vocabulaire\nInès\nmardi 01/12 : maths exercice 4")
     await pg.locator("#bulk button[type=submit]").click(); await pg.wait_for_timeout(500)
     rows=await pg.locator("#bulk tbody tr").count()
@@ -152,13 +168,21 @@ async def run():
     await pg.locator("#bulk button[type=submit]").click(); await pg.wait_for_timeout(500)
     cells=[await pg.locator("#bulk tbody tr td:nth-child(4)").nth(i).inner_text() for i in range(await pg.locator("#bulk tbody tr").count())]
     ok("Saisie rapide : matière « M. X. - Français » entière, consigne avec ses « : »", cells==["M. X. - Français : Recopier le verbe n°24 : acheter","M. X. - Maths : Exercices 3 et 4 page 52"], cells)
+    # 0.30.0 (A10) : plage horaire, date dans la consigne, année écrite, passage à l'année suivante, ligne non comprise montrée
+    r=await pg.evaluate("""()=>{const t0=KZT.today("2026-12-18");const it=KZT.parseBulk("Léo\\nLire le chapitre 3\\n* lundi 04/01; Maths : exercice 3\\n* mercredi 30/12; Anglais : Session Zoom, 19h10-20h10\\n* lundi 21/12; Anglais : Module 4, dernier délai dimanche 03/01/2027\\n* mardi 22/12/2026; Français : lire pages 10-12\\nDevoirs de Léo pour la semaine du 04/01 au 08/01 :\\n* jeudi 07/01; Maths : exercice 5","","");KZT.today(t0);return {d:it.map(x=>x.due),t:it.map(x=>x.text),bad:(it.bad||[]).map(x=>x.l)};}""")
+    ok("A10 : chaque ligne datée gardée, à la bonne date (passage en 2027 compris)", r["d"]==["2027-01-04","2026-12-30","2026-12-21","2026-12-22","2027-01-07"], r["d"])
+    ok("A10 : l'horaire « 19h10-20h10 » et la date de la consigne restent dans le texte", "19h10-20h10" in r["t"][1] and "03/01/2027" in r["t"][2], r["t"])
+    ok("A10 : la ligne sans date est signalée, pas oubliée", r["bad"]==["Lire le chapitre 3"], r["bad"])
+    await pg.fill("#bulk-text","Léo\nLire le chapitre 3\n* mercredi 30/12; Anglais : Session Zoom, 19h10-20h10\n* lundi 21/12; Anglais : Module 4, dernier délai dimanche 03/01/2027")
+    await pg.locator("#bulk button[type=submit]").click(); await pg.wait_for_timeout(500)
+    ok("A10 : aperçu avec 2 missions et 1 ligne non comprise", await pg.locator("#bulk tbody tr").count()==2 and await pg.locator("#bulk .bulk-bad li").count()==1, f"{await pg.locator('#bulk tbody tr').count()} / {await pg.locator('#bulk .bulk-bad li').count()}")
     # 0.26.2 : « En double ? » = même enfant, même matière, même consigne, même jour ; défilement gardé
     await go("parents/enfants")
     x2=json.loads(DEMO_JSON)["extras"][1]
     jx=datetime.date.fromisoformat(x2["due"])-datetime.timedelta(days=1)   # jour « à faire » de la mission x2 (Léo)
     f=lambda d:d.strftime("%d/%m")
     lignes=["Inès",f"* {f(jx)}; Maths : Exercices 4 à 7 page 52","Léo",f"* {f(jx+datetime.timedelta(days=1))}; Maths : Exercices 4 à 7 page 52","Sarah"]+[f"* {f(jx+datetime.timedelta(days=i))}; Lecture : Lire 10 pages" for i in range(12)]
-    await go("parents/actions"); await openf("bulk")
+    await go("parents/actions"); await mission("list")
     await pg.fill("#bulk-text","\n".join(lignes)); await pg.select_option("#bulk-sem","faire")
     await pg.locator("#bulk button[type=submit]").click(); await pg.wait_for_timeout(500)
     await pg.locator("#bulk-save").click(); await pg.wait_for_timeout(600)

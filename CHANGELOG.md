@@ -5,6 +5,30 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.30.0] – 2026-12-18
+
+Refonte UX, **étape 2 : Actions en tuiles**, et correction de l'anomalie **A10** (saisie rapide). Aucun bloc SQL.
+Disponible dans `/preview/` seulement.
+- **Actions en 3 groupes** : « Ajouter du travail » (Mission), « Encourager » (Message du mentor, Sceau de l'effort,
+  Défi d'équipe, Coup de pouce), « Transmettre » (Retour de professeur, Conseil, Idée de loisir). 8 tuiles au lieu de
+  10, pictogramme au-dessus du mot, 2 colonnes sur téléphone. « Paramètres » devient un simple lien.
+- **Une tuile ouverte prend tout l'écran** : les autres se cachent, « ← Retour » referme. Une seule tuile ouverte à
+  la fois (avant, plusieurs formulaires pouvaient rester ouverts l'un sous l'autre).
+- **« Mission » et « Saisie rapide » réunies** : une tuile « Mission » à deux onglets, « Une mission » et
+  « Coller une liste ». « À faire le… » / « À rendre le… » en deux gros boutons (« à faire » par défaut). Après
+  « Ajouter » : « Ajoutée. Inès la fera le samedi 19 décembre ; elle apparaîtra après la prochaine synchronisation. »
+  « Voir l'aperçu » devient le bouton principal.
+- **Trois nouveaux pictogrammes** dans le style de l'appli : Défi d'équipe et Coup de pouce (qui n'en avaient pas),
+  Idée de loisir (un ticket au lieu de la manette de jeu).
+- **A10 corrigée** : une ligne qui contenait un horaire (« 19h10-20h10 ») ou une deuxième date dans la consigne
+  (« dernier délai dimanche 03/01/2027 ») disparaissait sans prévenir. Seule la date placée avant la consigne compte ;
+  l'horaire et la date de la consigne restent dans le texte. Une ligne sans date est montrée dans l'aperçu,
+  « Ligne non comprise », avec la façon de la corriger. Passage d'année vérifié (« lundi 04/01 » saisi le 18/12 =
+  4 janvier 2027).
+- **Boutons secondaires sur téléphone** : ils n'héritent plus de la petite taille de la barre des sections (texte
+  minuscule et bord du bas manquant, par exemple « Voir l'aperçu »).
+- Visite guidée de l'onglet Actions refaite. Recette : 61 parcours (9 nouveaux : tuiles, A10, passage d'année).
+
 ## [0.29.0] – 2026-12-18
 
 Refonte UX, **étape 1 : fondations et petites corrections**. Aucun bloc SQL. Disponible dans `/preview/` seulement.

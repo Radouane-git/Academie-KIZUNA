@@ -42,6 +42,17 @@ Interligne 1,5. Majuscules espacées pour de courtes étiquettes seulement.
   (4,6:1). Le corail clair `#FF6B4A` avec du blanc ne passe pas (2,8:1), et avec du texte sombre il alourdit la navigation.
 - Le rouge `#C62E3A` est réservé aux sceaux. Le bouton de confirmation d'une suppression est corail foncé `#B83E25`.
 
+## Tuiles d'action et onglets (0.30.0)
+
+- **Tuile** : carte blanche, coins de 16 px, pictogramme maison de 44 px **au-dessus** du mot (sur une ligne seulement pour
+  une tuile en pleine largeur, avec sa phrase d'explication). 2 colonnes sur téléphone, 4 sur ordinateur, regroupées sous
+  de courts titres en majuscules espacées.
+- **Une tuile ouverte prend tout l'écran** et commence par « ← Retour » ; une seule ouverte à la fois.
+- **Onglets et choix à deux options** (« Une mission » / « Coller une liste », « À faire le… » / « À rendre le… ») :
+  deux boutons côte à côte de même largeur, le choix actif au style Principal, l'autre au style Secondaire.
+- **Pictogrammes** : uniquement ceux de l'appli (traits bleu nuit `#0D3B45` de 2,2, aplats jaune `#FFC93C`, rose `#FF8FB1`,
+  lagon `#9CC9C2`, accent corail `#FF6B4A`), jamais une icône d'une autre collection.
+
 ## Couleurs (règle 60-30-10)
 
 - 60 % : fond `#F6F8F8` et cartes blanches.
