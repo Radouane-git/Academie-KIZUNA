@@ -8,7 +8,7 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 ## [0.30.0] – 2026-12-18
 
 Refonte UX, **étape 2 : Actions en tuiles**, et correction de l'anomalie **A10** (saisie rapide). Aucun bloc SQL.
-Disponible dans `/preview/` seulement.
+Publiée le 18/12 sur le « go » du père, après la préversion.
 - **Actions en 3 groupes** : « Ajouter du travail » (Mission), « Encourager » (Message du mentor, Sceau de l'effort,
   Défi d'équipe, Coup de pouce), « Transmettre » (Retour de professeur, Conseil, Idée de loisir). 8 tuiles au lieu de
   10, pictogramme au-dessus du mot, 2 colonnes sur téléphone. « Paramètres » devient un simple lien.
