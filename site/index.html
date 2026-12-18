@@ -28,6 +28,10 @@
   --display:"Unbounded","Segoe UI",system-ui,sans-serif;
   --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
   --kanji:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;
+  /* DESIGN.md : 5 tailles de texte, échelle d'espacements, coins. À employer pour tout nouveau style ; les anciens s'alignent écran par écran (étapes 2 à 6). */
+  --fs-xl:1.75rem; --fs-l:1.375rem; --fs-m:1.125rem; --fs:1rem; --fs-s:.875rem;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+  --r-s:8px; --r-m:16px;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -67,7 +71,7 @@ a{color:var(--childfg,var(--child))}
 .status{display:inline-flex;align-items:center;gap:7px;font-size:.84rem;color:var(--muted)}
 .status i{width:9px;height:9px;border-radius:50%;background:#b8c4c6}
 .status.ok i{background:var(--ok)}.status.bad i{background:var(--stamp)}
-.linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer}
+.linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit}
 
 /* carte d'élève */
 .hero{border-radius:28px;padding:26px 30px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 28px;margin-bottom:14px;background-image:repeating-conic-gradient(from 0deg at 82% 30%,rgba(255,255,255,.12) 0deg 4deg,transparent 4deg 12deg)}
@@ -156,7 +160,7 @@ a{color:var(--childfg,var(--child))}
 .edt .em{flex:1;min-width:0}
 .edt li.cancelled .em b{text-decoration:line-through;color:var(--muted)}
 .edt li.cancelled small{color:var(--rS)}
-.btn.mini{min-height:34px;padding:5px 11px;font-size:.82rem;margin:0}
+.btn.mini{min-height:44px;padding:6px 14px;font-size:.875rem;margin:0}
 /* colonne de droite */
 .side{display:flex;flex-direction:column;gap:14px}
 .side-card h2{font-size:.92rem;margin-bottom:8px}
@@ -195,15 +199,20 @@ a{color:var(--childfg,var(--child))}
 .cols.three{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:0;gap:10px}
 .wide{grid-column:1/-1}
 .f label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.88rem;margin:8px 0}
-.f input:not([type=checkbox]),.f select,.f textarea{border:2px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff;font-weight:400;font-size:1rem;min-height:44px}
+.f input:not([type=checkbox]),.f select,.f textarea{border:2px solid var(--line);border-radius:var(--r-s);padding:9px 11px;background:#fff;font-weight:400;font-size:1rem;min-height:44px}
 .f input:not([type=checkbox]),.f select{width:100%;min-width:0}
 .f textarea{min-height:90px;resize:vertical}
 .f input:focus,.f select:focus,.f textarea:focus{border-color:var(--child);outline:none}
 .ftitle{display:flex;align-items:center;gap:12px;margin-bottom:4px}
-.btn{background:var(--child);color:var(--ctxt);border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;min-height:44px;margin-top:6px}
+/* Boutons : 3 styles seulement (DESIGN.md), sans ombre. Principal = .btn (plein, couleur du bandeau de l'écran), Secondaire = .btn.sec (contour de la même couleur, fond blanc),
+   Discret = .linkbtn (lien souligné). Variante .btn.coral : corail profond, texte blanc (essai sur « Idées proposées »).
+   Le texte est toujours centré, même si le bouton est étiré par son voisin. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none;background:var(--child);color:var(--ctxt);border:2px solid var(--child);border-radius:var(--r-s);padding:9px 18px;font-weight:700;line-height:1.3;cursor:pointer;min-height:44px;margin-top:6px}
 .btn:hover{filter:brightness(1.08)}
-.btn.sec{background:var(--soft);color:var(--ink)}
-.stamp-btn{background:var(--stamp);color:#fff}
+.btn.sec{background:#fff;color:var(--childfg,var(--child));border-color:var(--child)}
+.btn.sec:hover{background:var(--soft);filter:none}
+.btn.coral{background:#D1432A;border-color:#D1432A;color:#fff}
+.stamp-btn{background:var(--stamp);border-color:var(--stamp);color:#fff}
 .sensei-card{border-top:6px solid var(--acc)}
 .stamp-card{border-top:6px solid var(--stamp)}
 .warn{border-left:6px solid var(--rS)}
@@ -224,7 +233,7 @@ a{color:var(--childfg,var(--child))}
 .login{min-height:100vh;display:grid;place-items:center;padding:20px;background:#0E5E6F;background-image:repeating-conic-gradient(from 0deg at 50% 30%,rgba(255,255,255,.08) 0deg 4deg,transparent 4deg 12deg)}
 .login-card{width:min(400px,100%);text-align:center;display:flex;flex-direction:column;align-items:center}
 .login-card label{width:100%;text-align:left}
-.login-card .btn{width:100%;background:#0E5E6F;color:#fff}
+.login-card .btn{width:100%}
 .brand-big{display:flex;flex-direction:column;line-height:1;margin-top:14px}
 .brand-big span{font-family:var(--display);font-weight:500;font-size:.8rem;letter-spacing:.34em}
 .brand-big b{font-family:var(--display);font-weight:900;font-size:2rem}
@@ -299,10 +308,10 @@ a{color:var(--childfg,var(--child))}
 .nc-txt{flex:1;min-width:0}
 .nc-txt h2{font-family:var(--display);font-weight:800;font-size:1.35rem;margin:6px 0 4px;line-height:1.25}
 .nc-txt p{color:var(--muted);margin:0}
-.cta{appearance:none;border:0;background:var(--child);color:var(--ctxt);font-weight:700;font-size:1.05rem;border-radius:14px;padding:15px 26px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.28);min-height:52px;flex:none}
-.cta:hover{filter:brightness(1.07)}
-.cta:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
-.cta.sec{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.cta{appearance:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;background:var(--child);color:var(--ctxt);border:2px solid var(--child);font-weight:700;font-size:1.05rem;border-radius:var(--r-s);padding:12px 24px;cursor:pointer;min-height:52px;flex:none}
+.cta:hover{filter:brightness(1.08)}
+.cta:active{transform:translateY(1px)}
+.cta.sec,.cta.sec-cta{background:#fff;color:var(--childfg,var(--child));border-color:var(--child);font-size:1.05rem}
 .pathcard{padding:24px 26px 8px}
 .pc-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
 .pc-head h2{font-size:1.15rem}
@@ -577,7 +586,7 @@ a{color:var(--childfg,var(--child))}
 .wx-t b{font-weight:700}
 .wx small{color:var(--muted);font-size:.72rem}
 .pending h2{font-size:1rem}
-.btn.wrapbtn{white-space:normal;text-align:left;max-width:100%;line-height:1.3}
+.btn.wrapbtn{white-space:normal;max-width:100%;line-height:1.3}
 .libkid{border-bottom:1px solid var(--soft)}
 .libkid summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;cursor:pointer;min-height:48px}
 .libkid summary::-webkit-details-marker{display:none}
@@ -743,7 +752,7 @@ div.lockhint:not(.card){justify-content:flex-end}
 .sheet-view h3{font-family:'Unbounded',sans-serif;font-size:.9rem;margin:16px 0 6px;border-bottom:2px solid var(--line);padding-bottom:4px}
 .sheet-view dt{font-weight:700;margin-top:6px}
 .sheet-view dd{margin:2px 0 0 0}
-.sec-cta{background:var(--soft)!important;color:var(--ink)!important;font-size:.95rem!important}
+.sec-cta{background:#fff!important;color:var(--childfg,var(--child))!important;border-color:var(--child)!important}
 .books.rp{margin:4px 0 6px}
 @media print{.secnav,.hero{display:none!important}.sheet-view{border:0}}
 /* ===== 0.27.0 : fiche du carnet de lecture ===== */
@@ -772,7 +781,7 @@ div.lockhint:not(.card){justify-content:flex-end}
 .card>.ftitle h2,.ftitle h2{margin:0}
 .card>.ftitle{margin-bottom:8px}
 h2 small.cnt{display:inline;font-weight:400;color:var(--muted);font-size:.85rem;margin-left:4px}
-.bilan-cta a.btn{text-decoration:none;color:#fff}
+.bilan-cta a.btn{text-decoration:none}
 .kidbar .profiles{display:none}
 .kidbar .pmenu{display:block}
 @media (min-width:901px){
@@ -787,7 +796,7 @@ h2 small.cnt{display:inline;font-weight:400;color:var(--muted);font-size:.85rem;
  .kidbar .sec{padding-left:8px;padding-right:8px}
 }
 /* ===== 0.20.0 : visites guidées ===== */
-.tourbtn{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
+.tourbtn{min-width:44px;height:44px;border-radius:22px;border:2px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;flex:none;padding:0 12px 0 10px;font-weight:700;font-size:.875rem;color:var(--ink)}
 .tourbtn:hover{background:#FFF4D6;border-color:#F2D48A}
 #tour{position:fixed;inset:0;z-index:60}
 .tour-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(13,59,69,.62);transition:all .25s ease;pointer-events:none;outline:3px solid #FFC93C}
@@ -819,6 +828,9 @@ h2 small.cnt{display:inline;font-weight:400;color:var(--muted);font-size:.85rem;
 .ep-t small{color:var(--muted)}
 .boost-state{margin:4px 0 10px}
 .btn.danger{background:#B83E25;color:#fff;border-color:#B83E25}
+/* Discret : « Supprimer » = simple lien, éloigné de « Modifier », toujours confirmé (le rouge reste aux tampons) */
+.linkbtn.del{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin-left:16px;font-size:.875rem}
+.linkbtn.del.confirm{color:#B83E25;font-weight:700}
 .team-now h2{margin:4px 0 6px}
 .team-reward{margin:4px 0}
 .team-gauge{margin:10px 0}
@@ -979,12 +991,15 @@ details.ptip>span{display:block;margin-top:6px}
 .alist .a-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
 .alist .a-act .btn{display:inline-flex;align-items:center;justify-content:center}
 .a-tag{font-style:normal;font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 10px;background:#E7F4EC;color:#14532d}
+/* 0.29.0 : le bouton « Aide » prend de la place dans le bandeau ; sur téléphone, le nom du profil passe avant son rond */
+@media (max-width:430px){.pmenu summary .av{display:none}.pmenu summary{padding:4px 8px 4px 12px;gap:4px}.topbar{gap:8px 6px}.tourbtn{padding:0 8px 0 6px;gap:3px}}
+@media (max-width:360px){.tourbtn{padding:0;width:44px}.tourbtn span{display:none}}
 </style>
 </head>
 <body>
 <div id="root"><p style="padding:2rem;font-family:sans-serif">Chargement de l’Académie…</p></div>
 <script src="config.js?v=0.23.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js?sri=1" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="app.js?v=0.28.1"></script>
+<script src="app.js?v=0.29.0"></script>
 </body>
 </html>

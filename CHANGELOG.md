@@ -5,7 +5,7 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
-## [0.29.0] – préversion (pas encore publiée)
+## [0.29.0] – 2026-12-18
 
 Refonte UX, **étape 1 : fondations et petites corrections**. Aucun bloc SQL. Disponible dans `/preview/` seulement.
 - **Trois styles de boutons, sans ombre** : Principal (plein, couleur du bandeau de l'écran), Secondaire (contour de la même
