@@ -1,10 +1,12 @@
-import asyncio, json, datetime, sys
+import asyncio, json, datetime, sys, os
 from playwright.async_api import async_playwright
 from navigateur import CHROME
 KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
 # Missions ajoutées de la démo datées par rapport au jour du test (sinon elles vieillissent avec demo.json) :
 # x1 demain, x2 et x3 (le doublon d'exemple) après-demain. Le navigateur reçoit cette démo à la place de site/demo.json.
-AUJ=datetime.date.today()
+# Pendant les vacances la démo n'a presque pas de missions : KIZUNA_JOUR=2026-12-15 rejoue un jour d'école.
+JOUR=os.environ.get("KIZUNA_JOUR","")
+AUJ=datetime.date.fromisoformat(JOUR) if JOUR else datetime.date.today()
 DECALE={"x1":1,"x2":2,"x3":2}
 def demo_du_jour():
   d=json.load(open("site/demo.json",encoding="utf-8"))
@@ -19,6 +21,7 @@ async def run():
     b=await p.chromium.launch(executable_path=CHROME,args=["--no-sandbox"])
     ctx=await b.new_context(viewport={"width":390,"height":844})
     await ctx.add_init_script("if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');localStorage.clear();for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');}"%json.dumps(KEYS))
+    if JOUR: await ctx.clock.set_fixed_time(datetime.datetime.fromisoformat(JOUR+"T17:00:00"))
     async def demo_route(route): await route.fulfill(status=200,content_type="application/json",body=DEMO_JSON)
     await ctx.route("**/demo.json*",demo_route)
     pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
@@ -34,7 +37,7 @@ async def run():
     c=pg.locator("button:has-text('Commencer')").first
     bb=await c.bounding_box() if await c.count() else None
     ok("Téléphone : Commencer visible sans défiler", bool(bb and bb["y"]+bb["height"]<=844), bb and round(bb["y"]))
-    before=await txt(".nextcard")
+    before=await txt(".path .step.now, .nextcard")
     await c.click(); await pg.wait_for_timeout(400)
     ok("Commencer ouvre l'écran mission", await pg.locator(".focus").count()==1)
     await pg.locator("[data-fdone]").first.click(); await pg.wait_for_timeout(500)
@@ -44,7 +47,7 @@ async def run():
     if still:
       await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
     ok("C'est fait puis Échap ferment l'écran mission", await pg.locator(".focus").count()==0)
-    after=await txt(".nextcard")
+    after=await txt(".path .step.now, .nextcard")
     ok("La prochaine mission change après « C'est fait »", before!=after)
     cnt0=await txt(".pathcard .cnt, .pathcard header, .pathcard")
     rings=pg.locator(".pathcard .chk[data-id]:not([checked])")   # un vrai rond pas encore coché (pas une pastille de matière)
@@ -65,8 +68,39 @@ async def run():
     ch=pg.locator(".dstrip [data-day]")
     await ch.nth(4).click(); await pg.wait_for_timeout(400)
     ok("La bande des jours change de jour", (await pg.locator(".dstrip [data-day]").nth(4).get_attribute("aria-pressed"))=="true")
+    # 0.31.0 : chemin du jour sans défiler, un seul endroit pour changer de jour, « Annuler », « Je fais le point »
+    await go("sarah"); await clic(".dchip.is-today"); await pg.evaluate("()=>scrollTo(0,0)")
+    pc=await pg.locator(".pathcard .step").first.bounding_box()
+    ok("Chemin du jour visible sans défiler (téléphone)", bool(pc and pc["y"]+pc["height"]<=780), pc and round(pc["y"]))
+    ok("Un seul « Commencer », dans le chemin", await pg.locator(".pathcard .step.now [data-focus].cta").count()==1 and await pg.locator(".nextcard").count()==0)
+    ring=pg.locator(".pathcard input.chk:not([checked])").first
+    rid=await ring.get_attribute("data-id"); await ring.click(); await pg.wait_for_timeout(400)
+    ok("Après une coche : bandeau « Annuler »", await pg.locator(".undobar [data-undo]").count()==1)
+    await clic("[data-undo]")
+    ok("« Annuler » décoche la mission", not await pg.locator(f'.pathcard input.chk[data-id="{rid}"]').is_checked() and await pg.locator(".undobar").count()==0)
+    ok("Bouton « Je fais le point » sous le chemin", await pg.locator(".point-btn").count()==1)
+    await clic("[data-point]")
+    ok("« Je fais le point » : liste à cases, « Valider » grisé", await pg.locator(".point [data-pt]").count()>=2 and await pg.locator("[data-ptok]").is_disabled())
+    await pg.locator(".point [data-pt]").nth(0).check(); await pg.locator(".point [data-pt]").nth(1).check()
+    ok("« Valider » compte les cases", "2 coch" in await txt("[data-ptok]"), await txt("[data-ptok]"))
+    n0=(await txt(".pc-head span"))
+    await clic("[data-ptok]")
+    ok("« Valider » : deux missions cochées, une seule question", (await txt(".pc-head span"))!=n0 and await pg.locator(".askbox .raterow").count()==1 and await pg.locator(".pathcard .raterow").count()==1, f'{n0} -> {await txt(".pc-head span")}')
+    await clic(".askbox [data-rate]")
+    ok("La question disparaît après la réponse", await pg.locator(".askbox").count()==0)
+    await clic("[data-undo]")
+    ok("« Annuler » décoche tout le lot", (await txt(".pc-head span"))==n0, await txt(".pc-head span"))
+    d0=await txt(".wstep span"); await clic('[data-wstep="-1"]'); d1=await txt(".wstep span")
+    ok("‹ change de semaine, le même jour reste choisi", d0!=d1 and await pg.locator('.dchip[aria-pressed="true"]').count()==1, f"{d0} -> {d1}")
+    await clic('[data-wstep="1"]')
+    await go("leo")
+    ok("Message du mentor non lu : visible sans déplier", await pg.locator(".m-unread p").is_visible())
+    await clic("[data-msgopen]")
+    await clic("[data-read]")
+    ok("« J’ai lu » : le message passe dans « Pour toi »", await pg.locator(".m-unread").count()==0 and await pg.locator(".pourtoi .m-mentor").count()==1)
+    ok("« Pour toi » est replié par défaut", await pg.evaluate("()=>!document.querySelector('.pourtoi').open"))
     await go("leo/semaine")
-    ok("Ma semaine affiche les jours", await pg.locator(".weeklist [data-day], .weeklist button").count()>=5)
+    ok("Ma semaine : « En un coup d’œil », sans liste de jours", await pg.locator(".glance").count()==1 and await pg.locator("#root [data-day]").count()==0, await txt(".glance"))
     await go("leo/livres")
     nb0=await pg.locator("[data-delbook]").count()
     await pg.locator("[data-act=book-open]").first.click(); await pg.wait_for_timeout(300)
@@ -212,7 +246,7 @@ async def run():
     await pg.locator("[data-wmode=horaires]").click(); await pg.wait_for_timeout(400)
     ok("Semaine : l'emploi du temps s'affiche", await pg.locator(".ttw, .tt-sum").count()>0)
     await pg.locator("[data-wmode=planning]").click(); await pg.wait_for_timeout(400)
-    ok("Semaine : retour au planning", await pg.locator(".weeklist").count()==1)
+    ok("Semaine : retour à la vue d’ensemble", await pg.locator(".glance").count()==1)
     await go("leo/edt")
     ok("Ancienne adresse /edt : horaires dans Semaine", await pg.locator(".ttw, .tt-sum").count()>0)
     await pg.locator("[data-wmode=planning]").click(); await pg.wait_for_timeout(300)
