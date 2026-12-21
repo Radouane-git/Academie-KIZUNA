@@ -282,6 +282,10 @@ les jours à venir sont recalculés à chaque synchronisation.
 - **Veille de la rentrée** : « Relire les leçons de la rentrée » (ou « Relire les cours d'avant les vacances » si
   l'emploi du temps n'est pas encore connu) et « Préparer le sac de la rentrée », avec la météo du lendemain.
 - Les devoirs pour la rentrée se placent comme d'habitude (la veille, ou les jours libres d'avant).
+- **EcoleDirecte fermé pendant les vacances** (0.30.1) : un jour de vacances scolaires (pas un férié seul), la synchro
+  **ne se connecte pas** à EcoleDirecte et n'affiche aucune erreur (journal « ok »). Elle réutilise les devoirs de la
+  dernière synchro réussie (copie `ed_cache` dans `private_kv`) et recalcule le planning avec les missions ajoutées à la
+  main. Première fois, sans copie : relecture des plannings enregistrés. Les nouveaux devoirs de l'ENT reviennent à la rentrée.
 - **Horaires des vacances** (0.26.1) : les jours de vacances scolaires, **lever à 9h30** (le travail commence 45 minutes
   après) et **coucher à 23h30** (« Écrans coupés » 45 minutes avant), pour tous les enfants. Le coucher tardif vaut
   seulement les soirs suivis d'un jour de vacances : **la veille de la rentrée, le coucher habituel revient**. Un jour

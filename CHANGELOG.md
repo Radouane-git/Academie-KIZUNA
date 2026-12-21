@@ -5,6 +5,23 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.30.1] – 2026-12-21
+
+**Correctif de la synchro** : EcoleDirecte est fermé pendant les vacances scolaires (erreur 70018 à la connexion).
+Avant, la synchro s'arrêtait en « échec » (point rouge « Synchro en échec ») et **les missions ajoutées à la main
+n'étaient pas planifiées**. Aucun bloc SQL, rien ne change à l'écran.
+- **Un jour de vacances, la synchro ne se connecte pas à EcoleDirecte.** Ce n'est plus une erreur : le journal
+  affiche « Vacances scolaires : EcoleDirecte n'est pas interrogé », le point reste vert et l'alerte « Synchro trop
+  ancienne » ne se déclenche pas. Un jour férié seul ne ferme pas EcoleDirecte : la connexion est tentée comme avant.
+- **Les devoirs déjà récupérés sont gardés** : la synchro réutilise la copie de la dernière synchro réussie, puis
+  recalcule le planning avec les missions ajoutées à la main, les annulations, les tâches récurrentes et le rythme des vacances.
+- **Copie « ed_cache »** (table privée `private_kv`, invisible depuis le site) : enregistrée à chaque synchro réussie.
+  La toute première fois (aucune copie), les devoirs sont relus depuis les plannings déjà enregistrés
+  (« à rendre », évaluations, cours) ; les missions ajoutées à la main et les tâches récurrentes en sont retirées.
+  Limite : un devoir de la rentrée que le planning n'affichait pas encore n'est pas retrouvé (la copie normale, elle, le garde).
+- Un jour d'école (hors vacances), une erreur EcoleDirecte reste une erreur, comme avant.
+- Nouveau test sans réseau : `tests/simulation_ent_ferme.py`.
+
 ## [0.30.0] – 2026-12-18
 
 Refonte UX, **étape 2 : Actions en tuiles**, et correction de l'anomalie **A10** (saisie rapide). Aucun bloc SQL.

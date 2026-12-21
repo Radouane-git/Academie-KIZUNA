@@ -141,6 +141,63 @@ def _update_windows_runner():
         pass
 
 
+def _libelle(h: dict) -> str:
+    """Libellé « à rendre » d'un devoir : le même calcul que planner.build_week (pour reconnaître les lignes du planning)."""
+    kind = planner.classify(h)
+    subj = h.get("subject") or ""
+    core = h["text"] if h["text"].lower().startswith(subj.lower()) else f"{subj} : {h['text']}"
+    return planner.short_text(("Évaluation – " if kind == "eval" else "") + core, 140)
+
+
+def devoirs_depuis_planning(cfg: dict, existing: dict, extras: list[dict]) -> dict:
+    """Relit les devoirs EcoleDirecte déjà inscrits dans les plannings enregistrés (« à rendre », évaluations, cours).
+    Sert une seule fois, la première vacance qui suit la mise en place de la copie « ed_cache ».
+    On retire ce qui vient d'ailleurs : missions ajoutées à la main et tâches récurrentes."""
+    out = {}
+    for child in cfg["children"]:
+        cid = child["id"]
+        mine = [{"due": e["due"], "subject": e.get("subject") or "", "text": e["text"], "eval": e.get("kind") == "rev", "kind": e.get("kind")}
+                for e in extras if e["child"] in (cid, "tous")]
+        skip = {(h["due"], _libelle(h)) for h in mine}
+        skip_ev = {(h["due"], f"{h['subject']} : {planner.short_text(h['text'], 60)}") for h in mine if planner.classify(h) == "eval"}
+        for ws, row in existing.items():
+            monday = date.fromisoformat(ws)
+            _, virtual = planner.recurring_tasks(child, [monday + timedelta(days=i) for i in range(7)])
+            skip |= {(h["due"], _libelle(h)) for h in virtual}
+        homework, schedule, seen_h, seen_s = [], [], set(), set()
+        for ws, row in sorted(existing.items()):
+            ch = (row["data"].get("children") or {}).get(cid) or {}
+            locked = row["source"] != "auto"
+            due = (ch.get("due_ed") if locked else None) or ch.get("due") or {}
+            evals = (ch.get("evals_ed") if locked else None) or ch.get("evals") or []
+            for d, labels in due.items():
+                for lbl in labels:
+                    if lbl.startswith("Évaluation – ") or "pas cours (" in lbl or (d, lbl) in skip or (d, lbl) in seen_h:
+                        continue
+                    seen_h.add((d, lbl))
+                    homework.append({"due": d, "subject": "", "text": lbl, "eval": False})
+            for d, txt in evals:
+                if (d, txt) in skip_ev or ("ev", d, txt) in seen_h:
+                    continue
+                seen_h.add(("ev", d, txt))
+                subj, _, text = txt.partition(" : ")
+                homework.append({"due": d, "subject": subj if text else "", "text": text or txt, "eval": True})
+            for d, rows in (ch.get("lessons") or {}).items():
+                for r in rows:
+                    key = (d, r.get("s"), r.get("m"))
+                    if key in seen_s:
+                        continue
+                    seen_s.add(key)
+                    item = {"date": d, "start": r.get("s"), "end": r.get("e") or None, "subject": r.get("m") or ""}
+                    if r.get("r"):
+                        item["room"] = r["r"]
+                    if r.get("x"):
+                        item["cancelled"] = r["x"]
+                    schedule.append(item)
+        out[cid] = {"homework": homework, "schedule": schedule}
+    return out
+
+
 def main() -> int:
     db = Supa(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
     today = date.fromisoformat(os.environ["PLAN_TODAY"]) if os.environ.get("PLAN_TODAY") else date.today()
@@ -162,54 +219,6 @@ def main() -> int:
         except ValueError:
             pass
 
-    interactive = _console_visible()
-    try:
-        res = asyncio.run(ed_fetch.fetch(
-            os.environ["ED_USERNAME"].strip(), os.environ["ED_PASSWORD"].strip("\r\n"), start.isoformat(), end.isoformat(),
-            answers, db.kv("ed_device"), db.kv("ed_qcm"), ask=ask_console if interactive else None))
-    except ed_fetch.NeedMFA as e:
-        log(db, "mfa", "EcoleDirecte pose une question de sécurité : sur le PC, double-cliquez sur « Synchro planning » et répondez dans la fenêtre.",
-            {"question": e.question, "choices": e.choices})
-        if interactive:
-            pause_console("La question n'a pas pu être validée. Relancez « Synchro planning ».")
-        return 2
-    except Exception as e:  # noqa: BLE001
-        msg = str(e).replace(os.environ.get("ED_USERNAME", "\0"), "***").replace(os.environ.get("ED_PASSWORD", "\0"), "***")[:300]
-        log(db, "error", f"Connexion ou lecture EcoleDirecte impossible ({type(e).__name__} : {msg}).",
-            {"trace": traceback.format_exc()[-1500:]})
-        # Pile d'appels sans valeurs : seulement fichiers / lignes / types d'erreur
-        for fr in traceback.extract_tb(e.__traceback__)[-6:]:
-            print(f"  à {os.path.basename(fr.filename)}:{fr.lineno} dans {fr.name}")
-        if interactive:
-            pause_console(f"Échec : {msg}")
-        return 1
-
-    db.set_kv("ed_device", res.get("device_state"))
-    if res.get("answered"):
-        q, a = res["answered"]
-        db.upsert("mfa_answers", [{"question": q, "answer": a}])
-    _update_windows_runner()
-    db.set_kv("ed_qcm", res.get("qcm_state"))
-
-    data_by_child, unmatched = {}, 0
-    for st in res["students"]:
-        cid = match_child(cfg["children"], st["name"])
-        if not cid and len(res["students"]) == 1 and len(cfg["children"]) == 1:
-            cid = cfg["children"][0]["id"]
-        if not cid:
-            unmatched += 1
-            continue
-        data_by_child[cid] = {"homework": st["homework"], "schedule": st["schedule"]}
-    # enfants sans compte EcoleDirecte distinct (ex. jumeaux) : « ed_same_as »
-    for c in cfg["children"]:
-        if c["id"] not in data_by_child and c.get("ed_same_as") in data_by_child:
-            data_by_child[c["id"]] = data_by_child[c["ed_same_as"]]
-
-    extras = db.get("extras", f"select=*&due=gte.{start.isoformat()}")
-    try:   # table ajoutée en 0.4.0 : absente tant que le SQL n'a pas été exécuté
-        cancellations = db.get("cancellations", f"select=*&date=gte.{start.isoformat()}")
-    except Exception:
-        cancellations = []
     # vacances scolaires (API officielle, copie de secours dans private_kv) et jours fériés (calculés)
     cal_state, next_vac = "absent", None
     try:
@@ -225,6 +234,74 @@ def main() -> int:
     cal_info = {"zone": str(cfg.get("zone_vacances") or "C"), "etat": cal_state, "next": next_vac}
 
     existing = {r["week_start"]: r for r in db.get("plans", "select=week_start,source,data")}
+
+    # Pendant les vacances scolaires, EcoleDirecte est fermé (erreur 70018 à la connexion) : on ne s'y connecte pas.
+    # Ce n'est pas une panne : on garde les devoirs déjà récupérés et on planifie les missions ajoutées à la main.
+    ed_ferme = off.get(today.isoformat(), {}).get("k") == "vac"
+    res, ed_source = None, ""
+    extras = db.get("extras", f"select=*&due=gte.{start.isoformat()}")
+    try:   # table ajoutée en 0.4.0 : absente tant que le SQL n'a pas été exécuté
+        cancellations = db.get("cancellations", f"select=*&date=gte.{start.isoformat()}")
+    except Exception:
+        cancellations = []
+
+    interactive = _console_visible()
+    data_by_child, unmatched = {}, 0
+    if ed_ferme:
+        # copie des devoirs de la dernière synchro réussie ; à défaut (première fois), relecture des plannings déjà enregistrés
+        cache = db.kv("ed_cache")
+        if cache and cache.get("children"):
+            data_by_child = cache["children"]
+            ed_source = "copie du " + str(cache.get("saved", "?"))
+        else:
+            data_by_child = devoirs_depuis_planning(cfg, existing, extras)
+            db.set_kv("ed_cache", {"saved": today.isoformat(), "reconstruit": True, "children": data_by_child})
+            ed_source = "planning enregistré"
+        print(f"Vacances scolaires : EcoleDirecte n'est pas interrogé ({ed_source}).")
+    else:
+        try:
+            res = asyncio.run(ed_fetch.fetch(
+                os.environ["ED_USERNAME"].strip(), os.environ["ED_PASSWORD"].strip("\r\n"), start.isoformat(), end.isoformat(),
+                answers, db.kv("ed_device"), db.kv("ed_qcm"), ask=ask_console if interactive else None))
+        except ed_fetch.NeedMFA as e:
+            log(db, "mfa", "EcoleDirecte pose une question de sécurité : sur le PC, double-cliquez sur « Synchro planning » et répondez dans la fenêtre.",
+                {"question": e.question, "choices": e.choices})
+            if interactive:
+                pause_console("La question n'a pas pu être validée. Relancez « Synchro planning ».")
+            return 2
+        except Exception as e:  # noqa: BLE001
+            msg = str(e).replace(os.environ.get("ED_USERNAME", "\0"), "***").replace(os.environ.get("ED_PASSWORD", "\0"), "***")[:300]
+            log(db, "error", f"Connexion ou lecture EcoleDirecte impossible ({type(e).__name__} : {msg}).",
+                {"trace": traceback.format_exc()[-1500:]})
+            # Pile d'appels sans valeurs : seulement fichiers / lignes / types d'erreur
+            for fr in traceback.extract_tb(e.__traceback__)[-6:]:
+                print(f"  à {os.path.basename(fr.filename)}:{fr.lineno} dans {fr.name}")
+            if interactive:
+                pause_console(f"Échec : {msg}")
+            return 1
+
+        db.set_kv("ed_device", res.get("device_state"))
+        if res.get("answered"):
+            q, a = res["answered"]
+            db.upsert("mfa_answers", [{"question": q, "answer": a}])
+        _update_windows_runner()
+        db.set_kv("ed_qcm", res.get("qcm_state"))
+
+        for st in res["students"]:
+            cid = match_child(cfg["children"], st["name"])
+            if not cid and len(res["students"]) == 1 and len(cfg["children"]) == 1:
+                cid = cfg["children"][0]["id"]
+            if not cid:
+                unmatched += 1
+                continue
+            data_by_child[cid] = {"homework": st["homework"], "schedule": st["schedule"]}
+        # enfants sans compte EcoleDirecte distinct (ex. jumeaux) : « ed_same_as »
+        for c in cfg["children"]:
+            if c["id"] not in data_by_child and c.get("ed_same_as") in data_by_child:
+                data_by_child[c["id"]] = data_by_child[c["ed_same_as"]]
+        # copie pour les prochaines vacances (privée : table sans accès depuis le site)
+        db.set_kv("ed_cache", {"saved": today.isoformat(), "children": data_by_child})
+
     written = []
     for wk in weeks:
         cur = existing.get(wk.isoformat())
@@ -268,13 +345,19 @@ def main() -> int:
         written.append(wk.isoformat())
 
     n_hw = sum(len(v["homework"]) for v in data_by_child.values())
+    n_x = sum(1 for e in extras if e["due"] >= today.isoformat())
+    if ed_ferme:
+        log(db, "ok", f"Vacances scolaires : EcoleDirecte n'est pas interrogé. Planning recalculé avec {n_hw} devoirs gardés et vos missions ajoutées, semaines {', '.join(written)}.",
+            {"ed": "ferme_vacances", "devoirs_depuis": ed_source, "missions_manuelles": n_x, "calendrier": cal_state, "jours_sans_cours": len(off)})
+        if interactive:
+            pause_console("Vacances scolaires : EcoleDirecte est fermé, ce n'est pas une panne.\nLes devoirs déjà récupérés sont gardés et vos missions ajoutées sont planifiées.")
+        return 0
     log(db, "ok", f"Synchronisation réussie : {n_hw} devoirs lus, semaines {', '.join(written)}.",
         {"students": len(res["students"]), "unmatched": unmatched, "shapes": res.get("shapes"),
          "calendrier": cal_state, "jours_sans_cours": len(off)})
     if interactive:
         pause_console(f"Synchronisation réussie : {n_hw} devoirs lus. Le planning est à jour.")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
