@@ -36,11 +36,18 @@ de l'ENT, et qu'il coche lui-même. Les parents suivent l'avancement, ajoutent c
 ## 3. Écrans de l'enfant
 
 ### 3.1 Aujourd'hui
-- **Carte d'élève** aux couleurs de l'enfant (lignes de vitesse) : insigne et grade, promotion (classe), salutation,
-  missions faites et restantes, semaines tenues manquantes pour le grade suivant, anneau des missions du jour,
-  « Ma semaine : x % (80 % pour la tenir) ». Compacte sur téléphone (insigne et grade seulement).
-- **Bande des 7 jours** pour changer de jour (pastille : vide, entamé, complet).
-- **Prochaine mission** : la première mission non faite, avec le bouton **Commencer**.
+La journée, et rien qu'elle (0.31). Dans l'ordre :
+- **Carte d'élève** aux couleurs de l'enfant : date, salutation, missions faites et restantes, grade et promotion.
+  Sur ordinateur, aussi l'anneau du jour et « Ma semaine : x % ».
+- **Bande des 7 jours**, seul endroit pour changer de jour (✓ bouclé, point aujourd'hui, rond jour passé non terminé),
+  avec **‹ ›** pour passer à la semaine d'avant ou d'après.
+- **Message du mentor non lu** (téléphone) : deux lignes, « Lire » puis « J'ai lu » (mémorisé sur l'appareil).
+- **Le chemin du jour** : toutes les étapes dans l'ordre ; la première mission non faite porte **Commencer**.
+- **Je fais le point** (à partir de 2 missions restantes, pas pour un jour à venir) : liste à cases, un seul
+  « Valider », puis une seule question « C'était comment ? » (la mission la plus difficile est proposée, modifiable).
+- **Ajouté par les parents** (missions pas encore placées par la synchro).
+- **Pour toi aujourd'hui** (téléphone), replié : vacances, épreuve, pour demain, message lu, objectif, conseil.
+- **Annuler** : bandeau de quelques secondes après une coche.
 - **Écran « mission en cours »** : consigne en grand, barre de progression, **C'est fait** (coche et passe à la suivante),
   **Plus tard** (ferme). Échap ferme aussi.
 - **Emploi du temps du jour** (repliable) : cours, salles, cours annulés barrés, bouton **Prof absent** / **Rétablir**.
@@ -49,7 +56,7 @@ de l'ENT, et qu'il coche lui-même. Les parents suivent l'avancement, ajoutent c
 - **Relire les leçons** : une pastille par matière du jour et du lendemain ; message
   « Pas de leçon à relire pour demain » si le lendemain n'a pas cours. Compte pour **une** mission.
 - **Pas de place avant le coucher** : encadré des missions qui ne rentrent pas dans la journée (voir § 5.4).
-- Colonne (ou bloc sous la prochaine mission sur téléphone) : **message du mentor** (« Pour toi » s'il vise l'enfant,
+- Colonne de droite sur ordinateur (dans « Pour toi » sur téléphone) : **message du mentor** (« Pour toi » s'il vise l'enfant,
   « Pour toute la promotion » s'il vise tous ; le plus récent des 4 derniers jours, le message personnel d'abord),
   objectif, **Pour demain** (ce qui est à rendre), **prochaine épreuve** (évaluation), **conseil du jour**
   (pendant une semaine sans cours : rappel pour garder le rythme).
@@ -62,12 +69,12 @@ de l'ENT, et qu'il coche lui-même. Les parents suivent l'avancement, ajoutent c
 - **Aide** à la première visite : « Touche le rond quand une mission est faite » (bouton Compris).
 
 ### 3.2 Ma semaine
-Un jour par ligne (anneau, horaires de cours, évaluations du jour) ; un clic ouvre le jour.
-Puis évaluations à venir et **idées pour toi** (loisirs proposés par les parents, cochables) ; l'enfant peut aussi
-**proposer une idée**, qui attend l'accord d'un parent.
-Navigation : semaine dernière, cette semaine, semaine prochaine, autres semaines.
-Depuis la 0.23 : en haut, le choix **Planning** (ci-dessus) ou **Horaires** (l'emploi du temps de la semaine, § 4
-quinquies) ; « **Épreuves à venir** » avec un compte à rebours (Auj., J-1, J-4…), les épreuves passées repliées.
+La vue d'ensemble (0.31), sans liste de jours. En haut, le choix **Vue d'ensemble** ou **Horaires** (l'emploi du temps
+de la semaine, § 4 quinquies) et **‹ ›** pour changer de semaine.
+- **En un coup d'œil** : journées bouclées, en retard, à venir ; missions faites sur le total.
+- **Épreuves à venir** avec un compte à rebours (Auj., J-1, J-4…), les épreuves passées repliées.
+- **Idées pour toi** (loisirs proposés par les parents, cochables) ; **Mes propositions** repliées (ouvertes s'il y a
+  une contre-proposition) ; l'enfant peut **proposer une idée**, qui attend l'accord d'un parent.
 
 ### 3.2 bis Équipe (0.23)
 Le **défi d'équipe** en cours (lancé par un parent : titre, précisions, date limite, récompense), une **jauge** commune

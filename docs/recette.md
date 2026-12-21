@@ -10,12 +10,13 @@ sans toucher aux vraies coches. Compter 10 minutes.
 
 ## Enfant
 - [ ] La carte d'élève a la bonne couleur de héros ; le tampon est visible.
-- [ ] Téléphone : « Prochaine mission » et **Commencer** sont visibles sans faire défiler.
+- [ ] Téléphone : **Le chemin du jour** et **Commencer** sont visibles sans faire défiler.
+- [ ] **Je fais le point** : rien n'est coché avant « Valider » ; une seule question ensuite. **Annuler** décoche.
 - [ ] **Commencer** ouvre l'écran mission ; **C'est fait** coche et passe à la suivante ; **Plus tard** et Échap ferment.
 - [ ] Cocher un rond : la coche apparaît, le compteur bouge, un message apparaît tous les 3 cochés.
 - [ ] La coche apparaît sur un **autre appareil** en moins d'une minute.
 - [ ] Les pastilles « Relire les leçons » se cochent une à une.
-- [ ] La bande des jours change de jour ; Ma semaine ouvre un jour au clic.
+- [ ] La bande des jours change de jour, ‹ › change de semaine ; Ma semaine n'a pas de liste de jours.
 - [ ] Bibliothèque : ajouter puis retirer un livre (« Retirer » puis « Confirmer ») ; Annuler referme le formulaire.
 - [ ] Aucun horaire après 21h30, coucher au plus tard 22h00 ; rien après une activité sportive le soir.
 

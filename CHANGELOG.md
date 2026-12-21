@@ -5,6 +5,24 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.31.0] – 2026-12-21
+
+Refonte UX, **étape 3 : Aujourd'hui et Ma semaine** (côté enfant). Aucun bloc SQL, rien à faire pour la synchro.
+Publiée le 21/12 sur le « go » du père, après la préversion.
+- **Aujourd'hui = la journée** : carte d'élève réduite, bande des 7 jours juste dessous avec ‹ › pour changer de
+  semaine, puis **Le chemin du jour**, visible sans faire défiler sur un téléphone.
+- « Prochaine mission » n'est plus un bloc à part : la première mission non faite porte le bouton **Commencer** dans le chemin.
+- **Je fais le point** : cocher d'un coup ce qui est déjà fait (rien n'est enregistré avant « Valider »), puis une seule
+  question « C'était comment ? » pour la mission la plus difficile.
+- **Annuler** : un bandeau reste quelques secondes après une coche.
+- **Un seul bloc « C'était comment ? »** partout ; dans la mission en grand : « C'est fait », puis la question.
+- **Pour toi aujourd'hui** (téléphone), replié : épreuve, devoirs à rendre demain, message, objectif, conseil.
+  Un message du mentor non lu reste visible (« Lire », puis « J'ai lu », mémorisé sur l'appareil).
+- Bande des 7 jours : ✓ journée bouclée, point pour aujourd'hui, rond pour un jour passé non terminé.
+- **Ma semaine = la vue d'ensemble** (onglets « Vue d'ensemble » / « Horaires ») : « En un coup d'œil » (journées bouclées,
+  missions faites sur le total), épreuves à venir, idées, « Mes propositions » repliées. La liste des jours est retirée.
+- Visites guidées « Aujourd'hui » et « Ma semaine » mises à jour.
+
 ## [0.30.1] – 2026-12-21
 
 **Correctif de la synchro** : EcoleDirecte est fermé pendant les vacances scolaires (erreur 70018 à la connexion).

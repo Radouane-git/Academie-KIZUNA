@@ -627,7 +627,6 @@ a{color:var(--childfg,var(--child))}
   .kid-hero .hsub{font-size:.92rem}
   .kid-hero .shield{width:44px;height:50px;font-size:1rem}
   .main-col{gap:14px}
-  .main-col>.kid-hero{order:0}.main-col>.nextcard,.main-col>.boom{order:1}.main-col>.m-alerts{order:2}.main-col>.dstrip{order:3}.main-col>.edt{order:4}.main-col>.pathcard{order:5}
   .m-alerts{display:flex}
   .today>.side{display:none}
   .dchip{padding:4px 2px;min-height:44px}
@@ -913,7 +912,7 @@ h2 small.cnt{display:inline;font-weight:400;color:var(--muted);font-size:.85rem;
 @media (max-width:600px){.xfilter .chip{min-height:44px}}
 .dossier-hero{position:relative;overflow:hidden}.dossier-hero>*{position:relative}.dossier-hero>.michi{position:absolute;right:18px;top:6px;font-family:var(--kanji);font-size:6.5rem;line-height:1;opacity:.14;pointer-events:none}
 @media (max-width:600px){.dossier-hero>.michi{font-size:4.5rem;right:12px}}
-@media (max-width:900px){.main-col>.dlegend{order:3}.kid-hero .badges{display:flex;margin-top:6px}.kid-hero .badges span:not(.gname){display:none}}
+@media (max-width:900px){.kid-hero .badges{display:flex;margin-top:6px}.kid-hero .badges span:not(.gname){display:none}}
 
 /* ===== 0.21.0 : présentation allégée ===== */
 .ptabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:4px;margin:4px 0 14px}
@@ -1018,12 +1017,91 @@ details.ptip>span{display:block;margin-top:6px}
 /* 0.29.0 : le bouton « Aide » prend de la place dans le bandeau ; sur téléphone, le nom du profil passe avant son rond */
 @media (max-width:430px){.pmenu summary .av{display:none}.pmenu summary{padding:4px 8px 4px 12px;gap:4px}.topbar{gap:8px 6px}.tourbtn{padding:0 8px 0 6px;gap:3px}}
 @media (max-width:360px){.tourbtn{padding:0;width:44px}.tourbtn span{display:none}}
+
+/* ===== 0.31.0 : Aujourd'hui et Ma semaine ===== */
+.daybar{display:flex;flex-direction:column;gap:4px;max-width:520px;width:100%}
+.dchip i{width:16px;height:16px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;font:700 11px/1 var(--body,sans-serif);font-style:normal;box-sizing:border-box}
+.dchip i.full{background:var(--child);color:var(--ctxt);border:0}
+.dchip i.now{background:radial-gradient(circle,var(--childfg,var(--child)) 0 4px,transparent 4.5px)}
+.dchip i.late{background:radial-gradient(circle,transparent 0 3px,var(--coral-d,#B83E25) 3.5px 5.5px,transparent 6px)}
+.wstep{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:0 2px}
+.wstep button{min-width:48px;min-height:44px;border:0;background:none;font:inherit;font-size:1.5rem;line-height:1;cursor:pointer;color:var(--childfg,var(--child));border-radius:12px}
+.wstep button:disabled{opacity:.3;cursor:default}
+.wstep span{font-size:.92rem;text-align:center}
+.narrow>.wstep{margin:0 0 12px}
+.step-go{align-self:flex-start;margin:6px 0 2px;min-height:44px;min-width:180px}
+.point-btn{width:100%;margin:0 0 12px;min-height:44px}
+.pathcard .hint{margin:0 0 12px}
+.rr-t{font-size:.95rem;margin-top:-4px}
+.askbox{margin:0 0 16px}
+.askbox .raterow{margin:0}
+.ask-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ask-pick small{width:100%;color:var(--muted);font-weight:700}
+.ask-pick .chip{min-height:44px;text-align:left}
+.ask-pick .chip[aria-pressed="true"]{background:var(--child);border-color:var(--child);color:var(--ctxt)}
+.undobar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:8;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);background:var(--ink);color:#fff;border-radius:14px;padding:4px 6px 4px 16px;font-weight:700}
+.undobar span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.undobar .undo-btn{min-height:44px;min-width:88px;border:0;background:none;color:#fff;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;flex:none}
+.pourtoi,.m-unread{display:none}
+.pourtoi{background:#fff;border:2px solid var(--line);border-radius:16px}
+.pourtoi summary{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:8px 40px 8px 16px;cursor:pointer;list-style:none;position:relative}
+.pourtoi summary::-webkit-details-marker{display:none}
+.pourtoi summary::after{content:"▸";position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.pourtoi[open] summary::after{content:"▾"}
+.pt-t{font-weight:700}
+.pt-s{font-size:.85rem;color:var(--muted)}
+.pt-body{display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}
+.pt-body .m-due{padding:10px 16px}
+.pt-body .m-due ul{margin:6px 0 0}
+.m-unread{align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-left:6px solid var(--child);border-radius:16px;padding:8px 10px 8px 14px}
+.m-unread>div{flex:1;min-width:0}
+.m-unread p{margin:0;font-size:.95rem;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.m-unread.open p{display:block}
+.m-unread .btn{flex:none;min-height:44px}
+.glance .gl-days{margin:0 0 4px}
+.glance .gl-num{margin:0 0 8px}
+.glance .gl-num b{font-family:var(--display);font-weight:800;font-size:1.15rem;display:block}
+.glance .gl-num span{color:var(--muted)}
+.glance .track{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+.glance .track i{display:block;height:100%;background:var(--child);border-radius:99px}
+.ki-mine summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.ki-mine summary::before{content:"▸"}
+.ki-mine[open] summary::before{content:"▾"}
+.point header{justify-content:flex-start}
+.pt-back{min-height:44px;font-weight:700}
+.point .fbody{text-align:left;align-items:stretch}
+.plist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer;text-align:left}
+.prow input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--child)}
+.prow.done{cursor:default;color:var(--muted);background:var(--soft)}
+.prow.done>span:first-child{width:24px;text-align:center;flex:none}
+.point footer .cta:disabled{background:var(--soft);border-color:var(--line);color:var(--muted);filter:none;cursor:default}
+@media (max-width:900px){
+ .pourtoi{display:block}.m-unread{display:flex}
+ .hide-m{display:none}
+ .kid-hero .shield.ins{width:48px;height:56px}
+ .kid-hero .badges .gname{font-size:.8rem;padding-top:2px;padding-bottom:2px}
+ .main-col{gap:10px}
+ .kid-hero{padding:12px 16px;gap:8px}
+ .kid-hero h1{font-size:1.4rem;line-height:1.2}
+ .kid-hero .hsub{margin:2px 0 0}
+ .kid-hero .over{font-size:.85rem}
+ .kid-hero .badges{margin-top:2px}
+ .daybar{max-width:none}
+ .dchip{gap:1px;padding:2px}
+ .pathcard{padding:14px 12px 2px}
+ .pathcard .pc-head{margin-bottom:10px}
+ .path .step{padding-bottom:14px}
+ .focus.point{top:0;bottom:0;max-height:100%;height:100%;border-radius:0}
+ .point footer{margin-top:auto}
+ .focus.point{display:flex;flex-direction:column}
+}
 </style>
 </head>
 <body>
 <div id="root"><p style="padding:2rem;font-family:sans-serif">Chargement de l’Académie…</p></div>
 <script src="config.js?v=0.23.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js?sri=1" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="app.js?v=0.30.0"></script>
+<script src="app.js?v=0.31.0"></script>
 </body>
 </html>

@@ -110,6 +110,12 @@ Le test de contraste passe sur les 9 couleurs.
 - Animations courtes et désactivées si le système demande « réduire les animations ».
 - Ne jamais transmettre une information par la couleur seule (toujours un mot, un chiffre ou une icône).
 
+## Aujourd'hui et Ma semaine (0.31)
+
+- Bande des 7 jours : ✓ sur fond couleur de héros (bouclé), point (aujourd'hui), rond corail foncé (jour passé non terminé) ;
+  la forme change, pas seulement la couleur.
+- Bandeau « Annuler » : bleu nuit, en haut de l'écran, quelques secondes.
+
 ## Bandeau du haut (0.19)
 
 - Pages enfants : logo, sections (pictogramme + nom), bouton de profil unique (menu), série de jours.

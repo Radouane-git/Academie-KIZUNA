@@ -53,6 +53,13 @@ Interligne 1,5. Majuscules espacées pour de courtes étiquettes seulement.
 - **Pictogrammes** : uniquement ceux de l'appli (traits bleu nuit `#0D3B45` de 2,2, aplats jaune `#FFC93C`, rose `#FF8FB1`,
   lagon `#9CC9C2`, accent corail `#FF6B4A`), jamais une icône d'une autre collection.
 
+## Aujourd'hui et Ma semaine (0.31.0)
+
+- Sur téléphone, le chemin du jour se voit sans défiler ; un seul bouton plein (« Commencer »), dans le chemin.
+- Le reste se replie (« Pour toi aujourd'hui », emploi du temps, « Mes propositions »).
+- Un seul bloc « C'était comment ? » ; une coche se rattrape par « Annuler » (bandeau bleu nuit en haut).
+- Changer de jour : la bande des 7 jours seulement ; ‹ › pour changer de semaine.
+
 ## Couleurs (règle 60-30-10)
 
 - 60 % : fond `#F6F8F8` et cartes blanches.
