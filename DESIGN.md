@@ -60,6 +60,14 @@ Interligne 1,5. Majuscules espacées pour de courtes étiquettes seulement.
 - Un seul bloc « C'était comment ? » ; une coche se rattrape par « Annuler » (bandeau bleu nuit en haut).
 - Changer de jour : la bande des 7 jours seulement ; ‹ › pour changer de semaine.
 
+## Parents → Semaine (0.32.0)
+
+- Sur téléphone, les alertes et les cartes des enfants tiennent sur le premier écran.
+- **Une ligne par sujet**, qui s'ouvre au toucher (chevron ›) : alerte, historique, points difficiles, méthodes.
+  Au-delà de 3 alertes : 3, puis « Voir les autres ».
+- La semaine se change en haut, avec ‹ ›. Les explications vont dans « Aide », pas à l'écran.
+- Seule « Synchro trop ancienne » reste ouverte, tout en haut.
+
 ## Couleurs (règle 60-30-10)
 
 - 60 % : fond `#F6F8F8` et cartes blanches.

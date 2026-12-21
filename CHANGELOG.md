@@ -5,6 +5,21 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.32.0] – 2026-12-22
+
+Refonte UX, **étape 4 : Parents → Semaine**. Aucun bloc SQL, rien à faire pour la synchro.
+Publiée le 22/12 sur le « go » du père, après la préversion.
+- Sur téléphone, les **alertes et les cartes des trois enfants tiennent sur le premier écran**.
+- **La semaine en haut**, avec ‹ › (remplace le grand bandeau « Bureau du mentor » et les boutons de semaine).
+- **Une ligne par alerte** ; détail et « Traitée » au toucher ; au-delà de 3, « Voir les autres ». L'explication
+  est passée dans « Aide ».
+- **Cartes des enfants en deux lignes** : à faire aujourd'hui, prochaine épreuve.
+- **Bilan de la semaine** remonté sous les cartes le week-end, plus bas en semaine.
+- « Points difficiles » et « Méthodes de travail » repliés en une ligne ; code parent en bas ; avertissements de
+  synchro en haut.
+- Retirés de cet écran : nombre de sceaux, liste « Autres semaines », pourcentage et missions difficiles sur les cartes.
+- Visite guidée de l'onglet Semaine mise à jour.
+
 ## [0.31.0] – 2026-12-21
 
 Refonte UX, **étape 3 : Aujourd'hui et Ma semaine** (côté enfant). Aucun bloc SQL, rien à faire pour la synchro.

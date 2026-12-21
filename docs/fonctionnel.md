@@ -98,9 +98,13 @@ donnés par les parents, kanji 努), **Mes promotions**, **Comment monter en gra
 Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#parents/retours`, `#parents/actions`) :
 
 - **Semaine** :
-  - **Bureau du mentor** (0.23) : semaine en cours, pourcentage, épreuves à 7 jours, sceaux ;
+  Depuis la 0.32.0, sur téléphone, les alertes et les cartes des trois enfants tiennent sur le premier écran
+  (hors avertissement de synchro, affiché tout en haut). Dans l'ordre :
+  - **la semaine**, avec ‹ › pour en changer : part des missions faites et épreuves à 7 jours ;
   - **À vérifier** (0.22.2) : les alertes du planning (devoir découvert trop tard, journée trop chargée, évaluation
     saisie deux fois, devoirs identiques à la semaine passée), réservées aux parents ; chiffre sur l'onglet Semaine ;
+    une ligne par alerte (« Prénom · le problème »), le détail et « Traitée » s'ouvrent au toucher ; au-delà de
+    3 alertes, les suivantes sont sous « Voir les autres » ;
     alertes passées dans « Historique » replié (3 dernières semaines). Jamais dans l'écran Conseils.
     **Alerte traitée** (0.28.0) : le bouton « Traitée » range une alerte en cours dans l'historique (« Remettre à
     vérifier » l'en ressort) ; choix partagé entre les appareils. L'alerte reste traitée tant que son titre et son
@@ -110,11 +114,14 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
     de 24 h, une alerte s'affiche en tête, avec le jour et l'heure de cette synchro et le geste à faire (PC allumé,
     « Synchro planning ») ; elle disparaît d'elle-même à la synchro réussie suivante, ne passe jamais dans
     l'historique et n'apparaît pas hors ligne. En démo : `?demo&synchro-ancienne` simule une synchro vieille de 30 h ;
-  - accès au **Bilan de la semaine**, alerte « idées à valider », rappel du code parent ;
-  - **une carte par enfant** : missions du jour, semaine, prochaine évaluation, missions notées difficiles ;
-    un clic ouvre sa journée ;
-  - **Avancement de la semaine** : tableau enfant × jour ;
-  - **Points difficiles** (missions notées 4 ou 5) et **Méthodes de travail**, chacun avec un « Conseil pour vous » replié.
+  - **une carte courte par enfant** : ce qui reste à faire aujourd'hui et la prochaine évaluation ; un clic ouvre sa
+    journée ;
+  - alerte « idées à valider » ;
+  - **Bilan de la semaine** : sous les cartes le samedi et le dimanche, plus bas en semaine ;
+  - **Avancement de la semaine** (ordinateur) : tableau enfant × jour ;
+  - **Points difficiles** (missions notées 4 ou 5) et **Méthodes de travail**, repliés en une ligne, chacun avec un
+    « Conseil pour vous » ;
+  - en bas, le code parent (le créer ou verrouiller l'espace).
 - **Enfants** (chiffre rouge = idées à valider) : **Idées proposées** (accepter / refuser, ou **Modifier** pour une contre-proposition (0.28.0) : titre, précisions,
   date et petit mot facultatif ; la version du parent vaut directement, l'enfant voit dans « Mes propositions »
   son idée d'origine, la version du mentor et le mot, sous la mention « Contre-proposition du mentor »), **Bibliothèque des
@@ -177,7 +184,7 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
 
 ## 4 quater. Bilan de la semaine (0.15)
 
-- Parents → « Bilan de la semaine » (bandeau mis en avant le samedi et le dimanche). Protégé par le code parent.
+- Parents → « Bilan de la semaine » (ligne mise en avant et remontée le samedi et le dimanche). Protégé par le code parent.
 - Par enfant : missions faites / prévues par catégorie, jours passés seulement (jusqu'à la veille en cours de
   semaine, toute la semaine le dimanche) ; les loisirs et les pauses ne comptent pas.
 - « À en parler ensemble » : au plus 4 points calculés (tampons ou régularité ≥ 85 % → féliciter ; < 70 % sur une

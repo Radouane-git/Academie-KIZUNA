@@ -1096,12 +1096,48 @@ details.ptip>span{display:block;margin-top:6px}
  .point footer{margin-top:auto}
  .focus.point{display:flex;flex-direction:column}
 }
+/* ===== 0.32.0 : Parents → Semaine, une ligne par sujet, sans ombre ===== */
+.hero.weekbar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:var(--sp-1);padding:var(--sp-2);border-radius:var(--r-m);margin:0 0 var(--sp-2);text-align:center;background-image:none}
+.weekbar h1{font-size:var(--fs-m);line-height:1.3;margin:0}
+.weekbar small{display:block;font-size:var(--fs-s)}
+.weekbar button{min-width:48px;min-height:48px;border:0;background:none;color:inherit;font:inherit;font-size:1.75rem;line-height:1;cursor:pointer;border-radius:var(--r-s)}
+.weekbar button:disabled{opacity:.35;cursor:default}
+.weekbar button:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+.alerts-card{border-radius:var(--r-m);padding:var(--sp-1) var(--sp-3);margin:0 0 var(--sp-2);border:1px solid #F3D9D2;border-left:6px solid #C62E3A;background:#FFF6F3}
+.alerts-card.calm{border-color:var(--line);background:var(--card)}
+.alerts-card h2{font-size:var(--fs);margin:var(--sp-2) 0 var(--sp-1)}
+.alerts-card.calm h2{font-size:var(--fs);margin:var(--sp-2) 0}
+.alerts-card .alist{margin:0}
+.alerts-card .alist li{padding:0}
+.alerts-card .alist li b{font-family:var(--body);font-size:var(--fs)}
+.aline>summary,.amore>summary,.ahist>summary,.pline>summary,a.pline{list-style:none;display:flex;align-items:center;gap:var(--sp-2);min-height:44px;cursor:pointer}
+.aline>summary::-webkit-details-marker,.amore>summary::-webkit-details-marker,.ahist>summary::-webkit-details-marker,.pline>summary::-webkit-details-marker{display:none}
+.al-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aline>summary>.chev,.amore>summary>.chev,.ahist>summary>.chev,.pline>summary>.chev,a.pline>.chev{font-size:1.4rem;line-height:1}
+details[open]>summary>.chev{transform:rotate(90deg)}
+.al-body{display:flex;flex-direction:column;gap:var(--sp-1);padding:0 0 var(--sp-3);font-size:var(--fs-s)}
+.alerts-card .ahist{margin:0;border-top:1px solid #F3D9D2}
+.alerts-card .amore{border-top:1px solid #F3D9D2;font-weight:700}
+.amore .alist{font-weight:400}
+.alerts-card .a-sync{display:flex;flex-direction:column;gap:2px;padding:var(--sp-2) 0}
+.kidcards{gap:var(--sp-2);margin-bottom:var(--sp-2)}
+.kidline{padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);gap:var(--sp-2);min-height:58px;width:100%;min-width:0}
+.kidline .kc-txt{gap:0}
+.kidline .kl{font-size:var(--fs)}
+.kidline .kl b{font-family:var(--body);font-size:var(--fs)}
+.kidline small{font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.palert{margin:0 0 var(--sp-2);padding:var(--sp-2) var(--sp-3)}
+.pline{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:0 var(--sp-3);margin:0 0 var(--sp-2);font-weight:700;color:var(--ink);text-decoration:none}
+a.pline{display:flex}
+.pline.bilan-cta{margin:0 0 var(--sp-2);padding:0 var(--sp-3)}
+.pline .pl-body{font-weight:400;padding:0 0 var(--sp-3)}
+.ovcard{margin:var(--sp-2) 0}
 </style>
 </head>
 <body>
 <div id="root"><p style="padding:2rem;font-family:sans-serif">Chargement de l’Académie…</p></div>
 <script src="config.js?v=0.23.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js?sri=1" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="app.js?v=0.31.0"></script>
+<script src="app.js?v=0.32.0"></script>
 </body>
 </html>
