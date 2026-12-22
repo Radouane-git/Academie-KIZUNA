@@ -94,6 +94,10 @@ async def demo(b):
         await pg.locator("[data-conf=no]").click(); await pg.wait_for_timeout(100)
         await l.click(); await pg.wait_for_timeout(650); await pg.locator("[data-conf=yes]").click(); await pg.wait_for_timeout(300)
         ok(f"{cle} : « Oui » supprime", await pg.evaluate("k=>KZT.S[k].length", cle) == n0 - 1)
+    # une ligne ouverte juste avant que l'écran se redessine reste ouverte
+    await go("parents/enfants")
+    r = await pg.evaluate("()=>{const q=()=>document.querySelector('.seals-card .lo, .xcard .lo, .team-parents .lo, details.lo');const k=q().dataset.more;q().open=true;KZT.render();return document.querySelector('[data-more=\"'+k+'\"]').open}")
+    ok("Ligne ouverte au moment où l'écran se redessine : elle reste ouverte", r)
     # brouillons
     await go("parents/actions"); await pg.locator("[data-fold=missionf]>summary").click()
     await pg.fill("#x-text", "Lire le chapitre 3"); await pg.locator("[data-mtab=list]").click(); await pg.fill("#bulk-text", "Léo"); await pg.locator("[data-mtab=one]").click(); await pg.wait_for_timeout(200)

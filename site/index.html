@@ -1132,12 +1132,74 @@ a.pline{display:flex}
 .pline.bilan-cta{margin:0 0 var(--sp-2);padding:0 var(--sp-3)}
 .pline .pl-body{font-weight:400;padding:0 0 var(--sp-3)}
 .ovcard{margin:var(--sp-2) 0}
+/* ===== 0.33.0 : ne rien perdre, ne rien effacer par erreur ===== */
+/* une ligne qui s'ouvre (listes de Parents, livres lus) : fermée, aucun bouton ; ouverte, « Supprimer » loin sous « Modifier » */
+details.xl.lo{display:block;padding:0}
+.lo>summary{list-style:none;display:flex;align-items:center;gap:var(--sp-2);min-height:48px;padding:var(--sp-1) 0;cursor:pointer}
+.lo>summary::-webkit-details-marker,.rlist>summary::-webkit-details-marker{display:none}
+.lo>summary>.chev,.rlist>summary>.chev{font-size:1.4rem;line-height:1;flex:none}
+.lo>summary .al-t small{display:block;color:var(--muted);font-size:var(--fs-s);overflow:hidden;text-overflow:ellipsis}
+.lo-body{display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-1) 0 var(--sp-3) var(--sp-3);border-left:4px solid var(--line);margin:0 0 var(--sp-2)}
+.lo-body p{margin:0;overflow-wrap:anywhere}
+.lo-body .nr-btns{display:flex;flex-direction:row;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2)}
+.lo-del{margin-top:var(--sp-5)}
+.lo-body .linkbtn.del,.book-foot .linkbtn.del{margin-left:0;padding:0 var(--sp-2) 0 0;font-size:var(--fs)}
+.cols>.card{min-width:0}
+.lo-body .nr-btns .btn{flex:0 1 auto;width:auto}
+/* confirmation */
+.conf-bg{position:fixed;inset:0;background:rgba(13,59,69,.45);z-index:40}
+.conf-box{position:fixed;z-index:41;left:50%;top:40%;width:min(400px,calc(100% - 24px));box-sizing:border-box;background:#fff;color:var(--ink);border-radius:var(--r-m);padding:var(--sp-4);font-family:var(--body);font-size:var(--fs);line-height:1.5}
+.conf-box h2{font-family:var(--display);font-size:var(--fs-m);line-height:1.3;margin:0 0 var(--sp-2)}
+.conf-box p{margin:0 0 var(--sp-2);overflow-wrap:anywhere}
+.conf-w{font-weight:700;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.conf-act{display:flex;gap:var(--sp-3);margin-top:var(--sp-4)}
+.conf-act .btn{flex:1 1 0;margin:0;font-family:inherit;font-size:var(--fs)}
+.btn.sec.conf-yes{color:#B83E25;border-color:#B83E25}
+.conf-box .btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.brk{margin-top:var(--sp-2)}
+.brk .linkbtn{min-height:44px;padding:0 var(--sp-1)}
+/* carnet et fiche */
+.rc-two .btn{flex:1 1 140px;margin:0}
+.rc-fin{min-height:44px;margin-top:var(--sp-2);font-size:var(--fs)}
+.lus h2 .cnt{font-weight:400;color:var(--muted)}
+.wtoggle.bk-tabs{display:flex}
+.bk-tabs button{flex:1}
+.rsave{position:sticky;top:0;z-index:3;margin:0 0 var(--sp-3);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-s);font-weight:700;font-size:var(--fs-s);background:#E7F4EC;color:#14532d}
+.rsave[data-st=saving]{background:var(--soft);color:var(--ink)}
+.rsave[data-st=local],.rsave[data-st=wait]{background:#FFF0D6;color:#5A3A00}
+.rsave[data-st=ko]{background:#FFF0EC;color:#8F2A15}
+.rnums{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-2);margin:0 0 var(--sp-3)}
+.rnum{min-height:44px;border:2px solid var(--line);border-radius:var(--r-s);background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:0}
+.rnum.ok{background:#E7F4EC;border-color:#9CC9C2;color:#14532d}
+.rnum[aria-pressed="true"]{background:var(--child);border-color:var(--child);color:var(--ctxt)}
+.cparts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin:0 0 var(--sp-3)}
+@media (min-width:700px){.cparts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cparts .chip{min-height:44px;margin:0;font-size:var(--fs-s)}
+.cparts .chip[aria-pressed="true"]{background:var(--child);border-color:var(--child);color:var(--ctxt)}
+.cv-part.off{display:none}
+.book-page{gap:var(--sp-3)!important}
+.book-page>*{margin-top:0!important;margin-bottom:0!important}
+.book-page>.book-foot{margin:var(--sp-5) 0!important}
+/* à l'écran, le bandeau donne déjà le titre : l'en-tête ne sert qu'à l'impression ; « Le livre » passe après la partie choisie */
+@media screen{.carnet-view .cv-head{display:none}.carnet-view{display:flex;flex-direction:column}.carnet-view .cv-part[data-k=livre]{order:2}.carnet-view h3{margin-top:var(--sp-2)}}
+.rlist>summary{list-style:none}
+.rlist>summary .chev{margin-left:auto}
+.rl-ed{background:var(--soft);border-radius:var(--r-s);padding:var(--sp-3);margin:0 0 var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-2)}
+.rl-ed .rl-del{align-self:flex-start;min-height:44px;font-size:var(--fs-s)}
+.carnet-edit .rlist>.btn{margin:0 0 var(--sp-3)}
+.sheet-view h3{scroll-margin-top:var(--sp-4)}
+.sp-go{min-height:44px;font-weight:700;color:var(--childfg,var(--child))}
+.sp-nav{margin:0 0 var(--sp-2)}
+.sp-nav .btn{flex:1 1 0;margin:0}
+.sp-all{min-height:44px}
+.book-foot{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-5);margin:var(--sp-5) 0}
+@media print{.cv-part.off{display:block!important}#conf,.undobar,.rsave{display:none!important}}
 </style>
 </head>
 <body>
 <div id="root"><p style="padding:2rem;font-family:sans-serif">Chargement de l’Académie…</p></div>
 <script src="config.js?v=0.23.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js?sri=1" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="app.js?v=0.32.0"></script>
+<script src="app.js?v=0.33.0"></script>
 </body>
 </html>

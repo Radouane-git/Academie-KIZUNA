@@ -37,7 +37,7 @@ Interligne 1,5. Majuscules espacées pour de courtes étiquettes seulement.
   texte `--ctxt` (blanc, ou bleu nuit sur les couleurs claires). Un seul par écran, ou un seul par formulaire ouvert.
 - **Secondaire** (`.btn.sec`, `.cta.sec`) : fond blanc, contour et texte de la même couleur.
 - **Discret** (`.linkbtn`) : lien souligné. « Supprimer » (`.linkbtn.del`) est toujours discret, éloigné de « Modifier »,
-  et demande une confirmation (« Confirmer la suppression »).
+  et demande la confirmation commune (voir « Ne rien perdre, ne rien effacer »).
 - Variante **corail** (`.btn.coral`, essai sur « Accepter » des idées proposées) : corail profond `#D1432A`, texte blanc
   (4,6:1). Le corail clair `#FF6B4A` avec du blanc ne passe pas (2,8:1), et avec du texte sombre il alourdit la navigation.
 - Le rouge `#C62E3A` est réservé aux sceaux. Le bouton de confirmation d'une suppression est corail foncé `#B83E25`.
@@ -67,6 +67,15 @@ Interligne 1,5. Majuscules espacées pour de courtes étiquettes seulement.
   Au-delà de 3 alertes : 3, puis « Voir les autres ».
 - La semaine se change en haut, avec ‹ ›. Les explications vont dans « Aide », pas à l'écran.
 - Seule « Synchro trop ancienne » reste ouverte, tout en haut.
+
+## Ne rien perdre, ne rien effacer (0.33.0)
+
+- Ce que l'enfant écrit se garde tout seul (« ✓ Tout est gardé ») : pas de bouton « Enregistrer » dans le carnet et la fiche.
+- Un formulaire de Parents garde un brouillon sur l'appareil ; il n'est envoyé qu'avec son bouton.
+- Une ligne fermée n'a aucun bouton ; ouverte : le détail, « Modifier », puis « Supprimer » 24 px plus bas.
+- Une action faite en un toucher se rattrape avec « Annuler » (8 secondes) ; une vraie suppression demande la confirmation
+  commune (`askDel`) : quoi, pour qui, « Garder » sous le doigt, « Oui, supprimer » à contour corail foncé.
+- Chaque écran qu'on ouvre a son adresse : le « retour » du téléphone ramène un cran en arrière.
 
 ## Couleurs (règle 60-30-10)
 

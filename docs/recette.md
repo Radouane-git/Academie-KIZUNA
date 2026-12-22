@@ -17,7 +17,8 @@ sans toucher aux vraies coches. Compter 10 minutes.
 - [ ] La coche apparaît sur un **autre appareil** en moins d'une minute.
 - [ ] Les pastilles « Relire les leçons » se cochent une à une.
 - [ ] La bande des jours change de jour, ‹ › change de semaine ; Ma semaine n'a pas de liste de jours.
-- [ ] Bibliothèque : ajouter puis retirer un livre (« Retirer » puis « Confirmer ») ; Annuler referme le formulaire.
+- [ ] Bibliothèque : ajouter puis retirer un livre (ouvrir la ligne, « Retirer ce livre », puis « Oui, retirer ») ; Annuler referme le formulaire.
+- [ ] Carnet : écrire, fermer l'appli sans rien valider, rouvrir : le texte est là. Fiche : la retrouver depuis un livre lu.
 - [ ] Aucun horaire après 21h30, coucher au plus tard 22h00 ; rien après une activité sportive le soir.
 
 ## Parents
@@ -25,7 +26,7 @@ sans toucher aux vraies coches. Compter 10 minutes.
 - [ ] Donner un tampon → visible sur la carte d'élève de l'enfant.
 - [ ] Mot du sensei → visible dans la journée de l'enfant.
 - [ ] Ajouter une mission → visible tout de suite dans « Pour demain ».
-- [ ] Parent → Enfants → Missions ajoutées : date « à faire », « En double ? » (seulement même enfant, même matière, même consigne, même jour) ; la liste « À venir » ne remonte pas toute seule ; **Modifier** (date, consigne) et
+- [ ] Parent → Enfants → Missions ajoutées : date « à faire », « En double ? » (seulement même enfant, même matière, même consigne, même jour) ; 6 lignes à venir puis « Voir les autres » ; ouvrir une ligne ; **Modifier** (date, consigne) et
   **Supprimer** (confirmation) changent tout de suite la journée de l'enfant ; les missions passées sont dans « Passées ».
 - [ ] Saisie rapide : l'aperçu reconnaît prénoms, dates et matières.
 - [ ] Emploi du temps : **Prof absent** barre le cours, **Rétablir** l'annule.
@@ -45,4 +46,4 @@ sans toucher aux vraies coches. Compter 10 minutes.
 
 ## Recette automatique
 Avant une version importante : scripts de `tests/` (mise en page sur 4 largeurs, contrastes sur les 9 couleurs de héros, clavier, 82 parcours
-en mode démo). Voir `tests/README.md`.
+en mode démo, saisie gardée et suppressions). Voir `tests/README.md`.

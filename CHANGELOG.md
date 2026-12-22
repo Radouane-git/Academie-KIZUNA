@@ -5,6 +5,28 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.33.0] – 2026-12-22
+
+Refonte UX, **étape 5 : ne rien perdre, ne rien effacer par erreur**. Aucun bloc SQL, rien à faire pour la synchro.
+Publiée le 22/12 sur le « go » du père, après la préversion.
+- **Carnet et fiche de lecture gardés tout seuls** : plus de bouton « Enregistrer », la ligne « ✓ Tout est gardé » le dit.
+  Sans réseau, la saisie reste sur l'appareil et part au retour du réseau. Deux appareils qui écrivent en même temps ne
+  s'effacent pas.
+- **Bibliothèque** : « Je lis en ce moment », puis « Mes livres lus ». Chaque livre a « Mon carnet » et « Ma fiche »,
+  dès le début de la lecture.
+- **Mon carnet** s'ouvre en lecture, avec un bouton par partie (personnages, lieux, chapitres, passages clés). Il reste
+  modifiable quand le livre est fini, et la fiche suit.
+- **Ma fiche** s'ouvre en lecture ; elle se remplit **une partie à la fois** (« 2 / 5 »).
+- Le **« retour » du téléphone** ramène au livre, puis à la bibliothèque.
+- « Retirer » une note et « J'ai fini ce livre » se rattrapent avec **« Annuler »** pendant 8 secondes.
+- **Listes de Parents** (missions, idées, sceaux, messages, défis, retours, conseils) : une ligne fermée n'a aucun bouton ;
+  ouverte, elle montre le détail, « Modifier », puis « Supprimer » plus bas.
+- **Une seule confirmation partout** : ce qui va disparaître et pour qui, « Garder » sous le doigt. Un double toucher
+  n'efface plus rien. Une suppression refusée (réseau coupé) est signalée.
+- **Brouillons** : un formulaire commencé (mission, retour, message, sceau, conseil, idée…) reste 14 jours sur l'appareil ;
+  rien n'est envoyé avant son bouton.
+- Visites guidées de la bibliothèque et de Parents mises à jour. Nouveaux tests : `tests/recette_saisie.py`.
+
 ## [0.32.0] – 2026-12-22
 
 Refonte UX, **étape 4 : Parents → Semaine**. Aucun bloc SQL, rien à faire pour la synchro.

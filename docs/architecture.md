@@ -52,6 +52,9 @@ Principes :
   Supabase et des polices ; réseau d'abord pour le site (les mises à jour passent toujours), jamais pour les données.
   L'appli enregistre une copie des données après chaque chargement (`localStorage`, clé `kizuna-snap`) et l'utilise
   si Supabase est injoignable ; les coches hors ligne vont dans `kizuna-queue`, envoyées à l'événement `online`.
+  Depuis la 0.33.0 : saisie du carnet et de la fiche pas encore envoyée dans `kizuna-lecture-<id>` (avec la dernière version
+  connue de la base, pour réunir les deux ; chaque note du carnet porte un repère `k`), et brouillons des formulaires dans
+  `kizuna-brouillons` (14 jours, effacés à la déconnexion).
 - **Sauvegarde (0.17)** : fichier `kizuna-sauvegarde-<date>.json` = `{format, version, at, settings, plans, checks,
   tables:{checks, extras, ideas, stamps, sensei_messages, books, cancellations, teacher_notes, tips}}` ; l'import
   accepte ce format et l'ancien format d'historique.

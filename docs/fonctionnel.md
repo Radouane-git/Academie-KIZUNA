@@ -126,9 +126,12 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
   date et petit mot facultatif ; la version du parent vaut directement, l'enfant voit dans « Mes propositions »
   son idée d'origine, la version du mentor et le mot, sous la mention « Contre-proposition du mentor »), **Bibliothèque des
   enfants**, **Missions ajoutées à la main** (0.22.4 : à venir et passées, filtre par enfant, date « à faire », « En double ? »
-  quand le même enfant a la même matière et la même consigne le même jour « à faire » (règle de la 0.26.2), **Modifier** sur place, **Supprimer** avec confirmation ; la journée de
+  quand le même enfant a la même matière et la même consigne le même jour « à faire » (règle de la 0.26.2), 6 lignes à venir puis « Voir les autres », **Modifier** sur place, **Supprimer** ; la journée de
   l'enfant change tout de suite, sans attendre la synchro), **Sceaux et messages du
-  mentor** (0.22.1 : Modifier ouvre le formulaire prérempli dans Actions ; Supprimer avec confirmation).
+  mentor** (0.22.1 : Modifier ouvre le formulaire prérempli dans Actions).
+  Depuis la 0.33.0, dans toutes les listes de Parents, une ligne fermée n'a aucun bouton ; ouverte, elle montre le détail,
+  « Modifier », puis « Supprimer » plus bas. La confirmation est la même partout : ce qui va disparaître, pour qui, « Garder »
+  ou « Oui, supprimer » (inactif pendant une demi-seconde, contre le double toucher).
 - **Retours et conseils** :
   - **Retours des professeurs** par enfant : les 3 plus récents, puis « Voir les autres retours » (privé / visible
     par l'enfant, objectif et suivi, message d'origine repliable ; Modifier, En faire un conseil, Supprimer) ;
@@ -200,7 +203,18 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
 - Couleurs : École ; Cours et soutien (toute activité non sportive) ; Sport (`sport: true` ou libellé sportif).
 - Les cours consécutifs de la même matière forment un seul bloc.
 
-## 4 sexies. Carnet et fiche de lecture (0.18, fiche du carnet 0.27)
+## 4 sexies. Carnet et fiche de lecture (0.18, fiche du carnet 0.27, refonte 0.33)
+
+- **Bibliothèque (0.33.0)** : « Je lis en ce moment » puis « Mes livres lus » (le plus récent d'abord, 3 puis « Voir les
+  autres »). Chaque livre a deux onglets, « Mon carnet » et « Ma fiche », dès le début de la lecture. Les deux s'ouvrent en
+  lecture ; « Modifier » ou « Compléter » ouvre l'écriture. Chaque écran a son adresse, donc le « retour » du téléphone
+  ramène au livre puis à la bibliothèque.
+- **Saisie gardée toute seule (0.33.0)** : à chaque lettre sur l'appareil, une seconde après dans la base. Sans réseau, elle
+  part plus tard. Avant l'envoi, la version de la base est relue et réunie champ par champ avec celle de l'appareil.
+- La fiche affiche ce que l'enfant a écrit et, pour les champs qu'il n'a pas touchés, ce que dit son carnet au moment où on la
+  regarde. Le carnet reste modifiable quand le livre est fini. Fiches des livres finis avant la 0.33.0 : les champs déjà
+  enregistrés ne suivent pas le carnet.
+- « Retirer » une note et « J'ai fini ce livre » : « Annuler » pendant 8 secondes. « Abandonner ce livre » : confirmation.
 
 - Bibliothèque → « Je commence un livre » : un livre en cours avec son carnet (époque, narrateur, personnages, lieux,
   résumé des chapitres, passages clés). Plusieurs livres en cours possibles ; « Abandonner ce livre » le retire.
@@ -209,8 +223,8 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
   remplis (titre et genre ; narrateur et résumé ; personnage et but ; lieux et époque ; trois raisons).
 - Les parents voient les livres en cours, le nombre de notes du carnet et l'avancement de la fiche.
 - Inspirée d'une méthode transmise par une professeure de français (reformulée).
-- **Fiche du carnet (0.27.0)** : « Lire mon carnet » (livre en cours) ou « Mon carnet » (livre fini) affiche le carnet
-  d'un livre sans boutons : en-tête (titre, auteur, « Fiche rédigée par [prénom] »), puis époque et narrateur, résumé
+- **Fiche du carnet (0.27.0)** : « Mon carnet » affiche le carnet d'un livre, une partie à la fois à l'écran,
+  en entier à l'impression : en-tête (titre, auteur, « Fiche rédigée par [prénom] »), puis époque et narrateur, résumé
   des chapitres trié par numéro, personnages, lieux, passages clés triés par page (sans numéro : ordre de saisie).
   Boutons Imprimer, Enregistrer en PDF (impression du navigateur) et Enregistrer en Word (fichier .doc fabriqué par le
   site). Un livre à la fois. Les parents passent par l'espace de l'enfant (pas de bouton dans l'espace Parent).

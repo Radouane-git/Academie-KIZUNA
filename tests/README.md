@@ -10,6 +10,7 @@ python3 tests/recette_contrastes.py           # contraste du texte (4,5:1, ou 3:
 python3 tests/recette_clavier.py              # contour visible à chaque élément atteint avec Tab
 python3 tests/recette_parcours.py             # 82 parcours : Parents → Semaine sur un écran, chemin du jour sans défiler, Annuler, Je fais le point, tuiles des Actions, A10 (saisie rapide), Commencer, cocher, livres, sceau, message du mentor, mission (ajouter, modifier, supprimer), alerte traitée, contre-proposition…
 python3 tests/recette_coches.py               # plus de 1 000 coches : une coche reste cochée après relecture (fausse base)
+python3 tests/recette_saisie.py              # ne rien perdre, ne rien effacer : saisie gardée, réseau coupé, deux appareils (fausse base), double toucher, brouillons
 python3 tests/recette_carnet.py              # fiche du carnet de lecture : ordre des chapitres et des pages, impression sans boutons, fichier Word (téléphone et ordinateur)
 ```
 
