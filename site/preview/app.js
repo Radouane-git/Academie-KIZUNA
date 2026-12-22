@@ -877,7 +877,7 @@ function readingCard(c,r){var n=rCount(r);
 function bookTabs(r,m){return '<div class="wtoggle bk-tabs noprint" role="group" aria-label="Carnet ou fiche">'+goBtn("",rPath(r,"carnet"),"Mon carnet",{rep:1,press:m==="carnet"})+goBtn("",rPath(r,"fiche"),"Ma fiche · "+sheetDone(r)+"/5",{rep:1,press:m==="fiche"})+'</div>';}
 function bookTop(c,r,sub,right){return '<div class="narrow book-page">'+banner(c,esc(sub),r.title,"",right||"");}
 function renderBook(c,r,m){
- if(m==="carnet-ecrire"&&r.status!=="fini")return renderCarnetEdit(c,r);
+ if(m==="carnet-ecrire")return renderCarnetEdit(c,r);
  var p=/^fiche-([1-5])$/.exec(m);if(p)return renderSheetEdit(c,r,+p[1]);
  return m==="fiche"?renderSheet(c,r):renderCarnet(c,r);}
 var RADD={persos:["un personnage","un autre personnage"],lieux:["un lieu","un autre lieu"],chapitres:["un chapitre","le chapitre suivant"],passages:["un passage","un autre passage"]};
@@ -939,13 +939,13 @@ function carnetBody(d,cur){var h='<header class="cv-head"><span class="kicker">C
  d.parts.forEach(function(p){h+='<div class="cv-part'+(p.k&&cur&&p.k!==cur?" off":"")+'" data-k="'+(p.k||"livre")+'"><h3>'+esc(p.h)+'</h3><dl>'+p.dl.map(function(e){return '<dt>'+esc(e[0])+'</dt><dd>'+esc(e[1]).replace(/\n/g,"<br>")+'</dd>';}).join("")+'</dl></div>';});
  if(cur&&!d.parts.some(function(p){return p.k===cur;}))h+='<p class="none noprint">Rien noté dans cette partie pour le moment.</p>';
  return h;}
-function renderCarnet(c,r){var d=carnetData(c,r),n=rNotes(r),fini=r.status==="fini",cur=(S.cPart||{})[r.id];
+function renderCarnet(c,r){var d=carnetData(c,r),cur=(S.cPart||{})[r.id];
  if(!cur){var f=RLISTS.filter(function(l){return rItems(r,l[0]).length;})[0];cur=f?f[0]:"persos";}
  var h=bookTop(c,r,"Mon carnet de lecture");
  h+='<div class="bilan-bar noprint">'+goBtn("btn sec mini","#"+c.id+"/livres","← Ma bibliothèque",{back:1})+'</div>'+bookTabs(r,"carnet");
  h+='<div class="cparts noprint" role="group" aria-label="Les parties du carnet">'+RLISTS.map(function(l){return '<button type="button" class="chip" data-cpart="'+esc(r.id)+'|'+l[0]+'" aria-pressed="'+(l[0]===cur)+'">'+(l[0]==="chapitres"?"Chapitres":l[1])+' ('+rItems(r,l[0]).length+')</button>';}).join("")+'</div>';
  h+='<section class="card carnet-view">'+carnetBody(d,d.parts.length?cur:null)+'</section>';
- if(!fini)h+='<div class="btnrow noprint">'+goBtn("btn",rPath(r,"carnet-ecrire"),rCount(r)?"Modifier mon carnet":"Remplir mon carnet")+'</div>';
+ h+='<div class="btnrow noprint">'+goBtn("btn",rPath(r,"carnet-ecrire"),rCount(r)?"Modifier mon carnet":"Remplir mon carnet")+'</div>';
  h+='<section class="card side-card noprint carnet-out"><h2>Imprimer ou enregistrer</h2><div class="btnrow"><button class="btn sec" type="button" data-act="print-carnet">Imprimer</button><button class="btn sec" type="button" data-act="print-carnet">Enregistrer en PDF</button><button class="btn sec" type="button" data-carnetword="'+esc(r.id)+'">Enregistrer en Word</button></div><p class="det">Tout le carnet est imprimé, pas seulement la partie affichée. PDF : dans la fenêtre d’impression, choisis « Enregistrer au format PDF » comme imprimante. Word : le fichier s’ouvre dans Word ou LibreOffice, et tu peux le modifier.</p>'+msgHtml("carnet")+'</section>'+bookFoot(r);
  return h+'</div>';}
 function fileSafe(s){return String(s||"").normalize("NFC").replace(/[^\p{L}\p{N} ._-]+/gu," ").replace(/\s+/g," ").trim().slice(0,80);}

@@ -46,7 +46,11 @@ async def run():
    await pg.locator(".lus .lo summary").first.click(); await pg.wait_for_timeout(200)
    ok(tag+" : livre fini → « Mon carnet » et « Ma fiche »",await pg.locator(".lus [data-rgo]:visible").count()==2)
    await pg.locator(".lus [data-rgo$='/carnet']").click(); await pg.wait_for_timeout(400)
-   ok(tag+" : livre fini → carnet sans « Modifier »",await pg.locator(".carnet-view").count()==1 and await pg.locator("[data-rgo$='/carnet-ecrire']").count()==0)
+   # 0.33.0 : un livre fini se complète encore, et sa fiche suit le carnet
+   await pg.locator("[data-rgo$='/carnet-ecrire']").click(); await pg.wait_for_timeout(300)
+   await pg.fill("[data-rk='note|epoque']","Époque ajoutée après la fin"); await pg.go_back(); await pg.wait_for_timeout(300)
+   await pg.locator(".bk-tabs [data-rgo$='/fiche']").click(); await pg.wait_for_timeout(300)
+   ok(tag+" : livre fini → carnet modifiable, la fiche suit","Époque ajoutée après la fin" in await pg.locator(".sheet-view").inner_text())
    ok(tag+" : zéro erreur JavaScript",not errs,errs)
    await ctx.close()
   await b.close()
