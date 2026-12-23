@@ -293,6 +293,10 @@ def main() -> int:
             print(f"--- Synchro {i} sur {len(toutes)}" + (" (démo)" if demo else ""))
         fdb = db.pour(f)
         if f == a_acces:
+            if any(codes) and _console_visible():
+                out, _ = _console()
+                out.write("\nAttention : le planning d'une autre famille n'a pas pu être recalculé (raison : table sync_log dans Supabase).\n")
+                out.flush()
             codes.append(synchro_famille(fdb))
             continue
         try:
@@ -360,10 +364,12 @@ def synchro_famille(db: Supa, acces_ent: bool = True, demo: bool = False) -> int
     vacances, ed_ferme = off.get(today.isoformat(), {}).get("k") == "vac", False
     res, ed_source, ed_question, ed_erreur, ed_lu_le = None, "", None, "", None
     extras = db.get("extras", f"select=*&due=gte.{start.isoformat()}")
-    try:   # table ajoutée en 0.4.0 : absente tant que le SQL n'a pas été exécuté
+    annul_ko = False
+    try:
         cancellations = db.get("cancellations", f"select=*&date=gte.{start.isoformat()}")
-    except Exception:
-        cancellations = []
+    except Exception as e:  # noqa: BLE001 : le planning se fait quand même, mais on le dit (0.37.1)
+        cancellations, annul_ko = [], True
+        print(f"Cours annulés non lus ({type(e).__name__}) : bloc SQL v0.37.1 à lancer ?")
 
     interactive = acces_ent and _console_visible()   # une seule famille pose des questions dans la fenêtre
     data_by_child, unmatched, introuvables = {}, 0, []
@@ -460,6 +466,9 @@ def synchro_famille(db: Supa, acces_ent: bool = True, demo: bool = False) -> int
             week["notes"].append([f"{nom} : introuvable dans EcoleDirecte",
                                   "Aucun élève de votre compte EcoleDirecte ne porte ce prénom : ses devoirs ne sont pas lus. "
                                   "Vérifiez le prénom dans Paramètres → Enfants."])
+        if annul_ko:
+            week["notes"].append(["Cours annulés sur le site : non pris en compte",
+                                  "La synchro n'a pas pu les lire. La personne qui gère l'Académie doit lancer le dernier bloc SQL dans Supabase."])
         for nom in sans_acces:
             week["notes"].append([f"{nom} : EcoleDirecte pas encore relié",
                                   "Ses devoirs ne sont pas lus : le PC de la synchro n'a pas vos identifiants EcoleDirecte. "

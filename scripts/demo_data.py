@@ -189,6 +189,8 @@ def remplir_0(db, today: date):
     if neuf:
         d = demo(today)
         for table, cle in TABLES_0.items():
+            if db.get(table, "select=family_id&limit=1"):
+                continue   # déjà écrit par un premier essai interrompu : ne pas répéter
             for r in d[cle] + (d["primaire"]["stamps"] if cle == "stamps" else []):
                 db.insert(table, {k: v for k, v in r.items() if k != "id"})   # la base donne ses propres identifiants
     # les réglages en dernier : si un envoi échoue avant, tout sera refait à la synchro suivante

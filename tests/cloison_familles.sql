@@ -22,14 +22,15 @@ alter table auth.users enable trigger new_account;
 select family_id as f2 from public.family_members where user_id='22222222-2222-2222-2222-222222222222' \gset
 select id as f1 from public.families where name='Famille 1' \gset
 select set_config('t.f1', :'f1', true), set_config('t.f2', :'f2', true) \g /dev/null
-create temp table avant as select 'checks' t, count(*) n from checks union all select 'extras', count(*) from extras union all select 'settings', count(*) from settings;
+-- comptes de la famille 1 seule (la famille 0 a aussi ses lignes)
+create temp table avant as select 'checks' t, count(*) n from checks where family_id=:'f1' union all select 'extras', count(*) from extras where family_id=:'f1' union all select 'settings', count(*) from settings where family_id=:'f1';
 grant select on avant to authenticated, service_role;
 -- 1. La famille 2 arrive : elle ne voit rien, dans aucune table
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
 do $$ declare t text; n bigint; begin
  foreach t in array array['settings','plans','checks','extras','sync_log','mfa_answers','private_kv','ideas','stamps','sensei_messages','books','cancellations','teacher_notes','tips','reading','challenges'] loop
-  execute format('select count(*) from public.%I', t) into n;
+  begin execute format('select count(*) from public.%I', t) into n; exception when insufficient_privilege then n:=0; end;   -- lecture refusée : encore mieux
   if n<>0 then raise exception 'FUITE : la famille 2 voit % ligne(s) de %', n, t; end if;
  end loop;
  if (select count(*) from families)<>1 then raise exception 'FUITE : families'; end if;
@@ -73,7 +74,7 @@ do $$ declare ok boolean; begin
  begin insert into plans(week_start,data) values('2027-01-04','{}'); ok:=true; exception when not_null_violation then ok:=false; end;
  if ok then raise exception 'NON BLOQUÉ : synchro sans famille'; end if;
  delete from families where id=current_setting('t.f2')::uuid;
- if (select count(*) from extras)<>(select n from avant where t='extras') then raise exception 'Effacement d''une famille : l''autre est touchée'; end if;
+ if (select count(*) from extras where family_id=current_setting('t.f1')::uuid)<>(select n from avant where t='extras') then raise exception 'Effacement d''une famille : l''autre est touchée'; end if;
 end $$;
 reset role;
 -- 8. Aucune table sans cloison ni famille (une table ajoutée plus tard et oubliée fait échouer ce test)

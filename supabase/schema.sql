@@ -429,3 +429,14 @@ revoke all on function public.code_hash(text), public.invite(text), public.new_a
 
 notify pgrst, 'reload schema';
 commit;
+
+-- ============================================================ v0.37.1 : la synchro a accès à toutes les tables
+-- Les nouveaux projets Supabase ne donnent aucun droit d'office : la clé de la synchro ne pouvait pas lire ni écrire
+-- les tables ajoutées après la v0.2.0 (d'où « Synchro en échec » pour la famille 0). Rien ne change pour les familles.
+grant all on all tables in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+-- Famille 0 : on retire ce que l'essai interrompu avait commencé à écrire (données fictives), la synchro refera tout
+delete from public.extras x using public.families f where f.id = x.family_id and f.demo
+  and not exists (select 1 from public.settings s where s.family_id = f.id and s.key = 'famille');
+delete from public.ideas x using public.families f where f.id = x.family_id and f.demo
+  and not exists (select 1 from public.settings s where s.family_id = f.id and s.key = 'famille');

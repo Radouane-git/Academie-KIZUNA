@@ -5,6 +5,16 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.37.1] – 2026-12-23
+
+Correctif de la synchro. **Un bloc SQL** (« v0.37.1 », fin de `supabase/schema.sql`). Rien ne change à l'écran.
+- Corrigé : la famille 0 (démonstration) restait vide, « Synchro en échec ». La clé de la synchro n'avait pas accès aux tables ajoutées
+  après la 0.2.0 : les nouveaux projets Supabase ne donnent plus ces droits d'office.
+- Corrigé, même cause : les cours marqués « Prof absent » sur le site n'étaient pas lus par la synchro, sans que rien ne le dise.
+  Si cela se reproduit, une alerte le signale dans « À vérifier ».
+- La fenêtre du PC prévient si le planning d'une autre famille n'a pas pu être recalculé.
+- La base d'essai des tests n'accorde plus aucun droit d'office, comme le vrai Supabase.
+
 ## [0.37.0] – 2026-12-23
 
 **Plusieurs familles dans la même appli, chacune chez elle.** **Un bloc SQL** (« v0.37.0 », fin de `supabase/schema.sql`), après avoir

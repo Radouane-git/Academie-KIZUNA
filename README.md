@@ -28,7 +28,7 @@ Un planning du soir pour les enfants (collège, lycée), qui se remplit tout seu
 1. Créer un compte sur [supabase.com](https://supabase.com), puis **New project** (région Europe).
 2. **SQL Editor** → **New query** → coller tout `supabase/schema.sql` → **Run**.
 3. **Authentication** → **Sign In / Providers** : activer **Allow new users to sign up**, désactiver **Confirm email** et les connexions
-   anonymes ; mot de passe de 8 caractères au moins. La base refuse toute inscription sans code d'invitation (étape 2 d'abord).
+   anonymes. La base refuse toute inscription sans code d'invitation (étape 2 d'abord).
 4. **SQL Editor** → `select public.invite('Famille 1');` : noter le code, il servira à l'étape 3 ci-dessous.
 5. **Project Settings** → **API Keys** : noter la clé **Publishable** (`sb_publishable_…`) et la clé **Secret**
    (`sb_secret_…`, elle n'ira que sur le PC). L'adresse du projet est dans **Data API**.
