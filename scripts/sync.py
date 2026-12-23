@@ -16,8 +16,10 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import sys
 import traceback
+import unicodedata
 from datetime import date, timedelta
 
 import requests
@@ -118,7 +120,42 @@ def pause_console(text: str):
         pass
 
 
+def _mots(t: str) -> str:
+    """« Zoé-Lou MARTIN » -> « zoe lou martin » (sans accents, en minuscules, un espace entre les mots)."""
+    t = "".join(c for c in unicodedata.normalize("NFD", t or "") if not unicodedata.combining(c)).lower()
+    return " ".join(re.findall(r"[a-z0-9]+", t))
+
+
+def utilise_ent(child: dict) -> bool:
+    """L'enfant a-t-il ses devoirs dans EcoleDirecte ? (source absente = EcoleDirecte, comme avant la 0.35)"""
+    return not child.get("archived") and child.get("source") != "aucun"
+
+
+def enfants_lus(children: list[dict]) -> list[dict]:
+    """Comptes à lire : les enfants affichés qui ont EcoleDirecte, et ceux dont le compte sert à un frère ou une sœur
+    (« ed_same_as »), même archivés."""
+    besoin = {c.get("ed_same_as") for c in children if utilise_ent(c)}
+    return [c for c in children if utilise_ent(c) or c["id"] in besoin]
+
+
+def donnees_par_enfant(children: list[dict], lus: dict) -> dict:
+    """Devoirs et cours de chaque enfant affiché : les siens, sinon ceux du frère ou de la sœur de la même classe.
+    Archivé ou sans EcoleDirecte : rien."""
+    out = {}
+    for c in children:
+        if utilise_ent(c):
+            d = lus.get(c["id"]) or lus.get(c.get("ed_same_as"))
+            if d:
+                out[c["id"]] = d
+    return out
+
+
 def match_child(children: list[dict], ed_name: str) -> str | None:
+    # d'abord le prénom entier (« Ana » ne doit pas prendre le compte d'« Anaïs »), puis la recherche d'origine
+    mots = f" {_mots(ed_name)} "
+    exact = [c["id"] for c in children if _mots(c.get("ed_name") or c["name"]) and f" {_mots(c.get('ed_name') or c['name'])} " in mots]
+    if len(exact) == 1:
+        return exact[0]
     n = (ed_name or "").lower()
     for c in children:
         key = (c.get("ed_name") or c["name"]).lower()
@@ -207,6 +244,12 @@ def main() -> int:
         log(db, "error", "Réglages « famille » absents : importez l’historique ou les réglages depuis la page.")
         return 1
 
+    # 0.35 : enfants archivés (rien n'est effacé, la synchro les ignore) et enfants sans EcoleDirecte (missions à la main)
+    famille = [dict(c, _rang=i) for i, c in enumerate(cfg["children"])]
+    actifs = [c for c in famille if not c.get("archived")]
+    a_lire = enfants_lus(famille)
+    cfg = dict(cfg, children=actifs)
+
     monday = today - timedelta(days=today.weekday())
     # semaine en cours + suivante ; le week-end, une semaine de plus (la « prochaine » vue depuis lundi)
     weeks = [monday + timedelta(days=7 * k) for k in range(3 if today.weekday() >= 5 else 2)]
@@ -246,23 +289,30 @@ def main() -> int:
         cancellations = []
 
     interactive = _console_visible()
-    data_by_child, unmatched = {}, 0
-    if ed_ferme:
+    data_by_child, unmatched, introuvables = {}, 0, []
+    if not a_lire:
+        _update_windows_runner()
+        print("Aucun enfant n'utilise EcoleDirecte : pas de connexion, seules les missions ajoutées sont planifiées.")
+    elif ed_ferme:
         # copie des devoirs de la dernière synchro réussie ; à défaut (première fois), relecture des plannings déjà enregistrés
         cache = db.kv("ed_cache")
         if cache and cache.get("children"):
             data_by_child = cache["children"]
             ed_source = "copie du " + str(cache.get("saved", "?"))
         else:
-            data_by_child = devoirs_depuis_planning(cfg, existing, extras)
+            data_by_child = devoirs_depuis_planning(dict(cfg, children=a_lire), existing, extras)
             db.set_kv("ed_cache", {"saved": today.isoformat(), "reconstruit": True, "children": data_by_child})
             ed_source = "planning enregistré"
         print(f"Vacances scolaires : EcoleDirecte n'est pas interrogé ({ed_source}).")
     else:
+        autres = [c for c in famille if c not in a_lire]   # archivés, ou sans EcoleDirecte : leur compte n'est pas ouvert
+
+        def ignorer(nom: str) -> bool:
+            return not match_child(a_lire, nom) and bool(match_child(autres, nom))
         try:
             res = asyncio.run(ed_fetch.fetch(
                 os.environ["ED_USERNAME"].strip(), os.environ["ED_PASSWORD"].strip("\r\n"), start.isoformat(), end.isoformat(),
-                answers, db.kv("ed_device"), db.kv("ed_qcm"), ask=ask_console if interactive else None))
+                answers, db.kv("ed_device"), db.kv("ed_qcm"), ask=ask_console if interactive else None, ignorer=ignorer))
         except ed_fetch.NeedMFA as e:
             log(db, "mfa", "EcoleDirecte pose une question de sécurité : sur le PC, double-cliquez sur « Synchro planning » et répondez dans la fenêtre.",
                 {"question": e.question, "choices": e.choices})
@@ -288,19 +338,24 @@ def main() -> int:
         db.set_kv("ed_qcm", res.get("qcm_state"))
 
         for st in res["students"]:
-            cid = match_child(cfg["children"], st["name"])
-            if not cid and len(res["students"]) == 1 and len(cfg["children"]) == 1:
-                cid = cfg["children"][0]["id"]
+            cid = match_child(a_lire, st["name"])
+            if ignorer(st["name"]):
+                continue   # pas une anomalie
+            if not cid and len(res["students"]) == 1 and len(famille) == 1:
+                cid = a_lire[0]["id"]
             if not cid:
                 unmatched += 1
                 continue
             data_by_child[cid] = {"homework": st["homework"], "schedule": st["schedule"]}
         # enfants sans compte EcoleDirecte distinct (ex. jumeaux) : « ed_same_as »
-        for c in cfg["children"]:
+        for c in a_lire:
             if c["id"] not in data_by_child and c.get("ed_same_as") in data_by_child:
                 data_by_child[c["id"]] = data_by_child[c["ed_same_as"]]
+        introuvables = [c["name"] for c in actifs if utilise_ent(c) and c["id"] not in data_by_child]
         # copie pour les prochaines vacances (privée : table sans accès depuis le site)
         db.set_kv("ed_cache", {"saved": today.isoformat(), "children": data_by_child})
+
+    data_by_child = donnees_par_enfant(famille, data_by_child)
 
     written = []
     for wk in weeks:
@@ -310,6 +365,10 @@ def main() -> int:
                                   prev_week=prev and prev["data"], today=today,
                                   frozen=cur and cur["data"], cancellations=cancellations, off=off)
         week["calendrier"] = cal_info
+        for nom in introuvables:
+            week["notes"].append([f"{nom} : introuvable dans EcoleDirecte",
+                                  "Aucun élève de votre compte EcoleDirecte ne porte ce prénom : ses devoirs ne sont pas lus. "
+                                  "Vérifiez le prénom dans Paramètres → Enfants."])
         if cal_state == "absent":
             week["notes"].append(["Calendrier des vacances indisponible",
                                   "Le site officiel du calendrier scolaire n’a pas répondu et aucune copie n’est encore enregistrée : "
@@ -340,12 +399,23 @@ def main() -> int:
             db.upsert("plans", [{"week_start": wk.isoformat(), "data": data, "source": cur["source"]}])
             written.append(f"{wk.isoformat()} (verrouillée)")
             continue
+        # enfant archivé : ce qui était déjà enregistré pour lui reste tel quel
+        for c in famille:
+            old = cur and (cur["data"].get("children") or {}).get(c["id"])
+            if c.get("archived") and old:
+                week["children"].setdefault(c["id"], old)
         week["generated_at"] = today.isoformat()
         db.upsert("plans", [{"week_start": wk.isoformat(), "data": week, "source": "auto"}])
         written.append(wk.isoformat())
 
     n_hw = sum(len(v["homework"]) for v in data_by_child.values())
     n_x = sum(1 for e in extras if e["due"] >= today.isoformat())
+    if not a_lire:
+        log(db, "ok", f"Planning recalculé avec vos missions ajoutées (aucun enfant n'utilise EcoleDirecte), semaines {', '.join(written)}.",
+            {"ed": "aucun", "missions_manuelles": n_x, "calendrier": cal_state, "jours_sans_cours": len(off)})
+        if interactive:
+            pause_console("Le planning est à jour avec vos missions ajoutées. Aucun enfant n'utilise EcoleDirecte.")
+        return 0
     if ed_ferme:
         log(db, "ok", f"Vacances scolaires : EcoleDirecte n'est pas interrogé. Planning recalculé avec {n_hw} devoirs gardés et vos missions ajoutées, semaines {', '.join(written)}.",
             {"ed": "ferme_vacances", "devoirs_depuis": ed_source, "missions_manuelles": n_x, "calendrier": cal_state, "jours_sans_cours": len(off)})

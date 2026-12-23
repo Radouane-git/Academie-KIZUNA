@@ -105,6 +105,12 @@ idées `idea|<uuid>` ; objectif tenu dans la semaine `goal|<id du retour>|<lundi
 Évolution du schéma : chaque version qui ajoute une table ajoute un bloc à la fin de `schema.sql`
 (idempotent : `create table if not exists`, `drop policy if exists`) à exécuter dans le SQL Editor.
 
+Un enfant dans `settings.famille.children` (0.35) : `id` (créé d'après le prénom, ne change plus), `name`, `meta` (« 13 ans · 4e »),
+`level` (`college` / `lycee`), `bedtime`, `bedtime_sport`, `theme`, `activities`, `ed_same_as` (même classe qu'un autre enfant), et :
+`source` (`"aucun"` = pas d'ENT ; absente = EcoleDirecte), `school_fallback` (heures d'école sans ENT, `{"1": ["8h30", "16h30"]}`,
+1 = lundi), `added` (date d'ajout), `archived` (date d'archivage), `away` (périodes d'archivage passées, pour les défis d'équipe).
+Aucun enfant n'est jamais retiré de la liste par le site : sa place sert aux couleurs par défaut et aux corvées.
+
 ### 2.4 Format commun d'une semaine (`plans.data`)
 ```json
 {

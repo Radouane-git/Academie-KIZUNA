@@ -361,12 +361,16 @@ def students_of(data: dict) -> list[dict]:
 
 
 async def fetch(username: str, password: str, start: str, end: str,
-                known_answers: dict[str, str], device_state: dict | None, qcm_state: dict | None, ask=None) -> dict:
-    """Retourne {students:[{name,id,homework,schedule}], device_state, qcm_state, shapes, answered}."""
+                known_answers: dict[str, str], device_state: dict | None, qcm_state: dict | None, ask=None, ignorer=None) -> dict:
+    """Retourne {students:[{name,id,homework,schedule}], device_state, qcm_state, shapes, answered}.
+    ignorer(nom) : vrai pour un élève à ne pas lire (archivé, ou sans EcoleDirecte dans l'Académie) ; un ancien compte
+    en erreur ne peut donc pas bloquer les autres (0.35)."""
     cli = EDClient()
     data = cli.login(username, password, known_answers, device_state, ask=ask)
     result, shapes = [], {}
     for st in students_of(data):
+        if ignorer and ignorer(st["name"]):
+            continue
         hw_raw = cli.homework(st["id"])
         try:
             sch_raw = cli.schedule(st["id"], start, end)

@@ -18,7 +18,7 @@ de l'ENT, et qu'il coche lui-même. Les parents suivent l'avancement, ajoutent c
 |---|---|---|
 | Enfant | carte sur l'accueil, pastille ou menu avatar | voit et coche sa journée, sa semaine, ses livres, son parcours (grade, sceaux) |
 | Parents | « Parents » | suit les enfants, donne des tampons, écrit le mot du sensei, ajoute des missions, propose des idées |
-| Paramètres | roue dentée | une ligne par rubrique avec son état : code parent, couleurs de héros, vacances et activités, météo, installation, sauvegarde (et remise), réglages avancés (JSON) |
+| Paramètres | roue dentée | une ligne par rubrique avec son état : enfants (0.35), code parent, couleurs de héros, vacances et activités, météo, installation, sauvegarde (et remise), réglages avancés (JSON) |
 
 - Un seul **mot de passe familial** ouvre l'appli (demandé une fois par appareil).
 - L'appli s'ouvre sur l'**accueil** « Qui ouvre l'Académie ? » : une carte par enfant (couleur, insigne et grade, missions du jour).
@@ -26,7 +26,7 @@ de l'ENT, et qu'il coche lui-même. Les parents suivent l'avancement, ajoutent c
   la journée en cours ; au changement de date, l'appli restée ouverte se recharge seule (0.22.2).
 - Adresses : `#accueil`, `#<enfant>`, `#<enfant>/semaine`, `#<enfant>/livres`, `#<enfant>/parcours` (anciennes adresses
   `/tampons` et `/dossier` redirigées), `#<enfant>/equipe` (0.23), `#parents`,
-  `#parametres` (une rubrique : `#parametres/couleurs`, `/code`, `/vacances`, `/meteo`, `/appareil`, `/sauvegarde`, `/avance`, 0.34), `#conseils`.
+  `#parametres` (une rubrique : `#parametres/enfants` (0.35), `/couleurs`, `/code`, `/vacances`, `/meteo`, `/appareil`, `/sauvegarde`, `/avance`, 0.34), `#conseils`.
 - Sections de l'enfant (0.23) : Aujourd'hui, Ma semaine (planning ou horaires), Équipe, Bibliothèque, Mon parcours ;
   l'ancienne adresse `#<enfant>/edt` ouvre Ma semaine sur les horaires.
 - Ordinateur : sections en haut, profils en pastilles à droite. Téléphone : sections en barre du bas,
@@ -82,6 +82,8 @@ Le **défi d'équipe** en cours (lancé par un parent : titre, précisions, date
 (« 2 sur 3 ont fait leur part ») et la liste des élèves ; chacun coche « **J'ai fait ma part** » (enregistré dans
 `checks` sous l'identifiant `chal|<défi>|<enfant>`). Quand tous ont coché, le défi est réussi : **sceau 絆** pour
 l'équipe, gardé dans « Sceaux de l'équipe ». Pas de classement entre enfants.
+Depuis la 0.35, l'équipe d'un défi est celle de son époque : un enfant ajouté après le lancement commence au défi suivant,
+un enfant archivé n'est plus attendu pour le défi en cours, et un défi passé garde son résultat.
 
 ### 3.3 Bibliothèque
 Livres terminés (titre, auteur, pages, date), total de livres et de pages, bouton **J'ai fini un livre**
@@ -352,7 +354,19 @@ Ombre, Brasier, Émeraude, Éclair. Détails dans [charte-graphique.md](charte-g
 - **Sauvegarde** : date de la dernière affichée ; rappel d'une ligne dans Parents → Semaine au-delà de 3 mois.
   Remettre un fichier : résumé, puis « Ne rien changer » ou « Oui, remettre ». Le code parent n'est jamais repris du fichier.
 
+## 7 ter. Enfants (0.35)
+
+- **Ajouter** en 3 étapes : prénom et classe (6e à Tle, le primaire viendra plus tard) ; source des devoirs ; coucher (22h00 au plus
+  tard) et couleur. La classe donne le niveau du planning : collège ou lycée.
+- **Source** : EcoleDirecte (le prénom doit être celui du compte des parents), avec « même classe qu'un frère ou une sœur » si besoin ;
+  ou aucune : missions ajoutées par les parents, et heures d'école indiquées jour par jour. Jamais de mot de passe sur le site.
+- **Modifier** : prénom, classe, devoirs, coucher (soirs d'école, soirs de sport tardif), couleur. Classe, devoirs et coucher agissent
+  à la synchro suivante. Deux enfants ne peuvent pas porter le même prénom.
+- **Archiver** : l'enfant disparaît des menus, des écrans et du planning à venir ; tout ce qui est enregistré est gardé.
+  « Remettre » le fait revenir. Il reste toujours au moins un enfant.
+- Les activités et le sport d'un nouvel enfant se règlent encore dans « Réglages (avancé) ».
+
 ## 8. Hors périmètre (pour l'instant)
 
-Ajouter un enfant depuis le site, choisir Pronote comme source, notes de l'ENT, bilan du dimanche :
+L'univers du primaire (CP à CM2), choisir Pronote comme source, notes de l'ENT, bilan du dimanche :
 voir [feuille-de-route.md](feuille-de-route.md).

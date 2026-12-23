@@ -88,6 +88,14 @@ Interligne 1,5. Majuscules espacées pour de courtes étiquettes seulement.
 - Écrire beaucoup de données d'un coup : d'abord un résumé, puis une confirmation.
 - Exception voulue : le bouton du haut dans Paramètres montre l'icône seule (son nom reste lu par les lecteurs d'écran).
 
+## Ajouter en plusieurs étapes (0.35.0)
+
+- 3 étapes au plus, une question par carte ; « Étape 2 sur 3 » et trois traits jaunes `#FFE58A` dans le bandeau.
+- Un seul bouton plein en bas (« Suivant », puis « Ajouter Zoé »), gris tant qu'il manque une réponse. Résumé avant d'ajouter.
+- Ce qui n'existe pas encore est montré en pointillés avec « bientôt », jamais caché ni touchable.
+- Un choix entre plusieurs sources : une carte par choix, rond à gauche, une phrase dessous.
+- Après une étape, un double toucher n'appuie jamais sur l'écran suivant.
+
 ## Couleurs (règle 60-30-10)
 
 - 60 % : fond `#F6F8F8` et cartes blanches.

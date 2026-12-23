@@ -2,8 +2,9 @@
 
 ## Plus tard : ajouter un enfant et choisir sa source (EcoleDirecte ou Pronote)
 
-Pas encore développé. Objectif : qu'une famille puisse ajouter un enfant depuis le site et brancher
-son compte EcoleDirecte **ou** Pronote, sans toucher au code.
+Fait en 0.35.0 : ajouter, modifier et archiver un enfant depuis Paramètres (EcoleDirecte, ou aucune source), de la 6e à la terminale.
+Reste à faire : l'univers du primaire (CP à CM2), puis Pronote. Objectif : brancher un compte EcoleDirecte **ou** Pronote,
+sans toucher au code.
 
 ### Principe : des « connecteurs » interchangeables
 

@@ -331,6 +331,7 @@ def build_week(cfg: dict, monday: date, data_by_child: dict, extras: list[dict],
     names = {c["id"]: c["name"] for c in cfg["children"]}
     for ci, child in enumerate(cfg["children"]):
         cid = child["id"]
+        ci = child.get("_rang", ci)   # place dans la famille : archiver un enfant ne change pas les corvées des autres (0.35)
         child = dict(child, sibling_name=names.get(child.get("sibling")))
         data = data_by_child.get(cid, {"homework": [], "schedule": []})
         same = {cid, child.get("ed_same_as")} | {c["id"] for c in cfg["children"] if c.get("ed_same_as") == cid}

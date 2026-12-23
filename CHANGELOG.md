@@ -5,6 +5,24 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.35.0] – 2026-12-23
+
+**Ajouter un enfant depuis l'appli** (6e à terminale). Aucun bloc SQL.
+Publiée le 23/12 sur le « go » du père, après la préversion.
+- **Paramètres → Enfants** : la liste des enfants, et « Ajouter un enfant » en 3 étapes (prénom et classe, où sont ses devoirs,
+  coucher et couleur). Les réponses restent sur l'appareil si on s'arrête en route. Le primaire et Pronote sont affichés « bientôt ».
+- **Sans EcoleDirecte** : on ajoute les missions à la main, et on indique ses heures d'école, jour par jour, pour qu'aucun
+  devoir ne soit placé pendant l'école.
+- **Modifier un enfant** : prénom, classe, source des devoirs, coucher, couleur. Gardé tout seul, avec « Annuler » (le prénom a un bouton).
+- **Archiver** au lieu de supprimer : le profil disparaît du menu et la synchro l'ignore ; livres, sceaux et parcours sont gardés,
+  et on peut le remettre.
+- **Défis d'équipe** : un défi réussi reste acquis quand la famille change. Un nouvel enfant participe à partir du défi suivant.
+- **Synchro** : un enfant archivé ou sans EcoleDirecte n'est pas lu et ne bloque jamais les autres ; un compte partagé par deux
+  enfants de la même classe reste lu si l'un des deux est archivé ; un prénom introuvable dans EcoleDirecte donne une alerte
+  « À vérifier ». Le planning des enfants déjà présents ne change pas.
+- Paramètres : les titres des champs passent à 16 px, comme le reste de la charte.
+- Visite guidée « Enfants ». Nouveaux tests : `tests/recette_enfants.py`, `tests/simulation_enfants.py`.
+
 ## [0.34.0] – 2026-12-23
 
 Refonte UX, **étape 6 : écrans secondaires** (Mon parcours, Conseils, Paramètres). Aucun bloc SQL, rien à faire pour la synchro.
