@@ -1134,8 +1134,6 @@ details.xl.lo{display:block;padding:0}
 .rc-two .btn{flex:1 1 140px;margin:0}
 .rc-fin{min-height:44px;margin-top:var(--sp-2);font-size:var(--fs)}
 .lus h2 .cnt{font-weight:400;color:var(--muted)}
-.wtoggle.bk-tabs{display:flex}
-.bk-tabs button{flex:1}
 .rsave{position:sticky;top:0;z-index:3;margin:0 0 var(--sp-3);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-s);font-weight:700;font-size:var(--fs-s);background:#E7F4EC;color:#14532d}
 .rsave[data-st=saving]{background:var(--soft);color:var(--ink)}
 .rsave[data-st=local],.rsave[data-st=wait]{background:#FFF0D6;color:#5A3A00}
@@ -1289,12 +1287,20 @@ details.xl.lo{display:block;padding:0}
 .settings .card.kok{background:#EAF6EF;border-color:#BFE0CC}
 .settings .card.kok p,.settings .card>p:last-child{margin-bottom:0}
 .waitc{margin-bottom:var(--sp-3)}
+/* ===== 0.35.1 : onglets et jours sur toute la largeur ===== */
+.wtoggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.wtoggle button{min-width:0;padding:0 var(--sp-1);text-align:center}
+.daybar,.dstrip{max-width:none}
+@media (min-width:901px){
+ .daybar{background:var(--card);border:2px solid var(--line);border-radius:var(--r-m);padding:var(--sp-2);gap:var(--sp-2)}
+ .daybar .wstep{border:0;border-top:1px solid var(--line);border-radius:0;padding:var(--sp-1) 0 0;background:none}
+}
 </style>
 </head>
 <body>
 <div id="root"><p style="padding:2rem;font-family:sans-serif">Chargement de l’Académie…</p></div>
 <script src="config.js?v=0.23.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js?sri=1" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="app.js?v=0.35.0"></script>
+<script src="app.js?v=0.35.1"></script>
 </body>
 </html>

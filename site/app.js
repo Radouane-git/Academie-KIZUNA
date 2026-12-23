@@ -156,7 +156,7 @@ function loadAll(){
   return fetch("demo.json").then(function(r){return r.json();}).then(function(d){
    S.fam=d.settings.famille;S.plans=d.plans.sort(function(a,b){return a.week_start<b.week_start?-1:1;});
    try{S.done=JSON.parse(lsGet("planning-demo-done")||"{}");}catch(e){S.done={};}try{S.diff=JSON.parse(lsGet("planning-demo-diff")||"{}");}catch(e){S.diff={};}try{S.meth=JSON.parse(lsGet("planning-demo-meth")||"{}");}catch(e){S.meth={};}
-   S.sync=d.sync;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancellations||[];S.notes=d.teacher_notes||[];S.tips=d.tips||[];S.reading=d.reading||[];S.extras=d.extras||[];S.challenges=d.challenges||[];S.syncOk=/[?&]synchro-ancienne\b/.test(location.search)?{ran_at:new Date(Date.now()-30*3600e3).toISOString(),status:"ok"}:null;demoExtras();rLoad();start();
+   S.sync=/[?&]ed-ferme\b/.test(location.search)?{status:"ok",ran_at:TODAY+"T07:02:00",details:{ed:"ferme_vacances",ed_erreur:"EDError",devoirs_lus_le:addDays(TODAY,-4)}}:d.sync;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancellations||[];S.notes=d.teacher_notes||[];S.tips=d.tips||[];S.reading=d.reading||[];S.extras=d.extras||[];S.challenges=d.challenges||[];S.syncOk=/[?&]synchro-ancienne\b/.test(location.search)?{ran_at:new Date(Date.now()-30*3600e3).toISOString(),status:"ok"}:null;demoExtras();rLoad();start();
   });
  }
  return Promise.all([
@@ -506,11 +506,14 @@ function renderLogin(err){
   });
  });
 }
+/* 0.35.1 : un jour de vacances, la synchro a essayé EcoleDirecte sans succès : le planning est à jour, mais pas les devoirs */
+function edFail(){var s=S.sync;return !!(s&&s.status==="ok"&&s.details&&s.details.ed_erreur);}
 function syncLine(){
  var s=S.sync;if(!s)return '<span class="status"><i></i>Pas encore de synchronisation</span>';
  var when=s.ran_at?new Date(s.ran_at).toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"}):"";
  var cls=s.status==="ok"?"ok":"bad";
- var txt=s.status==="ok"?"EcoleDirecte à jour · "+when:s.status==="mfa"?"EcoleDirecte attend une réponse":"Synchro en échec · "+when;
+ if(edFail())cls="";
+ var txt=edFail()?"EcoleDirecte n’a pas répondu · "+when:s.status==="ok"?"EcoleDirecte à jour · "+when:s.status==="mfa"?"EcoleDirecte attend une réponse":"Synchro en échec · "+when;
  return '<span class="status '+cls+'"><i></i>'+esc(txt)+(DEMO?' · <b>démo</b>':'')+(!DEMO?' · <button class="linkbtn" data-act="logout">Se déconnecter</button>':'')+'</span>';
 }
 function curSection(){var h=(location.hash||"").replace("#","").split("/");if(h[1]==="tampons"||h[1]==="dossier")return "parcours";if(h[1]==="edt"){S.weekMode="horaires";return "semaine";}return ["semaine","equipe","livres","parcours"].indexOf(h[1])>=0?h[1]:"jour";}
@@ -1359,7 +1362,9 @@ function alertHead(a){var i=a.t.indexOf(" : ");if(i<0)return [a.t,""];var who=a.
 function alertItem(a){var hd=alertHead(a),k="al-"+a.k;
  return '<li><details class="aline" data-more="'+esc(k)+'"'+(S.open&&S.open[k]?" open":"")+'><summary><span class="al-t"><b>'+esc(hd[0])+'</b>'+(hd[1]?' · '+esc(hd[1]):'')+'</span><span class="chev" aria-hidden="true">›</span></summary><div class="al-body"><span>'+esc(a.x)+'</span>'+alertAct(a)+'</div></details></li>';}
 function moreBox(k,cls,sum,body){return '<details class="'+cls+'" data-more="'+k+'"'+(S.open&&S.open[k]?" open":"")+'><summary><span class="al-t">'+sum+'</span><span class="chev" aria-hidden="true">›</span></summary>'+body+'</details>';}
-function renderSyncAlert(){var st=syncStale();return st?'<section class="alerts-card syncbox"><div class="a-sync"><b>'+esc(st.t)+'</b><span>'+esc(st.x)+'</span></div></section>':"";}
+function edAlert(){if(!edFail()||S.offline)return null;var s=S.sync,l=s.details.devoirs_lus_le,d=new Date(s.ran_at);
+ return {t:"EcoleDirecte n’a pas répondu",x:"La connexion n’a pas fonctionné ("+JOURS[d.getDay()]+" à "+d.getHours()+"h"+("0"+d.getMinutes()).slice(-2)+"). Regardez directement dans l’appli EcoleDirecte s’il y a de nouveaux devoirs"+(l?" (dernière lecture : "+fmtDate(l,{day:"numeric",month:"long"})+")":"")+"."};}
+function renderSyncAlert(){var st=syncStale()||edAlert();return st?'<section class="alerts-card syncbox"><div class="a-sync"><b>'+esc(st.t)+'</b><span>'+esc(st.x)+'</span></div></section>':"";}
 function renderAlerts(){var al=planAlerts(),now=al.now.filter(function(a){return !a.sync;});
  var h='<section class="alerts-card'+(now.length?"":" calm")+'"><h2>'+(now.length?'À vérifier <small class="cnt">('+now.length+')</small>':'Aucune alerte en cours')+'</h2>';
  if(now.length)h+='<ul class="alist">'+now.slice(0,3).map(alertItem).join("")+'</ul>';
@@ -1418,7 +1423,7 @@ function renderParents(noFam){
   var evc=0;children().forEach(function(c){evc+=evalsFor(c.id).filter(function(e){return e[0]>=TODAY&&dDiff(e[0],TODAY)<=7;}).length;});
   h+=renderSyncAlert();
   if(S.sync&&S.sync.status==="mfa"&&S.sync.details)h+='<div class="card warn"><h2>Question de sécurité EcoleDirecte</h2><p>Double-cliquez sur « Synchro planning » sur le PC : la question s’affiche dans la fenêtre, tapez le numéro de la bonne réponse.</p></div>';
-  else if(S.sync&&S.sync.status==="error")h+='<div class="card warn"><h2>La dernière synchronisation a échoué</h2><p>'+esc(S.sync.message||"")+'</p></div>';
+  else if(S.sync&&S.sync.status==="error")h+='<div class="card warn"><h2>La dernière synchronisation a échoué</h2><p>'+esc(S.sync.message||"")+'</p><p>Regardez les devoirs directement dans l’appli EcoleDirecte, puis relancez « Synchro planning ».</p></div>';
   h+=weekBar(plan,tp,pct(tot)+' % fait · '+evc+' épreuve'+(evc>1?"s":"")+' à 7 jours');
   h+=renderAlerts();
   h+='<div class="kidcards">'+children().map(kidLine).join("")+'</div>';
@@ -1747,7 +1752,7 @@ function kidAdd(step){
  return h+'<section class="card kok"><h2>'+esc(n)+', '+esc(d.k)+'</h2><p>Devoirs : '+(d.src==="aucun"?"ajoutés à la main":"EcoleDirecte"+(o?", même classe que "+esc(o.name):""))+'<br>Coucher : '+esc(kdBed(d).replace("h"," h "))+'<br>Couleur : '+esc(kdTheme(d))+'</p></section>'+next("add","Ajouter "+n);}
 function kidDone(id){
  var c=child(id);if(!c){var d=kdGet();return kTop(kPath(),"Enfants","Pas encore ajouté")+'<section class="card"><p>'+(kdName(d)?esc(kdName(d))+" n’a pas pu être enregistré. Vos réponses sont gardées : réessayez dans un moment.":"Ce profil n’existe pas.")+'</p></section>'+(kdOk(d)?goBtn("btn kadd",kPath("ajout/3"),"Réessayer",{rep:1}):"");}
- var o=offOf(TODAY),vac=o&&o.k==="vac",ed=kidSrc(c)==="ed",x=ed?(vac?"EcoleDirecte est fermé pendant les vacances. Ses devoirs arriveront à la première synchro après la rentrée.":"Sur le PC de la maison, double-cliquez sur « Synchro planning ». Ses devoirs arrivent juste après."):"Ajoutez ses missions dans Parents → Actions → Mission. Elles entrent dans son planning à la prochaine synchro.";
+ var o=offOf(TODAY),vac=o&&o.k==="vac",ed=kidSrc(c)==="ed",x=ed?(vac?"Pendant les vacances, EcoleDirecte est parfois fermé. La synchro essaie matin et soir : ses devoirs arrivent dès qu’il est ouvert, au plus tard à la rentrée.":"Sur le PC de la maison, double-cliquez sur « Synchro planning ». Ses devoirs arrivent juste après."):"Ajoutez ses missions dans Parents → Actions → Mission. Elles entrent dans son planning à la prochaine synchro.";
  return kTop(kPath(),"Enfants",c.name+" rejoint l’Académie")+sstHtml("enfants")+'<section class="card kok"><h2>✓ Son espace est prêt</h2><p>Il est déjà dans le menu, en haut de l’écran.</p></section><section class="card"><h2>'+(ed&&vac?"Bon à savoir":"Il reste une chose à faire")+'</h2><p>'+x+'</p>'+(currentChallenge()?'<p>'+esc(c.name)+' participera au prochain défi d’équipe, pas à celui en cours.</p>':'')+'</section><button type="button" class="btn kadd" data-view="'+esc(c.id)+'">Ouvrir l’espace de '+esc(c.name)+'</button>'+goBtn("btn sec",kPath("ajout"),"Ajouter un autre enfant",{rep:1});}
 function kidsHtml(){var r=kRoute(),c;
  if(r[0]==="ajout")return kidAdd(r[1]==="2"?2:r[1]==="3"?3:1);

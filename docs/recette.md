@@ -47,5 +47,5 @@ sans toucher aux vraies coches. Compter 10 minutes.
 - [ ] Rien de coupé ni de superposé sur un petit téléphone (largeur 360 px), bandeau compris, dans Paramètres aussi.
 
 ## Recette automatique
-Avant une version importante : scripts de `tests/` (mise en page sur 4 largeurs, contrastes sur les 9 couleurs de héros, clavier, 82 parcours
+Avant une version importante : scripts de `tests/` (mise en page sur 4 largeurs, contrastes sur les 9 couleurs de héros, clavier, 85 parcours
 en mode démo, saisie gardée et suppressions, écrans secondaires, ajout et archivage d'un enfant). Voir `tests/README.md`.

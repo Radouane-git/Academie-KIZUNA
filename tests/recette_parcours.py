@@ -317,6 +317,12 @@ async def run():
     ok("Synchro trop ancienne : présente, mais sans bouton « Traitée »", await pg.locator(".alerts-card .a-sync").count()==1 and await pg.locator(".alerts-card .a-sync button").count()==0)
     await go("leo")
     ok("Synchro trop ancienne : invisible côté enfant", "Synchro trop ancienne" not in await pg.inner_text("#root"))
+    # 0.35.1 : vacances, EcoleDirecte essayé sans succès : dit aux parents, avec le conseil de regarder l'appli
+    await pg.goto(U.replace("?demo","?demo&ed-ferme")+"#parents"); await pg.wait_for_timeout(1500)
+    st=await txt(".alerts-card .a-sync"); pied=await txt(".foot .status")
+    ok("EcoleDirecte sans réponse : dit en haut de Parents, avec quoi faire", "n’a pas répondu" in st and "directement dans l’appli EcoleDirecte" in st and "dernière lecture" in st, st[:80])
+    ok("EcoleDirecte sans réponse : le pied de page ne dit plus « à jour »", "n’a pas répondu" in pied and "à jour" not in pied, pied)
+    await go("leo"); ok("EcoleDirecte sans réponse : pas d'alerte dans la journée de l'enfant", await pg.locator(".a-sync").count()==0)
     ok("Aucune erreur JavaScript", not errs, errs[:3])
     await b.close()
 asyncio.run(run())

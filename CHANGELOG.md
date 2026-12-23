@@ -5,6 +5,17 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.35.1] – 2026-12-23
+
+Correctif, demandé par le père. Aucun bloc SQL. Publié le 23/12 sur son « go », après la préversion.
+- **EcoleDirecte pendant les vacances** : la synchro ne s'y connectait plus du tout un jour de vacances (depuis la 0.30.1), donc
+  les nouveaux devoirs n'arrivaient pas même quand il était ouvert. Elle essaie maintenant **une fois à chaque synchro**.
+  Ouvert : les nouveaux devoirs sont lus. Fermé, ou réponse vide : les devoirs connus et les missions ajoutées sont gardés.
+- **Si la connexion échoue, c'est dit** : dans la fenêtre du PC, en haut de Parents → Semaine et en bas de page, avec le conseil
+  de regarder directement dans l'appli EcoleDirecte et la date de la dernière lecture.
+- **Ma semaine** : « Vue d'ensemble » et « Horaires » de même largeur, texte centré, alignés sur le titre.
+- **Aujourd'hui sur ordinateur** : les 7 jours prennent toute la largeur, avec « Cette semaine » dans le même cadre.
+
 ## [0.35.0] – 2026-12-23
 
 **Ajouter un enfant depuis l'appli** (6e à terminale). Aucun bloc SQL.
