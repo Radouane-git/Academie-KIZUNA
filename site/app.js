@@ -160,7 +160,7 @@ function flash(k,text,err){S.msg[k]={t:text,e:!!err};render();setTimeout(functio
 function loadAll(){
  if(DEMO){
   return fetch("demo.json").then(function(r){return r.json();}).then(function(d){
-   d=oriShift(d);S.fam=d.settings.famille;S.plans=d.plans.sort(function(a,b){return a.week_start<b.week_start?-1:1;});
+   d=oriShift(d);if(S.demoVide)return;S.fam=d.settings.famille;S.plans=d.plans.sort(function(a,b){return a.week_start<b.week_start?-1:1;});
    try{S.done=JSON.parse(lsGet("planning-demo-done")||"{}");}catch(e){S.done={};}try{S.diff=JSON.parse(lsGet("planning-demo-diff")||"{}");}catch(e){S.diff={};}try{S.meth=JSON.parse(lsGet("planning-demo-meth")||"{}");}catch(e){S.meth={};}
    S.sync=/[?&]ed-ferme\b/.test(location.search)?{status:"ok",ran_at:TODAY+"T07:02:00",details:{ed:"ferme_vacances",ed_erreur:"EDError",devoirs_lus_le:addDays(TODAY,-4)}}:d.sync;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancellations||[];S.notes=d.teacher_notes||[];S.tips=d.tips||[];S.reading=d.reading||[];S.extras=d.extras||[];S.challenges=d.challenges||[];oriDemo(d);S.syncOk=/[?&]synchro-ancienne\b/.test(location.search)?{ran_at:new Date(Date.now()-30*3600e3).toISOString(),status:"ok"}:null;demoExtras();rLoad();start();
   });
@@ -197,7 +197,11 @@ function loadAll(){
   S.fam=set.famille||null;S.lock=set.parent_lock||null;S.lastBk=(set.derniere_sauvegarde&&set.derniere_sauvegarde.at)||null;S.plans=r[1].data||[];
   readChecks(r[2].data);
   S.extras=r[3].data||[];S.sync=r[4].data[0]||null;
-  S.offline=null;
+  S.offline=null;S.vide=false;
+  if(!S.fam){return sb.rpc("current_family").then(function(q){   /* réglages absents : famille toute neuve, ou compte sans famille ? */
+   if(!q.error&&!q.data){noFamily();return;}
+   if(!q.error){S.vide=true;S.fam={children:[]};}
+   start();});}
   flushQueue().then(function(n){if(n>0)refreshChecks();});
   start();saveSnap();
  });
@@ -501,18 +505,77 @@ function senseiFor(cid){var m=S.sensei.filter(function(x){return x.child===cid||
 
 /* --- écrans --- */
 function renderError(t){root.innerHTML='<div class="login"><div class="card"><h2>Problème</h2><p>'+esc(t)+'</p></div></div>';}
-function renderLogin(err){
- root.innerHTML='<div class="login"><form class="card f login-card" id="login">'+logo(84)+'<div class="brand-big"><span>ACADÉMIE</span><b>KIZUNA</b></div><p class="tagline">Devoirs, missions et organisation</p><label for="pw">Mot de passe familial<input id="pw" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Entrer à l’Académie</button>'+(err?'<p class="msg err">'+esc(err)+'</p>':'')+'</form></div>';
+/* 0.37.0 : une famille = un identifiant et un mot de passe. L'identifiant devient l'adresse du compte (identifiant@FAMILY_DOMAIN) ;
+   une vraie adresse e-mail marche aussi. La base ne rend ensuite que les données de cette famille (règles d'accès de schema.sql). */
+var FKEY="kizuna-famille";
+function famMail(x){x=String(x||"").trim().toLowerCase();return x.indexOf("@")>0?x:famId(x)+"@"+CFG.FAMILY_DOMAIN;}
+function renderLogin(err,typed){
+ var id=typed!=null?typed:lsGet(FKEY)||"";
+ root.innerHTML='<div class="login"><form class="card f login-card" id="login">'+logo(84)+'<div class="brand-big"><span>ACADÉMIE</span><b>KIZUNA</b></div><p class="tagline">Devoirs, missions et organisation</p><label for="fid">Quelle famille ?<input id="fid" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Identifiant de la famille" required value="'+esc(id)+'"></label><label for="pw">Mot de passe familial<input id="pw" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Entrer à l’Académie</button>'+(err?'<p class="msg err" role="alert">'+esc(err)+'</p>':'')+'<p class="login-new">Première fois ? <button type="button" class="linkbtn" id="to-new">Créer mon identifiant</button></p></form></div>';
+ if(err)document.getElementById("pw").focus();
+ document.getElementById("to-new").addEventListener("click",function(){renderSignup();});
  document.getElementById("login").addEventListener("submit",function(e){
-  e.preventDefault();
-  sb.auth.signInWithPassword({email:CFG.FAMILY_EMAIL,password:document.getElementById("pw").value}).then(function(r){
-   if(!r.error){loadAll();return;}
+  e.preventDefault();var b=e.target.querySelector("button"),v=document.getElementById("fid").value.trim();if(b.disabled)return;b.disabled=true;
+  if(DEMO){demoVide();return;}
+  sb.auth.signInWithPassword({email:famMail(v),password:document.getElementById("pw").value}).then(function(r){
+   if(!r.error){famIn(v);return;}
    var m=String(r.error.message||"");
-   if(/invalid login credentials/i.test(m))renderLogin("Mot de passe incorrect.");
-   else renderLogin("Connexion impossible : "+m);
+   /* un seul message : ne pas dire si l'identifiant existe */
+   if(/invalid login credentials|invalid format|validate email/i.test(m))renderLogin("Identifiant ou mot de passe incorrect.",v);
+   else renderLogin(netErr(m)?"Pas de réseau : réessayez dans un moment.":"Connexion impossible : "+m,v);
   });
  });
 }
+/* Créer son compte : un code d'invitation (une seule fois, 14 jours), un identifiant et un mot de passe choisis par la famille.
+   Le code est vérifié par la base au moment de créer le compte (new_account dans schema.sql), pas ici. Lien direct : #invitation=CODE */
+function famId(x){return fold(x).trim().replace(/[^a-z0-9.@]+/g,"-").replace(/^[-.]+|[-.]+$/g,"");}
+function renderSignup(err,v){
+ v=v||{code:(/^#invitation=([\w-]+)$/.exec(location.hash)||[])[1]||"",id:""};
+ var pwf=function(id,l,h){return '<label for="'+id+'">'+l+'<input id="'+id+'" type="password" autocomplete="new-password" minlength="8" required>'+(h?'<small>'+h+'</small>':'')+'</label>';};
+ root.innerHTML='<div class="login"><form class="card f login-card" id="signup">'+logo(64)+'<h1 class="login-h">Créer mon identifiant</h1><label for="sc">Code d’invitation<input id="sc" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-1234-EF56" required value="'+esc(v.code)+'"></label><label for="fid">Quelle famille ?<input id="fid" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Votre nom de famille" required value="'+esc(v.id)+'"><small>Ce sera votre identifiant, le même pour toute la famille.</small></label>'+pwf("np","Mot de passe familial","8 caractères au moins. Trois mots au hasard, c’est solide et facile à retenir.")+pwf("np2","Le même, encore une fois")+'<button class="btn" type="submit">Créer mon identifiant</button>'+(err?'<p class="msg err" role="alert">'+err+'</p>':'')+'<p class="login-new"><button type="button" class="linkbtn" id="to-old">J’ai déjà un identifiant</button></p></form></div>';
+ var el=function(i){return document.getElementById(i);};
+ if(err){el(v.f||"np").focus();if(v.f==="fid")el("fid").select();}
+ el("to-old").addEventListener("click",function(){renderLogin();});
+ el("signup").addEventListener("submit",function(e){
+  e.preventDefault();var b=e.target.querySelector("[type=submit]");if(b.disabled)return;
+  var d={code:el("sc").value.trim(),id:famId(el("fid").value)},p=el("np").value,no=function(t,f){d.f=f;renderSignup(t,d);if(f!=="np")["np","np2"].forEach(function(x){document.getElementById(x).value=p;});};
+  if(d.id.length<3){no("Choisissez un identifiant d’au moins 3 lettres.","fid");return;}
+  if(p!==el("np2").value){no("Les deux mots de passe sont différents.","np");return;}
+  b.disabled=true;
+  if(DEMO){if(d.id==="martin")no(famTaken(d),"fid");else demoVide();return;}
+  sb.auth.signUp({email:famMail(d.id),password:p,options:{data:{invitation:d.code}}}).then(function(r){
+   if(!r.error&&r.data&&r.data.session){try{history.replaceState(null,"",location.pathname+location.search);}catch(x){}famIn(d.id);return;}
+   var m=r.error?String(r.error.message||""):"";
+   if(!r.error)no("Compte créé, mais Supabase attend une confirmation par e-mail : la personne qui gère l’Académie doit retirer ce réglage.","fid");
+   else if(/already (been )?registered|already exists/i.test(m))no(famTaken(d),"fid");
+   else if(/database error/i.test(m))no("Ce code d’invitation est faux, expiré ou déjà utilisé.","sc");
+   else if(/password/i.test(m))no("Ce mot de passe est trop simple : choisissez-en un plus long.","np");
+   else no(netErr(m)?"Pas de réseau : réessayez dans un moment.":"Création impossible : "+esc(m),"fid");
+  });
+ });
+}
+/* Identifiant déjà pris : on propose le même avec une lettre en plus, déjà rempli ; une autre lettre si elle est prise aussi */
+var FALT={};
+function famTaken(d){var id=d.id,b=FALT.last===id?FALT.base:id,u=FALT.base===b?FALT.used:"",l="abcdefghjkmnpqrstuvwxyz".split("").filter(function(x){return u.indexOf(x)<0;}),x=l[Math.floor(Math.random()*l.length)]||"a";
+ FALT={base:b,used:u+x,last:b+"-"+x};d.id=FALT.last;return "« "+esc(id)+" » est déjà pris. Nous vous proposons « "+esc(d.id)+" » : gardez-le ou choisissez-en un autre.";}
+/* Connecté : à quelle famille est ce compte ? Deux comptes de la même famille partagent ce que l'appareil garde. */
+function famIn(id){lsSet(FKEY,id);sb.rpc("current_family").then(function(q){if(!q.error&&q.data)famOwn(q.data);loadAll();});}
+/* Ce que l'appareil garde (copie hors ligne, coches en attente, brouillons, code parent) appartient à une famille.
+   Quand une autre famille se connecte ici, on le met de côté à son nom, et on ressort ce qui était à elle. */
+var OWN="kizuna-chez",OWN_RE=/^kizuna-(snap$|queue$|unlock$|view$|brouillons$|meteo$|lecture-|msg-lu-|retours-lus-)/;
+function lsKeys(){var o=[];try{for(var i=0;i<localStorage.length;i++)o.push(localStorage.key(i));}catch(e){}return o;}
+function famMove(re,from,to){lsKeys().forEach(function(k){if(k.indexOf(from)!==0||!re.test(k.slice(from.length)))return;var v=lsGet(k),n=to+k.slice(from.length);lsSet(n,v);if(lsGet(n)===v)lsDel(k);});}
+function famOwn(uid){var o=lsGet(OWN);if(o===uid)return;
+ if(o){famMove(OWN_RE,"","@"+o+"|");ssSet("kizuna-unlock",null);ssSet("planning-day",null);}
+ famMove(OWN_RE,"@"+uid+"|","");lsSet(OWN,uid);}
+/* Se déconnecter : plus de planning lisible hors ligne ; les coches pas encore parties sont gardées pour le retour */
+function famOut(){lsDel(SNAP);lsDel(BRK);ssSet("kizuna-unlock",null);lsDel("kizuna-unlock");ssSet("planning-day",null);}
+function noFamily(){root.innerHTML='<div class="login"><div class="card login-card"><h2>Ce compte n’a pas encore de famille</h2><p>La personne qui gère l’Académie doit terminer sa création.</p><button class="btn" type="button" data-act="logout">Se déconnecter</button></div></div>';}
+/* Famille qui vient d'arriver : aucun enfant, aucun réglage */
+function demoVide(){S.fam={children:[]};S.vide=true;S.plans=[];S.done={};S.sync=null;S.demoVide=true;start();}
+function renderVide(){
+ return '<section class="hero set-hero" style="background-color:#3A4250;color:#fff"><h1>Bienvenue à l’Académie</h1></section><section class="card"><h2>Commencez par votre enfant</h2><p>Son prénom, sa classe, ses soirées : trois étapes, environ deux minutes. Son espace est prêt juste après.</p>'+goBtn("btn kadd",kPath("ajout"),"Ajouter mon premier enfant")+'</section>'
+  +'<details class="pline" data-more="bk-imp"'+(S.imp||S.msg.import||(S.open&&S.open["bk-imp"])?" open":"")+'><summary><span class="al-t">Remettre une sauvegarde</span><span class="chev" aria-hidden="true">›</span></summary><div class="pl-body f">'+importHtml()+'</div></details>';}
 /* 0.35.1 : un jour de vacances, la synchro a essayé EcoleDirecte sans succès : le planning est à jour, mais pas les devoirs */
 function edFail(){var s=S.sync;return !!(s&&s.status==="ok"&&s.details&&s.details.ed_erreur);}
 function syncLine(){
@@ -520,7 +583,7 @@ function syncLine(){
  var when=s.ran_at?new Date(s.ran_at).toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"}):"";
  var cls=s.status==="ok"?"ok":"bad";
  if(edFail())cls="";
- var txt=edFail()?"EcoleDirecte n’a pas répondu · "+when:s.status==="ok"?"EcoleDirecte à jour · "+when:s.status==="mfa"?"EcoleDirecte attend une réponse":"Synchro en échec · "+when;
+ var txt=edFail()?"EcoleDirecte n’a pas répondu · "+when:s.status==="ok"&&s.details&&s.details.ed==="aucun"?(s.details.demo?"Données fictives":"Planning à jour")+" · "+when:s.status==="ok"?"EcoleDirecte à jour · "+when:s.status==="mfa"?"EcoleDirecte attend une réponse":"Synchro en échec · "+when;
  return '<span class="status '+cls+'"><i></i>'+esc(txt)+(DEMO?' · <b>démo</b>':'')+(!DEMO?' · <button class="linkbtn" data-act="logout">Se déconnecter</button>':'')+'</span>';
 }
 function curSection(){var h=(location.hash||"").replace("#","").split("/");if(isOri(child(h[0])))return h[1]==="semaine"||h[1]==="collection"?h[1]:"jour";if(h[1]==="tampons"||h[1]==="dossier")return "parcours";if(h[1]==="edt"){S.weekMode="horaires";return "semaine";}return ["semaine","equipe","livres","parcours"].indexOf(h[1])>=0?h[1]:"jour";}
@@ -538,7 +601,7 @@ function codeInput(id,lab,ac){return '<label for="'+id+'">'+lab+'<input id="'+id
 function renderLock(v){var wait=S.lockUntil&&Date.now()<S.lockUntil;
  var h='<div class="lockwrap"><section class="card lockcard"><span class="lk-ico">'+LOCK_SVG+'</span><h1>Parents</h1><p>'+(v==="parametres"?"Les Paramètres sont protégés":"L’espace Parents est protégé")+' par le code parent.</p>';
  h+='<form class="f" id="unlockf">'+codeInput("u-code","Code parent","off")+'<label class="chkline"><input type="checkbox" id="u-keep"> Rester déverrouillé sur cet appareil (seulement le téléphone ou l’ordinateur des parents)</label><button class="btn" type="submit"'+(wait?" disabled":"")+'>Ouvrir</button>'+(wait?'<p class="msg err">Trop d’essais. Réessayez dans 30 secondes.</p>':msgHtml("unlock"))+'</form>';
- h+='<details class="lockhelp"><summary>Code oublié ?</summary><p>Dans Supabase, ouvrez <b>SQL Editor</b> et lancez&nbsp;: <code>delete from settings where key = \'parent_lock\';</code> Le code est alors retiré&nbsp;: créez-en un nouveau dans Paramètres.</p></details>';
+ h+='<details class="lockhelp"><summary>Code oublié ?</summary><p>Demandez à la personne qui gère l’Académie de le retirer pour votre famille. Vous pourrez ensuite en créer un nouveau dans Paramètres.</p></details>';
  h+='<p><a class="linkbtn" href="#accueil">Retour à l’accueil</a></p></section></div>';
  return h;}
 function lockForm(){var on=lockOn();
@@ -1100,7 +1163,7 @@ function tourPlace(){var t=S.tour;if(!t)return;var o=document.getElementById("to
  var below=top+h+12,above=top-12-ph,y;
  if(below+ph<window.innerHeight-8)y=below;else if(above>8)y=above;else y=Math.max(8,window.innerHeight-ph-(window.innerWidth<=900?96:16));
  var x=Math.min(Math.max(12,r.left+r.width/2-pw/2),window.innerWidth-pw-12);pop.style.top=y+"px";pop.style.left=x+"px";}
-function tourAuto(){if(S.tour||S.focus||!S.fam)return;var k=tourKey();var v=curView();if((v==="parents"||v==="parametres")&&!unlocked())return;if(!TOURS[k]||lsGet("kizuna-tour-"+k))return;setTimeout(function(){if(!S.tour&&tourKey()===k)tourStart(k,true);},700);}
+function tourAuto(){if(S.tour||S.focus||!S.fam||!allKids().length)return;var k=tourKey();var v=curView();if((v==="parents"||v==="parametres")&&!unlocked())return;if(!TOURS[k]||lsGet("kizuna-tour-"+k))return;setTimeout(function(){if(!S.tour&&tourKey()===k)tourStart(k,true);},700);}
 function weekNum(){var d=new Date(TODAY+"T12:00:00");var j=new Date(d.getFullYear(),0,1);return Math.floor((d-j)/604800000);}
 function tipForm(){
  var t=S.editTip?S.tips.filter(function(x){return String(x.id)===String(S.editTip);})[0]||{}:(S.tipDraft||{});
@@ -1131,6 +1194,7 @@ function render(){
  var h='<div class="wrap'+(c?" kid":"")+(ori?" ori":"")+'" style="--child:'+t.bg+';--acc:'+t.acc+';--accfg:'+shieldFg(t)+';--childfg:'+childFg(t)+';--ctxt:'+t.txt+'">';
  h+=topbar(v);
  h+=offBar();
+ if(!allKids().length){root.innerHTML=h+(S.msg.global?'<p class="msg'+(S.msg.global.e?" err":"")+'" role="status">'+esc(S.msg.global.t)+'</p>':'')+'<div class="narrow settings">'+(v==="parametres"&&/^(ajout|pret)$/.test(kRoute()[0]||"")?kidsHtml():renderVide())+'</div>'+footer()+'</div>';bindForms();return;}
  if(S.msg.global)h+='<p class="msg'+(S.msg.global.e?" err":"")+'" role="status">'+esc(S.msg.global.t)+'</p>';
  if(ori)h+=renderOri(c,curSection());
  else if(c){var sec=curSection();
@@ -1597,9 +1661,9 @@ function famSet(k,fn,undo){
  if(!FAMQ.length)FAMSRV=jcopy(S.fam);
  FAMQ.push({k:k,fn:fn});S.fam=famLocal();sstShow(k,"saving");famRun();return true;}
 function famRun(){if(FAMRUN||!FAMQ.length)return;FAMRUN=true;var q=FAMQ[0];
- sb.from("settings").select("*").eq("key","famille").then(function(r){if(r.error)throw r.error;if(!r.data||!r.data[0])throw new Error("réglages introuvables");
-  var v=jcopy(r.data[0].value);q.fn(v);return sb.from("settings").upsert({key:"famille",value:v,updated_at:new Date().toISOString()}).then(function(w){if(w.error)throw w.error;return v;});
- }).then(function(v){FAMRUN=false;FAMSRV=v;FAMQ.shift();S.fam=famLocal();if(FAMQ.length)famRun();else{sstShow(q.k,"ok");saveSnap();}},
+ sb.from("settings").select("*").eq("key","famille").then(function(r){if(r.error)throw r.error;if((!r.data||!r.data[0])&&!S.vide)throw new Error("réglages introuvables");
+  var v=r.data&&r.data[0]?jcopy(r.data[0].value):{children:[]};q.fn(v);return sb.from("settings").upsert({key:"famille",value:v,updated_at:new Date().toISOString()}).then(function(w){if(w.error)throw w.error;return v;});
+ }).then(function(v){FAMRUN=false;S.vide=false;FAMSRV=v;FAMQ.shift();S.fam=famLocal();if(FAMQ.length)famRun();else{sstShow(q.k,"ok");saveSnap();}},
  function(){FAMRUN=false;FAMQ=[];S.fam=FAMSRV;S.sUndo=null;
   if(setKey()===q.k){sstShow(q.k,"ko");softRender();}else{S.msg.global={t:"Un réglage n’a pas été enregistré. Refaites-le quand le réseau sera revenu.",e:true};softRender();}});}
 var SST={idle:"Chaque choix est gardé tout seul.",saving:"Enregistrement…",ok:"✓ C’est gardé",off:"Pas de réseau : rien n’a été changé.",ko:"Pas enregistré : réessayez dans un moment."};
@@ -1658,12 +1722,12 @@ function impRead(file){file.text().then(function(txt){var d;try{d=JSON.parse(txt
   delete S.msg.import;S.imp={d:d,name:file.name,sum:sum};render();var b=document.querySelector('[data-imp="no"]');if(b){b.focus({preventScroll:true});b.closest(".impsum").scrollIntoView({block:"center"});}},function(){flash("import","Fichier illisible : rien n’a été changé.",true);});}
 function impWrite(){var im=S.imp;if(!im||im.busy)return;var d=im.d;
  if(DEMO){S.imp=null;flash("import","Mode démo : rien n’a été écrit.",true);return;}
- im.busy=true;render();var jobs=[],tb=d.tables||{},ids=Object.keys(d.checks||{});
+ im.busy=true;render();var sansFam=function(x){var o={};for(var k in x)if(k!=="family_id")o[k]=x[k];return o;};var jobs=[],tb=d.tables||{},ids=Object.keys(d.checks||{});
  /* ni le code parent (un ancien code oublié fermerait l'espace), ni la date de la dernière sauvegarde */
  if(d.settings)Object.keys(d.settings).forEach(function(k){if(k!=="parent_lock"&&k!=="derniere_sauvegarde")jobs.push(sb.from("settings").upsert({key:k,value:d.settings[k]}));});
- if(d.plans&&d.plans.length)jobs.push(sb.from("plans").upsert(d.plans));
+ if(d.plans&&d.plans.length)jobs.push(sb.from("plans").upsert(d.plans.map(sansFam)));
  if(!(tb.checks&&tb.checks.length))for(var i=0;i<ids.length;i+=400)jobs.push(sb.from("checks").upsert(ids.slice(i,i+400).map(function(id){return {id:id,done:true};})));
- Object.keys(tb).forEach(function(t){if(BK_TABLES.indexOf(t)<0)return;var rows=tb[t]||[];for(var j=0;j<rows.length;j+=400)jobs.push(sb.from(t).upsert(rows.slice(j,j+400)));});
+ Object.keys(tb).forEach(function(t){if(BK_TABLES.indexOf(t)<0)return;var rows=tb[t]||[];for(var j=0;j<rows.length;j+=400)jobs.push(sb.from(t).upsert(rows.slice(j,j+400).map(sansFam)));});
  Promise.all(jobs).then(function(rs){S.imp=null;var bad=rs.filter(function(r){return r.error;})[0];if(bad)flash("import","Une partie n’a pas pu être remise : "+bad.error.message,true);else{flash("import","Sauvegarde remise.");loadAll();}},function(e){S.imp=null;flash("import","Une partie n’a pas pu être remise : "+e.message,true);});}
 function settingsClick(t){var x;
  if((x=t.getAttribute("data-th"))){var p=x.split("|"),c=child(p[0]),old=p[0]==="__parents"?(S.fam||{}).parents_theme:c&&c.theme;if(p[1]===themeName(c||null))return true;famSet(setKey()||"couleurs",themeSet(p[0],p[1]),themeSet(p[0],old));reFocus('[data-th="'+x+'"]');return true;}
@@ -2344,7 +2408,7 @@ root.addEventListener("click",function(e){
  if(t.getAttribute("data-act")==="hint-ok"){lsSet("kizuna-hint-check","1");render();return;}
  if(t.getAttribute("data-act")==="book-close"){brDel("bookf:"+curView());S.bookOpen=false;render();var ob=document.querySelector('[data-act="book-open"]');if(ob)ob.focus();return;}
  if(t.getAttribute("data-act")==="books-all"){S.bookAll=true;render();return;}
- if(t.hasAttribute("data-act")){lsDel(BRK);sb.auth.signOut().then(function(){location.reload();});return;}
+ if(t.hasAttribute("data-act")){famOut();sb.auth.signOut().then(function(){location.reload();});return;}
  if(t.hasAttribute("data-xfilter")){S.xFilter=t.getAttribute("data-xfilter");S.editExtra=null;render();return;}
  if(t.hasAttribute("data-editx")){S.editExtra=t.getAttribute("data-editx");render();var fx=document.querySelector('form[data-xform]');if(fx){var dt=fx.closest("details");if(dt)dt.open=true;fx.scrollIntoView({block:"center"});var ta=fx.querySelector("textarea");if(ta)ta.focus();}return;}
  if(t.hasAttribute("data-delx")){var xid=t.getAttribute("data-delx"),xm=S.extras.filter(function(x){return String(x.id)===xid;})[0];if(!xm)return;var xk=child(xm.child);
@@ -2376,11 +2440,11 @@ window.addEventListener("hashchange",function(){S.pmenu=false;if(S.sstKeep)S.sst
 document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute("data-more")){S.open=S.open||{};S.open[d.getAttribute("data-more")]=d.open;if(d.open)pcSeen(d.getAttribute("data-more"));}},true);
 
 /* ------------------------------------------------------------ démarrage */
-if(DEMO){loadAll();}
+if(DEMO){if(/[?&]connexion\b/.test(location.search))renderLogin();else loadAll();}
 else if(!window.supabase){if(!goOffline())renderError("La bibliothèque Supabase n’a pas pu se charger. Vérifiez la connexion internet.");}
 else{
  sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
- sb.auth.getSession().then(function(r){if(r.data&&r.data.session)loadAll();else if(!navigator.onLine&&goOffline())return;else renderLogin();}).catch(function(){if(!goOffline())renderLogin();});
+ sb.auth.getSession().then(function(r){if(r.data&&r.data.session){if(!lsGet(OWN)&&sb.rpc)sb.rpc("current_family").then(function(q){if(!q.error&&q.data)lsSet(OWN,q.data);});loadAll();}else if(!navigator.onLine&&goOffline())return;else if(/^#invitation=/.test(location.hash))renderSignup();else renderLogin();}).catch(function(){if(!goOffline())renderLogin();});
 }
 if("serviceWorker" in navigator&&!/localhost|127\.0\.0\.1/.test(location.hostname)||("serviceWorker" in navigator&&/[?&]sw=1/.test(location.search))){try{navigator.serviceWorker.register(location.pathname.indexOf("/preview/")>=0?"../sw.js":"sw.js").catch(function(){});}catch(e){}}
 // recette : accès au lecteur de la saisie rapide, en mode démo seulement (aucune donnée de la famille)

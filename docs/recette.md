@@ -4,7 +4,8 @@
 sans toucher aux vraies coches. Compter 10 minutes.
 
 ## Accès
-- [ ] L'adresse du site s'ouvre (pas de 404) et demande le mot de passe familial sur un appareil neuf.
+- [ ] L'adresse du site s'ouvre (pas de 404) et demande l'identifiant et le mot de passe sur un appareil neuf.
+- [ ] Une famille ne voit que ses enfants ; après déconnexion, une autre famille ne retrouve rien de la première.
 - [ ] L'appli installée s'ouvre sur l'accueil « Qui ouvre l'Académie ? » avec une carte par enfant.
 - [ ] Après un rechargement, la nouvelle version est bien affichée (numéro `?v=` à jour).
 

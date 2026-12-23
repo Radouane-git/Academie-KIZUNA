@@ -15,7 +15,7 @@ function q(t){let rows=()=>DB[t]||[],o=null,after=null,lim=1000,op=null,arg=null
    else if(op==='del'){DB[t]=DB[t].filter(x=>x[eqv[0]]!==eqv[1]);out=[];}
    else{out=rows().slice();if(o)out.sort((a,z)=>a[o]<z[o]?-1:a[o]>z[o]?1:0);if(after)out=out.filter(x=>x[after[0]]>after[1]);out=out.slice(0,lim).map(x=>({...x}));}
    setTimeout(()=>res({data:out,error:null}),d);}).then(ok,ko)}};return b}
-window.supabase={createClient:()=>({from:q,channel:()=>({on(){return this},subscribe(){return this}}),
+window.supabase={createClient:()=>({from:q,rpc:()=>Promise.resolve({data:null,error:{message:"absent"}}),channel:()=>({on(){return this},subscribe(){return this}}),
  auth:{getSession:()=>Promise.resolve({data:{session:{user:{}}}}),onAuthStateChange(){},mfa:{}}})};})();
 """
 async def main():

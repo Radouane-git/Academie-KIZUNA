@@ -31,25 +31,37 @@ import planner  # noqa: E402
 
 
 class Supa:
-    def __init__(self, url: str, key: str):
+    """Accès à la base avec la clé secrète. Cette clé passe outre les règles d'accès : c'est donc ici que la famille est imposée.
+    « famille » : chaque lecture est limitée à elle, chaque écriture lui est rattachée. None : base d'avant la 0.37 (une seule famille)."""
+
+    def __init__(self, url: str, key: str, famille: str | None = None):
+        self.url, self.key, self.famille = url, key, famille
         self.base = url.rstrip("/") + "/rest/v1"
         self.h = {"apikey": key, "Content-Type": "application/json"}
         if key.startswith("eyJ"):  # ancienne clé service_role (JWT) ; une clé sb_secret_ passe seulement par « apikey »
             self.h["Authorization"] = f"Bearer {key}"
 
+    def pour(self, famille: str | None) -> "Supa":
+        return Supa(self.url, self.key, famille)
+
+    def _a_elle(self, row: dict) -> dict:
+        return dict(row, family_id=self.famille) if self.famille else row
+
     def get(self, table: str, query: str = "select=*"):
+        if self.famille:
+            query += f"&family_id=eq.{self.famille}"
         r = requests.get(f"{self.base}/{table}?{query}", headers=self.h, timeout=30)
         r.raise_for_status()
         return r.json()
 
     def upsert(self, table: str, rows):
         h = dict(self.h, Prefer="resolution=merge-duplicates,return=minimal")
-        r = requests.post(f"{self.base}/{table}", headers=h, data=json.dumps(rows, ensure_ascii=False).encode(), timeout=30)
+        r = requests.post(f"{self.base}/{table}", headers=h, data=json.dumps([self._a_elle(x) for x in rows], ensure_ascii=False).encode(), timeout=30)
         r.raise_for_status()
 
     def insert(self, table: str, row):
         h = dict(self.h, Prefer="return=minimal")
-        r = requests.post(f"{self.base}/{table}", headers=h, data=json.dumps(row, ensure_ascii=False).encode(), timeout=30)
+        r = requests.post(f"{self.base}/{table}", headers=h, data=json.dumps(self._a_elle(row), ensure_ascii=False).encode(), timeout=30)
         r.raise_for_status()
 
     def kv(self, key: str):
@@ -249,11 +261,60 @@ def devoirs_depuis_planning(cfg: dict, existing: dict, extras: list[dict]) -> di
     return out
 
 
+def familles(db: Supa) -> list[tuple[str | None, bool]]:
+    """Les familles de la base (identifiant, famille de démo ?), de la plus ancienne à la plus récente ;
+    [(None, False)] tant que le bloc SQL v0.37.0 n'est pas lancé."""
+    try:
+        rows = db.get("families", "select=id,demo&order=created_at,id")
+    except requests.HTTPError as e:
+        if e.response is not None and e.response.status_code == 404:   # table absente ; toute autre erreur arrête la synchro
+            return [(None, False)]
+        raise
+    return [(r["id"], bool(r["demo"])) for r in rows]
+
+
 def main() -> int:
+    """Une famille après l'autre : un échec chez l'une n'arrête pas les autres.
+    Les identifiants EcoleDirecte de ce PC servent à une seule famille : ED_FAMILY, sinon la plus ancienne (jamais la famille de démo).
+    Elle passe en dernier, car sa synchro peut attendre une réponse dans la fenêtre."""
     db = Supa(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
+    toutes = familles(db)
+    vraies = [f for f, demo in toutes if not demo]
+    if not vraies:
+        print("Aucune famille dans la base.")
+        return 1
+    a_acces = os.environ.get("ED_FAMILY") or vraies[0]
+    if a_acces not in vraies:
+        print("ED_FAMILY ne correspond à aucune famille de la base.")
+        return 1
+    codes = []
+    for i, (f, demo) in enumerate(sorted(toutes, key=lambda x: x[0] == a_acces), 1):
+        if len(toutes) > 1:
+            print(f"--- Synchro {i} sur {len(toutes)}" + (" (démo)" if demo else ""))
+        fdb = db.pour(f)
+        if f == a_acces:
+            codes.append(synchro_famille(fdb))
+            continue
+        try:
+            codes.append(synchro_famille(fdb, acces_ent=False, demo=demo))
+        except Exception as e:  # noqa: BLE001 : la famille suivante doit passer quand même
+            log(fdb, "error", f"Planning non recalculé ({type(e).__name__}).", {"trace": traceback.format_exc()[-1500:]})
+            codes.append(1)
+    return max(codes)
+
+
+def synchro_famille(db: Supa, acces_ent: bool = True, demo: bool = False) -> int:
+    """Synchro d'une famille. acces_ent=False : ce PC n'a pas ses identifiants, seules ses missions ajoutées sont planifiées.
+    demo=True : famille fictive, devoirs inventés par demo_data.py, aucune connexion."""
     today = date.fromisoformat(os.environ["PLAN_TODAY"]) if os.environ.get("PLAN_TODAY") else date.today()
+    if demo:
+        import demo_data
+        demo_data.remplir_0(db, today)
     settings = {r["key"]: r["value"] for r in db.get("settings")}
     cfg = settings.get("famille")
+    if not acces_ent and not (cfg and any(not c.get("archived") for c in cfg.get("children") or [])):
+        print("Pas encore d'enfant : rien à planifier.")   # famille qui vient d'arriver, ce n'est pas une erreur
+        return 0
     if not cfg:
         log(db, "error", "Réglages « famille » absents : importez l’historique ou les réglages depuis la page.")
         return 1
@@ -261,7 +322,8 @@ def main() -> int:
     # 0.35 : enfants archivés (rien n'est effacé, la synchro les ignore) et enfants sans EcoleDirecte (missions à la main)
     famille = [dict(c, _rang=i) for i, c in enumerate(cfg["children"])]
     actifs = [c for c in famille if not c.get("archived")]
-    a_lire = enfants_lus(famille)
+    a_lire = enfants_lus(famille) if acces_ent else []
+    sans_acces = [] if acces_ent or demo else [c["name"] for c in enfants_lus(famille)]
     cfg = dict(cfg, children=actifs)
 
     monday = today - timedelta(days=today.weekday())
@@ -303,9 +365,11 @@ def main() -> int:
     except Exception:
         cancellations = []
 
-    interactive = _console_visible()
+    interactive = acces_ent and _console_visible()   # une seule famille pose des questions dans la fenêtre
     data_by_child, unmatched, introuvables = {}, 0, []
-    if not a_lire:
+    if demo:
+        data_by_child = demo_data.devoirs_0(weeks)
+    elif not a_lire:
         _update_windows_runner()
         print("Aucun enfant n'utilise EcoleDirecte : pas de connexion, seules les missions ajoutées sont planifiées.")
     else:
@@ -396,6 +460,10 @@ def main() -> int:
             week["notes"].append([f"{nom} : introuvable dans EcoleDirecte",
                                   "Aucun élève de votre compte EcoleDirecte ne porte ce prénom : ses devoirs ne sont pas lus. "
                                   "Vérifiez le prénom dans Paramètres → Enfants."])
+        for nom in sans_acces:
+            week["notes"].append([f"{nom} : EcoleDirecte pas encore relié",
+                                  "Ses devoirs ne sont pas lus : le PC de la synchro n'a pas vos identifiants EcoleDirecte. "
+                                  "En attendant, ajoutez ses missions à la main."])
         if cal_state == "absent":
             week["notes"].append(["Calendrier des vacances indisponible",
                                   "Le site officiel du calendrier scolaire n’a pas répondu et aucune copie n’est encore enregistrée : "
@@ -438,8 +506,8 @@ def main() -> int:
     n_hw = sum(len(v["homework"]) for v in data_by_child.values())
     n_x = sum(1 for e in extras if e["due"] >= today.isoformat())
     if not a_lire:
-        log(db, "ok", f"Planning recalculé avec vos missions ajoutées (aucun enfant n'utilise EcoleDirecte), semaines {', '.join(written)}.",
-            {"ed": "aucun", "missions_manuelles": n_x, "calendrier": cal_state, "jours_sans_cours": len(off)})
+        log(db, "ok", ("Démo : données fictives" if demo else "Planning recalculé avec vos missions ajoutées (EcoleDirecte non utilisé)") + f", semaines {', '.join(written)}.",
+            {"ed": "aucun", "demo": demo, "missions_manuelles": n_x, "calendrier": cal_state, "jours_sans_cours": len(off)})
         if interactive:
             pause_console("Le planning est à jour avec vos missions ajoutées. Aucun enfant n'utilise EcoleDirecte.")
         return 0

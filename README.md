@@ -27,19 +27,19 @@ Un planning du soir pour les enfants (collège, lycée), qui se remplit tout seu
 ### 1. Base Supabase
 1. Créer un compte sur [supabase.com](https://supabase.com), puis **New project** (région Europe).
 2. **SQL Editor** → **New query** → coller tout `supabase/schema.sql` → **Run**.
-3. **Authentication** → **Users** → **Add user** → **Create new user** : e-mail du compte famille (il ne reçoit rien),
-   **mot de passe familial** (une phrase longue), cocher **Auto Confirm User**.
-4. **Authentication** → **Sign In / Providers** : désactiver **Allow new users to sign up** (et les connexions anonymes).
+3. **Authentication** → **Sign In / Providers** : activer **Allow new users to sign up**, désactiver **Confirm email** et les connexions
+   anonymes ; mot de passe de 8 caractères au moins. La base refuse toute inscription sans code d'invitation (étape 2 d'abord).
+4. **SQL Editor** → `select public.invite('Famille 1');` : noter le code, il servira à l'étape 3 ci-dessous.
 5. **Project Settings** → **API Keys** : noter la clé **Publishable** (`sb_publishable_…`) et la clé **Secret**
    (`sb_secret_…`, elle n'ira que sur le PC). L'adresse du projet est dans **Data API**.
 
 ### 2. Code et site
 1. Copier ce dépôt sur votre compte GitHub (public, nécessaire pour GitHub Pages gratuit).
-2. Remplir `site/config.js` : adresse Supabase, clé **Publishable**, e-mail du compte famille.
+2. Remplir `site/config.js` : adresse Supabase, clé **Publishable**, domaine des comptes (`FAMILY_DOMAIN`).
 3. **Settings** → **Pages** → *Source* : **GitHub Actions** ; puis **Actions** → « Publier le site » → **Run workflow**.
 
 ### 3. Réglages de la famille
-Ouvrir le site, entrer le mot de passe familial, puis **Paramètres** → **Remettre une sauvegarde**
+Ouvrir le site, **Créer mon identifiant** avec le code, puis ajouter un enfant ou **Remettre une sauvegarde**
 avec le fichier JSON de la famille (fourni à part, **jamais** dans ce dépôt). Les réglages (enfants, activités,
 coucher) se modifient ensuite dans **Paramètres** → **Réglages (avancé)**.
 
@@ -55,7 +55,7 @@ L'installateur installe Python si besoin, chiffre les identifiants (Windows), cr
 Si l'ENT pose une question de sécurité, elle s'affiche dans la fenêtre : taper le numéro de la bonne réponse.
 
 ### 5. Partager
-Donner l'adresse et le mot de passe familial à la famille, puis installer l'appli sur chaque téléphone
+Donner l'adresse, l'identifiant et le mot de passe à la famille, puis installer l'appli sur chaque téléphone
 (**Paramètres** → **Installer sur un appareil**).
 
 Pour la suite (pannes, mises à jour, publication d'une version) : [docs/exploitation.md](docs/exploitation.md).

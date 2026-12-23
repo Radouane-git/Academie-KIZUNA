@@ -33,7 +33,10 @@ def check(cond, msg):
 class FakeDB:
     def __init__(self, cfg):
         self.t = {"settings": [{"key": "famille", "value": cfg}], "mfa_answers": [], "extras": [], "cancellations": [],
-                  "plans": [], "sync_log": [], "private_kv": []}
+                  "plans": [], "sync_log": [], "private_kv": [], "families": [{"id": "f1", "demo": False}]}
+
+    def pour(self, famille):
+        return self   # une seule famille dans ces simulations (plusieurs : recette_familles.py)
 
     def get(self, table, query="select=*"):
         return copy.deepcopy(self.t[table])

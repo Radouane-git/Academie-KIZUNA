@@ -5,6 +5,27 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.37.0] – 2026-12-23
+
+**Plusieurs familles dans la même appli, chacune chez elle.** **Un bloc SQL** (« v0.37.0 », fin de `supabase/schema.sql`), après avoir
+téléchargé une sauvegarde. Publiée le 23/12 sur le « go » du père, après la préversion. L'appli et la synchro marchent aussi tant que le
+bloc n'est pas lancé.
+- **Connexion** : on tape l'identifiant de sa famille et son mot de passe. L'appareil retient l'identifiant.
+- **Créer son identifiant** : « Première fois ? », avec un code d'invitation (une seule fois, 14 jours). La famille choisit son
+  identifiant et son mot de passe. Identifiant déjà pris : le même est proposé avec une lettre en plus.
+- **Cloison entre familles** : chaque ligne de la base porte sa famille (clé étrangère), et la base elle-même refuse de montrer ou de
+  changer celles d'une autre.
+- **Famille qui arrive** : un accueil, puis « Ajouter mon premier enfant ».
+- **Famille 0** : la famille de démonstration (quatre enfants fictifs) existe aussi dans la base ; la synchro la remplit toute seule.
+- **Synchro** : une famille après l'autre ; un échec chez l'une n'arrête pas les autres.
+- **Appareil partagé** : ce qu'une famille a laissé sur l'appareil (coches en attente, code parent) est mis de côté quand une autre
+  se connecte. À la déconnexion, la copie hors ligne et les brouillons sont effacés.
+- Une mission décochée arrive sur les autres appareils en une minute au plus (les effacements ne sont plus envoyés en direct : ils
+  seraient partis vers toutes les familles).
+- Pied de page : « Planning à jour » pour une famille qui n'utilise pas EcoleDirecte.
+- Démo de la connexion : `?demo&connexion` (tout identifiant y est accepté ; « martin » y est déjà pris, à la création).
+- Nouveaux tests : `tests/recette_familles.py`, `tests/cloison_familles.sql`.
+
 ## [0.36.0] – 2026-12-23
 
 **Le primaire (CP à CM2) et l'atelier d'origami.** Aucun bloc SQL. Publiée le 23/12 sur le « go » du père, après la préversion.

@@ -276,3 +276,156 @@ grant select, insert, update, delete on public.challenges to authenticated;
 -- Les alertes « À vérifier » traitées n'ont pas besoin de bloc : elles sont retenues dans la table checks (« alerte|… »).
 alter table public.ideas add column if not exists original jsonb;
 alter table public.ideas add column if not exists mentor_note text;
+
+-- ============================================================ v0.37.0 : une base commune, cloisonnée par famille
+-- Modèle :  families (1) ──< family_members >── (1) auth.users        une famille, un ou plusieurs comptes ; un compte = une seule famille
+--           families (1) ──< toutes les tables de données (family_id, clé étrangère, obligatoire)
+-- Ce bloc peut être relancé sans risque. Il n'efface et ne réécrit aucune donnée : il ajoute « à quelle famille » à chaque ligne.
+-- Au premier lancement, tout ce qui existe déjà est rattaché à la première famille.
+begin;
+
+create table if not exists public.families (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (length(trim(name)) > 0),   -- repère interne (« Famille 1 »), jamais affiché à une autre famille
+  demo boolean not null default false,                 -- famille fictive : la synchro la remplit toute seule
+  created_at timestamptz not null default now()
+);
+create unique index if not exists families_name_idx on public.families (lower(name));
+create table if not exists public.family_members (
+  user_id uuid primary key references auth.users (id) on delete cascade,          -- clé primaire : un compte n'a qu'une famille
+  family_id uuid not null references public.families (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists family_members_family_idx on public.family_members (family_id);
+
+-- La famille du compte connecté (vide pour une connexion anonyme, un compte sans famille ou la clé de la synchro)
+create or replace function public.current_family() returns uuid
+language sql stable security definer set search_path = '' as $$
+  select m.family_id from public.family_members m
+  where m.user_id = auth.uid()
+    and coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false
+$$;
+revoke all on function public.current_family() from public, anon;
+grant execute on function public.current_family() to authenticated, service_role;
+
+-- Première fois seulement : la famille qui existe déjà devient la première, avec ses comptes
+do $$
+declare f uuid;
+begin
+  if not exists (select 1 from public.families) and exists (select 1 from public.settings) then
+    insert into public.families (name) values ('Famille 1') returning id into f;
+    insert into public.family_members (user_id, family_id)
+      select u.id, f from auth.users u where coalesce(u.is_anonymous, false) = false;
+  end if;
+end $$;
+-- Famille 0 : la famille de démonstration (données fictives), pour les essais et les présentations
+insert into public.families (name, demo) select 'Famille 0', true where not exists (select 1 from public.families where demo);
+
+-- Chaque table : colonne, rattachement de l'existant, clé étrangère, obligation, cloison
+do $$
+declare t text; f uuid; n bigint;
+begin
+  select id into f from public.families where not demo order by created_at, id limit 1;
+  foreach t in array array['settings','plans','checks','extras','sync_log','mfa_answers','private_kv','ideas','stamps','sensei_messages',
+                           'books','cancellations','teacher_notes','tips','reading','challenges'] loop
+    if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = t and column_name = 'family_id') then
+      execute format('alter table public.%I add column family_id uuid', t);
+      execute format('update public.%I set family_id = $1', t) using f;
+      execute format('select count(*) from public.%I where family_id is null', t) into n;
+      if n > 0 then raise exception 'Table % : % ligne(s) sans famille, rien n''est changé', t, n; end if;
+      execute format('alter table public.%I alter column family_id set not null, alter column family_id set default public.current_family(),
+                      add constraint %I foreign key (family_id) references public.families (id) on delete cascade', t, t || '_family_fk');
+    end if;
+    -- « restrictive » : s'ajoute à toutes les autres règles. Même si une ancienne règle plus large revenait, la cloison tient.
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists "cloison famille" on public.%I', t);
+    execute format('create policy "cloison famille" on public.%I as restrictive for all to authenticated
+                    using (family_id = (select public.current_family())) with check (family_id = (select public.current_family()))', t);
+  end loop;
+end $$;
+
+-- Tables dont l'identifiant est un mot ou une date : deux familles peuvent avoir le même, la famille entre donc dans la clé
+do $$
+declare r record;
+begin
+  for r in select * from (values ('settings','key'),('plans','week_start'),('checks','id'),('mfa_answers','question'),('private_kv','key')) v(t, k) loop
+    if (select array_length(conkey, 1) from pg_constraint where conrelid = ('public.' || r.t)::regclass and contype = 'p') = 1 then
+      execute format('alter table public.%I drop constraint %I, add primary key (family_id, %I)', r.t, r.t || '_pkey', r.k);
+    end if;
+  end loop;
+end $$;
+
+-- Les autres gardent leur identifiant unique ; un index par famille évite de relire toute la base
+create index if not exists extras_family_idx          on public.extras (family_id, due);
+create index if not exists sync_log_family_idx        on public.sync_log (family_id, ran_at desc);
+create index if not exists ideas_family_idx           on public.ideas (family_id, created_at);
+create index if not exists stamps_family_idx          on public.stamps (family_id, created_at);
+create index if not exists sensei_messages_family_idx on public.sensei_messages (family_id, created_at);
+create index if not exists books_family_idx           on public.books (family_id, finished desc);
+create index if not exists cancellations_family_idx   on public.cancellations (family_id, date);
+create index if not exists teacher_notes_family_idx   on public.teacher_notes (family_id, date desc);
+create index if not exists tips_family_idx            on public.tips (family_id, created_at desc);
+create index if not exists reading_family_idx         on public.reading (family_id, created_at desc);
+create index if not exists challenges_family_idx      on public.challenges (family_id, created_at desc);
+
+-- Une famille voit sa propre fiche, rien d'autre ; personne ne peut changer de famille depuis le site
+alter table public.families enable row level security;
+alter table public.family_members enable row level security;
+drop policy if exists "sa famille" on public.families;
+create policy "sa famille" on public.families for select to authenticated using (id = (select public.current_family()));
+revoke all on public.families, public.family_members from anon, authenticated;
+grant select on public.families to authenticated;
+grant all on public.families, public.family_members to service_role;
+
+-- Direct : les effacements ne passent pas par les règles d'accès, ils seraient envoyés à toutes les familles.
+-- On ne diffuse donc que les ajouts ; une mission décochée arrive sur les autres appareils en une minute au plus.
+alter publication supabase_realtime set (publish = 'insert, update');
+
+-- ---- Créer un compte : seulement avec un code d'invitation, valable 14 jours et une seule fois ----
+-- La personne choisit elle-même son identifiant et son mot de passe ; le code dit dans quelle famille elle entre.
+-- La base ne garde que l'empreinte du code. Vérifié ici, dans la création du compte : impossible à contourner depuis le site.
+create table if not exists public.invitations (
+  code_hash text primary key,
+  family_id uuid not null references public.families (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '14 days',
+  used_at timestamptz,
+  used_by uuid references auth.users (id) on delete set null
+);
+create index if not exists invitations_family_idx on public.invitations (family_id);
+alter table public.invitations enable row level security;
+revoke all on public.invitations from anon, authenticated;
+
+create or replace function public.code_hash(p_code text) returns text
+language sql immutable set search_path = '' as $$
+  select encode(sha256(convert_to(upper(regexp_replace(coalesce(p_code, ''), '[^0-9A-Za-z]', '', 'g')), 'UTF8')), 'hex')
+$$;
+
+-- Inviter (SQL Editor seulement) :  select public.invite('Famille 2');   crée la famille si elle n'existe pas, et rend le code à lui donner
+create or replace function public.invite(p_name text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare f uuid; c text := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
+begin
+  select id into f from public.families where lower(name) = lower(trim(p_name));
+  if f is null then insert into public.families (name) values (trim(p_name)) returning id into f; end if;
+  insert into public.invitations (code_hash, family_id) values (public.code_hash(c), f);
+  return substr(c, 1, 4) || '-' || substr(c, 5, 4) || '-' || substr(c, 9, 4);
+end $$;
+
+create or replace function public.new_account() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare f uuid;
+begin
+  update public.invitations set used_at = now(), used_by = new.id
+    where code_hash = public.code_hash(new.raw_user_meta_data ->> 'invitation') and used_at is null and expires_at > now()
+    returning family_id into f;
+  if f is null then raise exception 'Code d''invitation absent, faux, expiré ou déjà utilisé.'; end if;
+  insert into public.family_members (user_id, family_id) values (new.id, f);
+  return new;
+end $$;
+drop trigger if exists new_account on auth.users;
+create trigger new_account after insert on auth.users for each row execute function public.new_account();
+revoke all on function public.code_hash(text), public.invite(text), public.new_account() from public, anon, authenticated, service_role;
+
+notify pgrst, 'reload schema';
+commit;

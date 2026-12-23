@@ -20,7 +20,9 @@ de l'ENT, et qu'il coche lui-même. Les parents suivent l'avancement, ajoutent c
 | Parents | « Parents » | suit les enfants, donne des tampons, écrit le mot du sensei, ajoute des missions, propose des idées |
 | Paramètres | roue dentée | une ligne par rubrique avec son état : enfants (0.35), code parent, couleurs de héros, vacances et activités, météo, installation, sauvegarde (et remise), réglages avancés (JSON) |
 
-- Un seul **mot de passe familial** ouvre l'appli (demandé une fois par appareil).
+- Chaque famille a son **identifiant** et son **mot de passe familial** (demandés une fois par appareil, 0.37) et ne voit que ses données.
+  Première fois : « Créer mon identifiant », avec un code d'invitation ; identifiant déjà pris : une lettre en plus est proposée.
+  Une famille sans enfant arrive sur « Ajouter mon premier enfant ».
 - L'appli s'ouvre sur l'**accueil** « Qui ouvre l'Académie ? » : une carte par enfant (couleur, insigne et grade, missions du jour).
 - Toucher sa carte sur l'accueil ouvre la page de l'enfant sur **aujourd'hui**. Un autre jour choisi ne vaut que pour
   la journée en cours ; au changement de date, l'appli restée ouverte se recharge seule (0.22.2).

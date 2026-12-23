@@ -17,6 +17,10 @@ python3 tests/recette_primaire.py           # primaire et atelier d’origami : 
 python3 tests/recette_carnet.py              # fiche du carnet de lecture : ordre des chapitres et des pages, impression sans boutons, fichier Word (téléphone et ordinateur)
 ```
 
+Plusieurs familles (0.37), sur un PostgreSQL local, jamais sur la vraie base : `psql -v ON_ERROR_STOP=1 <base> -f tests/cloison_familles.sql`
+(une famille essaie de lire, modifier, effacer chez l'autre) et `python3 tests/recette_familles.py <base>` (site et synchro avec trois
+familles, grâce à `tests/mini_base.py` qui imite Supabase). La base d'essai doit d'abord contenir la famille de démo et le schéma.
+
 Préversion : donner son adresse en argument, ex. `python3 tests/recette_parcours.py "http://localhost:8765/preview/?demo"`
 (même chose pour les autres scripts) ; comparer avec le résultat sur la production, seules les différences comptent.
 

@@ -103,8 +103,8 @@ def primaire(monday, off):
             "stamps": [{"id": "sp", "child": "malo", "title": "Ta poésie, dite sans regarder", "message": "Bravo Malo !", "date": (monday - timedelta(days=4)).isoformat(), "created_at": (monday - timedelta(days=4)).isoformat() + "T18:00:00"}]}
 
 
-def main():
-    today = date.today()
+def demo(today: date) -> dict:
+    """Toute la famille fictive, datée par rapport à « today »."""
     monday = today - timedelta(days=today.weekday())
     hw_c, hw_l = homework(monday)
     hw_l = hw_l + [{"due": (monday + timedelta(days=1)).isoformat(), "subject": "SVT", "text": "Pas cours : la professeure est en formation."}]
@@ -162,6 +162,48 @@ def main():
            "challenges": [{"id": "c1", "title": "La maison rangée, tous ensemble", "detail": "Chacun range sa chambre et une pièce commune avant dimanche soir.", "due": (monday + timedelta(days=6)).isoformat(), "reward": "Une sortie au cinéma en famille", "status": "en_cours", "created_at": monday.isoformat() + "T08:00:00"}],
            "sensei": [{"id": "m1", "child": "tous", "text": "Belle semaine à tous ! Les évaluations se préparent sur 3 jours : on commence ce soir.", "created_at": monday.isoformat() + "T07:30:00"}]}
     out["primaire"] = primaire(monday, off)
+    return out
+
+
+# ---------------------------------------------------------------- famille 0 : la même famille, dans la base (0.37.0)
+FAMILLE_0 = dict(CFG, children=CFG["children"] + [MALO])
+TABLES_0 = {"extras": "extras", "ideas": "ideas", "stamps": "stamps", "reading": "reading", "tips": "tips", "teacher_notes": "teacher_notes",
+            "books": "books", "challenges": "challenges", "sensei_messages": "sensei"}
+
+
+def devoirs_0(weeks: list[date]) -> dict:
+    """Ce que l'ENT rendrait pour Léo, Inès et Sarah sur ces semaines."""
+    col, lyc, sc, sl = [], [], [], []
+    for lun in weeks:
+        c, l = homework(lun)
+        col, lyc = col + c, lyc + l
+        fin = (lun + timedelta(days=7)).isoformat()
+        sc += [x for x in schedule(COLLEGE, lun) if x["date"] < fin]
+        sl += [x for x in schedule(LYCEE, lun) if x["date"] < fin]
+    return {"leo": {"homework": col, "schedule": sc}, "ines": {"homework": col, "schedule": sc}, "sarah": {"homework": lyc, "schedule": sl}}
+
+
+def remplir_0(db, today: date):
+    """Première synchro de la famille 0 : ses réglages et ses exemples. Ensuite : seulement de nouvelles missions pour Malo quand il n'en a plus."""
+    monday, neuf = today - timedelta(days=today.weekday()), not db.get("settings", "select=key&key=eq.famille")
+    if neuf:
+        d = demo(today)
+        for table, cle in TABLES_0.items():
+            for r in d[cle] + (d["primaire"]["stamps"] if cle == "stamps" else []):
+                db.insert(table, {k: v for k, v in r.items() if k != "id"})   # la base donne ses propres identifiants
+    # les réglages en dernier : si un envoi échoue avant, tout sera refait à la synchro suivante
+    malo = db.get("extras", "select=due&child=eq.malo&order=due.desc&limit=1")
+    fin = malo[0]["due"] if malo else today.isoformat()
+    if fin < (today + timedelta(days=3)).isoformat():
+        for r in primaire(monday, {})["extras"]:
+            if r["due"] > fin:
+                db.insert("extras", {k: v for k, v in r.items() if k != "id"})
+    if neuf:
+        db.upsert("settings", [{"key": "famille", "value": FAMILLE_0}])
+
+
+def main():
+    out = demo(date.today())
     target = os.path.join(os.path.dirname(__file__), "..", "site", "demo.json")
     with open(target, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
