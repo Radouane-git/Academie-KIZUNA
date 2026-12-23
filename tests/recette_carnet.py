@@ -3,7 +3,7 @@
 import asyncio,json,re,sys
 from playwright.async_api import async_playwright
 from navigateur import CHROME, DOSSIER
-KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
+KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres","enfants"]
 U=sys.argv[1] if len(sys.argv)>1 else "http://localhost:8765/?demo"
 R=[]
 def ok(n,c,i=""): R.append(("OK " if c else "ÉCHEC ")+n+(" — "+str(i) if i else ""))

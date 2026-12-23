@@ -6,7 +6,7 @@ from navigateur import CHROME
 U = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765/?demo"
 RACINE = U.split("?")[0]
 SITE = pathlib.Path(__file__).resolve().parent.parent / "site" / ("preview" if "/preview/" in U else "")
-KEYS = ["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
+KEYS = ["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres","enfants"]
 R = []
 def ok(n, c, i=""): R.append(("OK " if c else "ÉCHEC ") + n + ("" if c or i == "" else " — " + str(i)))
 

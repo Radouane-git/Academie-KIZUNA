@@ -1,7 +1,7 @@
 import asyncio, json, datetime, sys, os
 from playwright.async_api import async_playwright
 from navigateur import CHROME
-KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
+KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres","enfants"]
 # Missions ajoutées de la démo datées par rapport au jour du test (sinon elles vieillissent avec demo.json) :
 # x1 demain, x2 et x3 (le doublon d'exemple) après-demain. Le navigateur reçoit cette démo à la place de site/demo.json.
 # Pendant les vacances la démo n'a presque pas de missions : KIZUNA_JOUR=2026-12-15 rejoue un jour d'école.

@@ -74,7 +74,7 @@ async def demo(b):
     await pg.locator("[data-th='leo|Jade']").click(); await pg.wait_for_timeout(200)
     ok("Couleurs : un toucher suffit, « C’est gardé », le doigt garde sa place", "C’est gardé" in await T("#sst") and await pg.evaluate("document.activeElement.dataset.th") == "leo|Jade" and await pg.locator(".settings button:has-text('Enregistrer')").count() == 0)
     await pg.locator("[data-sundo]").click(); await pg.wait_for_timeout(200); ok("Couleurs : « Annuler » remet l'ancienne", await pg.get_attribute("[data-th='leo|Lagon']", "aria-pressed") == "true")
-    await pg.go_back(); await pg.wait_for_timeout(300); ok("Retour du téléphone : de la rubrique aux Paramètres", await pg.evaluate("location.hash") == "#parametres" and await pg.locator(".setrow").count() == 6)
+    await pg.go_back(); await pg.wait_for_timeout(300); ok("Retour du téléphone : de la rubrique aux Paramètres", await pg.evaluate("location.hash") == "#parametres" and await pg.locator(".setrow").count() >= 6)
     await pg.locator("[data-rgo$='/vacances']").click(); await pg.wait_for_timeout(250)
     await pg.locator("[data-zone=A]").click(); await pg.locator("[data-more='va-leo']>summary").click(); await pg.locator("[data-vacact='leo|0']").click(); await pg.wait_for_timeout(150)
     await pg.select_option("#vac-lever", "10h00"); await pg.wait_for_timeout(150); f = await pg.evaluate("KZT.S.fam")

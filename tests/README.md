@@ -12,6 +12,7 @@ python3 tests/recette_parcours.py             # 82 parcours : Parents → Semain
 python3 tests/recette_coches.py               # plus de 1 000 coches : une coche reste cochée après relecture (fausse base)
 python3 tests/recette_saisie.py              # ne rien perdre, ne rien effacer : saisie gardée, réseau coupé, deux appareils (fausse base), double toucher, brouillons
 python3 tests/recette_secondaires.py         # Mon parcours (semaine tenue recalculée coche après coche), Conseils du jour, Paramètres gardés tout seuls, sauvegarde et remise (fausse base)
+python3 tests/recette_enfants.py            # Paramètres → Enfants : ajouter en 3 étapes, modifier, archiver, remettre, défis d’équipe acquis (3 largeurs, puis fausse base)
 python3 tests/recette_carnet.py              # fiche du carnet de lecture : ordre des chapitres et des pages, impression sans boutons, fichier Word (téléphone et ordinateur)
 ```
 
