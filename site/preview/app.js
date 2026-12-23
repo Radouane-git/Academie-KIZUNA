@@ -1552,7 +1552,7 @@ function renderParents(noFam){
  return h+'</div>';
 }
 /* 0.34.0 : une liste avec l'état de chaque rubrique ; chaque rubrique en plein écran, à son adresse (#parametres/…). */
-var SETS=[["La famille",[["enfants","Enfants"],["code","Code parent"],["couleurs","Couleurs de héros"]]],["Le planning",[["vacances","Vacances et activités"],["meteo","Météo du lendemain"]]],["L’appareil et les données",[["appareil","Installer sur un téléphone"],["sauvegarde","Sauvegarde"],["avance","Réglages (avancé)"]]]];
+var SETS=[["La famille",[["enfants","Enfants"],["code","Code parent"],["couleurs","Couleurs de héros"]]],["Le planning",[["vacances","Vacances et activités"],["meteo","Météo du lendemain"]]],["L’appareil et les données",[["appareil","Installer sur un appareil"],["sauvegarde","Sauvegarde"],["avance","Réglages (avancé)"]]]];
 function setKey(){var k=(location.hash||"").replace("#","").split("/");if(k[0]!=="parametres"||!k[1]||(k[1]==="avance"&&DEMO))return "";return SETS.some(function(g){return g[1].some(function(x){return x[0]===k[1];});})?k[1]:"";}
 function longDate(s){return fmtDate(String(s).slice(0,10),{day:"numeric",month:"long",year:"numeric"});}
 function setState(k){
@@ -1561,7 +1561,7 @@ function setState(k){
  if(k==="couleurs")return children().map(themeName).concat([themeName(null)]).join(", ");
  if(k==="vacances"){var n=0;children().forEach(function(c){(c.activities||[]).forEach(function(a){if(a.vacances)n++;});});return "Zone "+zoneVac()+" · "+(n?n+" activité"+(n>1?"s continuent":" continue"):"aucune activité ne continue");}
  if(k==="meteo"){var m=wxConf();return m?(m.label||"Réglée"):"Non réglée";}
- if(k==="appareil")return S.standalone?"Déjà installée sur cet appareil":"";
+ if(k==="appareil")return S.standalone?"Déjà installée sur cet appareil":"Téléphone, tablette ou ordinateur";
  if(k==="sauvegarde")return S.lastBk?"Dernière : "+longDate(S.lastBk):"Dernière : aucune notée pour l’instant";
  return "Pour les cas particuliers";}
 function setTop(title){return '<section class="hero set-hero" style="background-color:#3A4250;color:#fff">'+goBtn("set-back","#parametres","← Paramètres",{back:1})+'<h1>'+title+'</h1></section>';}
@@ -1636,8 +1636,8 @@ function wxSave(){var g=function(i){return (document.getElementById(i).value||""
  var m={lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100,label:lb},old=(S.fam||{}).meteo||{};if(old.lat===m.lat&&old.lon===m.lon&&(old.label||"")===lb)return;
  WX.d=null;WX.at=0;WX.failAt=0;if(famSet("meteo",function(v){v.meteo=m;})){var b=document.getElementById("wx-off");if(b)b.hidden=false;}}
 function devKind(){var u=navigator.userAgent||"";return /iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(u)?"android":"pc";}
-function installHtml(){var H={ios:["iPhone (Safari ou Brave)","Bouton Partager, puis « Sur l’écran d’accueil »."],android:["Android (Brave ou Chrome)","Menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil », puis « Installer »."],pc:["Ordinateur (Brave ou Chrome)","Icône d’installation à droite de la barre d’adresse."]},k=devKind();
- var h=setKey()?'':'<h2>Installer sur un téléphone</h2>';
+function installHtml(){var H={ios:["iPhone ou iPad (Safari ou Brave)","Bouton Partager, puis « Sur l’écran d’accueil »."],android:["Appareil Android (Brave ou Chrome)","Menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil », puis « Installer »."],pc:["Ordinateur (Brave ou Chrome)","Icône d’installation à droite de la barre d’adresse."]},k=devKind();
+ var h=setKey()?'':'<h2>Installer sur un appareil</h2>';
  if(S.standalone)h+='<p class="msg">L’Académie est déjà installée sur cet appareil.</p>';
  h+='<h2 class="in-h">'+H[k][0]+'</h2><p>'+H[k][1]+'</p>'+(S.installEvt?'<button class="btn" type="button" data-act="install">Installer l’appli</button>':'');
  ["ios","android","pc"].forEach(function(x){if(x!==k)h+=moreBox("in-"+x,"va-kid",H[x][0],'<p>'+H[x][1]+'</p>');});
