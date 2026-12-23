@@ -44,7 +44,7 @@ var MOMENTS=[["general","Organisation"],["dev","Devoirs"],["rev","Révisions"],[
 var TIP_SRC=[["prof","Conseil d’un professeur"],["livre","D’après un livre"],["famille","Conseil de la famille"]];
 
 /* ------------------------------------------------------------ état */
-var S = {fam:null, plans:[], done:{}, extras:[], ideas:[], ideasMissing:false, stamps:[], sensei:[], stampsMissing:false, books:[], booksMissing:false, cancels:[], cancelsMissing:false, edtOpen:false, focus:null, ideaOpen:false, ideasPropMissing:false, installEvt:null, standalone:false, diff:{}, rate:null, diffMissing:false, meth:{}, methOpen:null, methMissing:false, notes:[], notesMissing:false, editNote:null, editStamp:null, editSensei:null, tips:[], tipsMissing:false, editTip:null, tipFilter:"tous", bookOpen:false, sync:null, mfa:null, view:null, day:null, msg:{}, bulk:{text:"",items:null}};
+var S = {fam:null, plans:[], done:{}, extras:[], ideas:[], ideasMissing:false, stamps:[], sensei:[], stampsMissing:false, books:[], booksMissing:false, cancels:[], cancelsMissing:false, edtOpen:false, focus:null, ideaOpen:false, ideasPropMissing:false, installEvt:null, standalone:false, diff:{}, rate:null, diffMissing:false, meth:{}, methOpen:null, methMissing:false, notes:[], notesMissing:false, editNote:null, editStamp:null, editSensei:null, tips:[], tipsMissing:false, editTip:null, tipFilter:"jour",lastBk:null,imp:null,sst:null,sUndo:null,gSel:null, bookOpen:false, sync:null, mfa:null, view:null, day:null, msg:{}, bulk:{text:"",items:null}};
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -184,7 +184,7 @@ function loadAll(){
   var err=r.slice(0,5).filter(function(x){return x.error;})[0];
   if(err){if(netErr(err.error.message)&&goOffline())return;renderError("Lecture impossible : "+err.error.message);return;}
   var set={};r[0].data.forEach(function(x){set[x.key]=x.value;});
-  S.fam=set.famille||null;S.lock=set.parent_lock||null;S.plans=r[1].data||[];
+  S.fam=set.famille||null;S.lock=set.parent_lock||null;S.lastBk=(set.derniere_sauvegarde&&set.derniere_sauvegarde.at)||null;S.plans=r[1].data||[];
   readChecks(r[2].data);
   S.extras=r[3].data||[];S.sync=r[4].data[0]||null;
   S.offline=null;
@@ -217,9 +217,15 @@ function softRender(){var a=document.activeElement;if(a&&root.contains(a)&&/^(IN
 
 /* ------------------------------------------------------------ sauvegarde (0.17) */
 var BK_TABLES=["checks","extras","ideas","stamps","sensei_messages","books","cancellations","teacher_notes","tips","reading","challenges"];
+function bkMark(txt){
+ if(S.offline){flash("backup",txt+" Vous êtes hors ligne : elle ne contient que la copie de cet appareil. Refaites-la quand le réseau sera revenu.");return;}
+ var at=new Date().toISOString();if(DEMO){S.lastBk=at;flash("backup",txt);return;}
+ sb.from("settings").upsert({key:"derniere_sauvegarde",value:{at:at},updated_at:at}).then(function(r){if(r.error)flash("backup",txt+" Sa date n’a pas pu être notée.");else{S.lastBk=at;flash("backup",txt);}});}
+/* rappel au-delà de 3 mois ; jamais de sauvegarde notée : seulement si l'Académie sert depuis plus de 3 mois */
+function bkLate(){if(S.offline||!S.plans.length)return false;return dDiff(TODAY,S.lastBk?S.lastBk.slice(0,10):S.plans[0].week_start)>92;}
 function doBackup(){
  var fin=function(d){var blob=new Blob([JSON.stringify(d,null,1)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kizuna-sauvegarde-"+TODAY+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
-  var n=0;Object.keys(d.tables).forEach(function(k){n+=d.tables[k].length;});flash("backup","Sauvegarde téléchargée : "+d.plans.length+" semaines et "+n+" lignes de données.");};
+  var n=0;Object.keys(d.tables).forEach(function(k){n+=d.tables[k].length;});bkMark("Sauvegarde téléchargée : "+d.plans.length+" semaines et "+n+" lignes de données.");};
  if(DEMO||S.offline){var ck={};Object.keys(S.done).forEach(function(k){ck[k]=1;});fin({format:"kizuna-sauvegarde",version:1,at:new Date().toISOString(),settings:{famille:S.fam},plans:S.plans,checks:ck,tables:{extras:S.extras,ideas:S.ideas,stamps:S.stamps,books:S.books,teacher_notes:S.notes,tips:S.tips,reading:S.reading||[]}});return;}
  flash("backup","Préparation de la sauvegarde…");
  Promise.all([sb.from("settings").select("*"),sb.from("plans").select("*")].concat(BK_TABLES.map(function(t){return selectAll(t);}))).then(function(r){
@@ -233,9 +239,9 @@ function doBackup(){
 /* ------------------------------------------------------------ hors ligne (0.17) */
 var SNAP="kizuna-snap",QUEUE="kizuna-queue";
 function saveSnap(){if(DEMO||S.offline)return;try{var ck=Object.keys(S.done).map(function(id){var r={id:id};if(S.diff[id])r.difficulty=S.diff[id];if(S.meth[id]){r.method=S.meth[id].m.join(",");r.minutes=S.meth[id].min;}return r;});
- localStorage.setItem(SNAP,JSON.stringify({at:new Date().toISOString(),fam:S.fam,lock:S.lock,plans:S.plans,checks:ck,extras:S.extras,sync:S.sync,syncOk:S.syncOk||null,ideas:S.ideas,stamps:S.stamps,sensei:S.sensei,books:S.books,cancels:S.cancels,notes:S.notes,tips:S.tips,reading:S.reading}));}catch(e){}}
+ localStorage.setItem(SNAP,JSON.stringify({at:new Date().toISOString(),fam:S.fam,lock:S.lock,lastBk:S.lastBk,plans:S.plans,checks:ck,extras:S.extras,sync:S.sync,syncOk:S.syncOk||null,ideas:S.ideas,stamps:S.stamps,sensei:S.sensei,books:S.books,cancels:S.cancels,notes:S.notes,tips:S.tips,reading:S.reading}));}catch(e){}}
 function loadSnap(){var d=null;try{d=JSON.parse(localStorage.getItem(SNAP)||"null");}catch(e){}if(!d||!d.plans)return false;
- S.fam=d.fam;S.lock=d.lock||null;S.plans=d.plans;readChecks(d.checks);S.extras=d.extras||[];S.sync=d.sync||null;S.syncOk=d.syncOk||null;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancels||[];S.notes=d.notes||[];S.tips=d.tips||[];S.reading=d.reading||[];
+ S.fam=d.fam;S.lock=d.lock||null;S.lastBk=d.lastBk||null;S.plans=d.plans;readChecks(d.checks);S.extras=d.extras||[];S.sync=d.sync||null;S.syncOk=d.syncOk||null;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancels||[];S.notes=d.notes||[];S.tips=d.tips||[];S.reading=d.reading||[];
  queueGet().forEach(function(q){if(q.v)S.done[q.id]=1;else delete S.done[q.id];});
  S.offline=d.at;rLoad();return true;}
 function goOffline(){if(!loadSnap())return false;start();return true;}
@@ -378,22 +384,38 @@ function tipDayCard(t,mob){return '<section class="'+(mob?"m-tip":"card side-car
 function demoExtras(){
  var b={leo:8,ines:3,sarah:13};(S.fam.children||[]).forEach(function(c){if(c.grade_bonus==null&&b[c.id]!=null)c.grade_bonus=b[c.id];});
  S.sensei.push({id:"m2",child:"leo",text:"Ta fiche de physique est propre. Ce soir, fais-toi interroger : dix questions, pas une de moins.",created_at:addDays(TODAY,-1)+"T18:00:00"});}
+/* Nombre de missions pour que la semaine soit tenue : même calcul que weeksHeld (pourcentage arrondi, TENUE). */
+function weekNeed(t){for(var n=0;n<=t;n++)if(pct({n:n,t:t})>=TENUE)return n;return t;}
+function weekCalc(t){var x=Math.round(t*TENUE/10)/10,nd=weekNeed(t),s=TENUE+" % de "+t+" = "+String(x).replace(".",",");
+ if(nd<x)return s+". Mais "+nd+" sur "+t+", c’est déjà "+TENUE+" % une fois arrondi : "+nd+" missions suffisent.";
+ return s+(x===nd?" mission"+(nd>1?"s":""):", donc "+nd+" mission"+(nd>1?"s":""))+".";}
+function weekCard(c,g){var w=g.week,nd=weekNeed(w.t),left=nd-w.n,p=g.weekPct,ok=w.t>0&&left<=0,h;
+ if(g.neutral)return '<section class="wkcard off"><b>Cette semaine : vacances</b><span>Elle ne compte pas : ni tenue, ni manquée.'+(w.n?' Tu as quand même fait '+w.n+' mission'+(w.n>1?"s":"")+'.':'')+'</span></section>';
+ if(!w.t)return '<section class="wkcard off"><b>Cette semaine : aucune mission</b><span>Elle ne compte pas pour ton grade.</span></section>';
+ h='<details class="wkcard'+(ok?" ok":"")+'" data-more="pc-wk-'+esc(c.id)+'"'+(S.open&&S.open["pc-wk-"+c.id]?" open":"")+'><summary><span class="wk-t"><b>'+(ok?"✓ ":"")+'Cette semaine : '+w.n+' / '+w.t+' mission'+(w.t>1?"s":"")+' = '+p+' %</b><span class="wk-bar" aria-hidden="true"><i style="width:'+Math.min(100,p)+'%"></i><em style="left:'+TENUE+'%"></em></span><span>'+(ok?"Semaine tenue.":left===1?"Encore une et la semaine est tenue !":"Objectif "+TENUE+" % : il en faut "+nd+".")+'</span></span><span class="chev" aria-hidden="true">›</span></summary>';
+ return h+'<div class="wk-more"><p><b>'+esc(weekCalc(w.t))+'</b></p><p>« Relire les leçons » compte une mission par matière, et un loisir prévu compte aussi. Si une mission s’ajoute ou s’enlève pendant la semaine, le calcul suit.</p></div></details>';}
+function gradeText(j,g){var gr=GRADES[j];if(j===g.i)return '<b>'+gr[0]+'</b> : ton grade'+(j?' ('+gr[1]+' semaines tenues).':', celui du départ.');
+ return '<b>'+gr[0]+'</b> : '+(j?gr[1]+' semaines tenues':'le grade du départ')+(j<g.i?'. Atteint.':'. Encore '+(gr[1]-g.tot)+'.');}
+function gradeRow(c,g,t){var sel=S.gSel&&S.gSel.c===c.id?S.gSel.i:g.i,grey={acc:"#E4ECEB"};
+ return '<section class="grcard"><div class="grow" role="group" aria-label="Les 6 grades de l’année">'+GRADES.map(function(gr,j){var st=j<g.i?"atteint":j===g.i?"ton grade":"à venir";
+  return '<button type="button" class="gr'+(j<g.i?" done":j===g.i?" now":" next")+'" data-grade="'+j+'" aria-pressed="'+(j===sel)+'" aria-label="'+gr[0]+', '+st+'">'+insignia(j,j<=g.i?t:grey,"sm")+(j<g.i?'<i aria-hidden="true">✓</i>':'')+'</button>';}).join("")+'</div><p class="gr-t" role="status">'+gradeText(sel,g)+'</p></section>';}
+/* « Nouveau » : reçu depuis moins de 14 jours et pas encore ouvert sur cet appareil */
+function noteSeen(cid){try{return JSON.parse(lsGet("kizuna-retours-lus-"+cid)||"[]")||[];}catch(e){return [];}}
+function noteNew(cid,list){var s=noteSeen(cid),lim=addDays(TODAY,-14);return list.some(function(n){return (n.created_at||n.date||"").slice(0,10)>=lim&&s.indexOf(String(n.id))<0;});}
+function pcSeen(k){var m=/^pc-(msg|note)-(.+)$/.exec(k||"");if(!m)return;
+ if(m[1]==="msg"){var l=mentorMsgs(m[2])[0];if(l)lsSet("kizuna-msg-lu-"+m[2],String(l.id));}
+ else lsSet("kizuna-retours-lus-"+m[2],JSON.stringify(notesFor(m[2],true).map(function(n){return String(n.id);})));}
+function pcLine(k,c,title,n,sub,body,neuf){var id="pc-"+k+"-"+c.id;return '<details class="pline pc-line" data-more="'+esc(id)+'"'+(S.open&&S.open[id]?" open":"")+'><summary><span class="al-t">'+title+(n==null?"":" ("+n+")")+(sub?'<small>'+sub+'</small>':'')+'</span>'+(neuf?'<em class="a-tag">Nouveau</em>':'')+'<span class="chev" aria-hidden="true">›</span></summary><div class="pl-body">'+body+'</div></details>';}
 function renderDossier(c,plan){
- var t=theme(c),g=gradeOf(c.id),st=stampsFor(c.id);
- var h='<div class="narrow">'+hero(c,plan||planOf(TODAY)||S.plans[S.plans.length-1]);
- var grey={acc:"#E4ECEB"};
- h+=side("Mon parcours de l’année",'<ol class="ladder">'+GRADES.map(function(gr,j){var s2=j<g.i?"done":j===g.i?"now":"next";
-   return '<li class="lg '+s2+'">'+insignia(j,j<=g.i?t:grey,"sm")+'<span class="lg-t"><b>'+gr[0]+'</b><small>'+(j===0?"au départ":gr[1]+" semaines tenues")+'</small></span>'+(s2==="now"?'<em class="lg-now">Ton grade</em>':s2==="done"?'<em class="lg-ok">Atteint</em>':'')+'</li>';}).join("")+'</ol>'
-  +'<p class="det">Semaines tenues depuis la rentrée : <b>'+g.held+'</b>'+(g.bonus?' · semaines accordées par ton mentor : <b>'+g.bonus+'</b> · total : <b>'+g.tot+'</b>':'')+'.</p>');
- var gl=activeGoals(c.id);
- if(gl.length)h+=side("Mes objectifs",gl.map(function(n){return goalHtml(n);}).join(""));
- var kn=notesFor(c.id,true);
- h+=side("Ce que pensent mes professeurs",kn.length?kn.map(kidNoteHtml).join(""):'<p class="none">Quand tes professeurs donnent des nouvelles, tes parents peuvent les partager ici.</p>');
- var mm=mentorMsgs(c.id).slice(0,5);
- h+=side("Messages de mon mentor",mm.length?'<ul class="mlist">'+mm.map(function(m){return '<li><span class="mt-kick">'+(m.child!=="tous"?"Pour toi":"Pour toute la promotion")+' · '+esc(fmtDate(m.created_at.slice(0,10)))+'</span><p>'+esc(m.text)+'</p></li>';}).join("")+'</ul>':'<p class="none">Les messages de ton mentor seront gardés ici.</p>');
- h+=side("Mes sceaux",st.length?st.map(function(x){return '<div class="stamp-row">'+stampHtml(46,"努")+'<span><b>'+esc((x.title||"")+(x.note?" · "+x.note:""))+'</b>'+(x.message?'<small>« '+esc(x.message)+' »</small>':'')+'<small>Sceau de l’effort · '+esc(fmtDate(x.date||x.created_at.slice(0,10)))+'</small></span></div>';}).join(""):'<p class="none">Le sceau est rare : ton mentor le remet à la main pour un vrai effort.</p>');
- h+=side("Mes promotions",'<div class="promo now">'+insignia(g.i,t,"sm")+'<span><b>Promotion '+esc(g.cls||"")+' · '+schoolYearLabel()+'</b><small>En cours · '+esc(g.name)+' pour l’instant</small></span></div><p class="det">Au dernier bilan de juin, ton mentor te remet l’insigne de ta promotion, avec le grade atteint. Il reste ici les années suivantes ; en septembre, tu repars Recrue de ta nouvelle classe.</p>');
- h+=side("Comment monter en grade",'<ul class="dots"><li>Une semaine est <b>tenue</b> quand au moins 80 % de tes missions sont faites.</li><li>Recrue au départ, puis Apprenti (3 semaines tenues), Aspirant (7), Confirmé (12), Élite (18) et Maître (25).</li><li>Tu ne perds jamais un grade, même après une semaine difficile.</li><li>Les semaines de vacances ne comptent pas : ni tenues, ni manquées.</li><li>Ton mentor peut te faire monter d’un grade pour un effort exceptionnel.</li><li>Le sceau de l’effort (努) est rare : ton mentor le remet à la main.</li></ul>');
+ var t=theme(c),g=gradeOf(c.id),st=stampsFor(c.id),gl=activeGoals(c.id),kn=notesFor(c.id,true),mm=mentorMsgs(c.id),sd={weekday:"short",day:"numeric",month:"short"};
+ var h='<div class="narrow parcours">'+hero(c)+weekCard(c,g)+gradeRow(c,g,t);
+ if(gl.length)h+='<div class="goals">'+firstN(gl,2,"pc-goals-"+c.id,function(n){return goalHtml(n);})+'</div>';
+ h+=pcLine("msg",c,"Messages de mon mentor",mm.length,mm.length?"le dernier : "+esc(fmtDate(mm[0].created_at.slice(0,10),sd)):"aucun pour l’instant",mm.length?'<ul class="mlist">'+firstN(mm,5,"pc-mm-"+c.id,function(m){return '<li><span class="mt-kick">'+(m.child!=="tous"?"Pour toi":"Pour toute la promotion")+' · '+esc(fmtDate(m.created_at.slice(0,10)))+'</span><p>'+esc(m.text)+'</p></li>';})+'</ul>':'<p>Les messages de ton mentor seront gardés ici.</p>',
+  mm.length>0&&mm[0].created_at.slice(0,10)>=addDays(TODAY,-14)&&msgUnread(c.id,mm[0]));
+ h+=pcLine("note",c,"Ce que pensent mes professeurs",kn.length,kn.length?esc((kn[0].subject||"Professeur")+", "+fmtDate(kn[0].date||TODAY,{day:"numeric",month:"short"})):"rien pour l’instant",kn.length?firstN(kn,3,"pc-kn-"+c.id,kidNoteHtml):'<p>Quand tes professeurs donnent des nouvelles, tes parents peuvent les partager ici.</p>',noteNew(c.id,kn));
+ h+=pcLine("sceau",c,"Mes sceaux",st.length,st.length?esc((st[0].title||"")+(st[0].note?", "+st[0].note:"")):"aucun pour l’instant",st.length?st.map(function(x){return '<div class="stamp-row">'+stampHtml(46,"努")+'<span><b>'+esc((x.title||"")+(x.note?" · "+x.note:""))+'</b>'+(x.message?'<small>« '+esc(x.message)+' »</small>':'')+'<small>Sceau de l’effort · '+esc(fmtDate(x.date||x.created_at.slice(0,10)))+'</small></span></div>';}).join(""):'<p>Le sceau est rare : ton mentor le remet à la main pour un vrai effort.</p>');
+ h+=pcLine("promo",c,"Mes promotions",null,"",'<div class="promo now">'+insignia(g.i,t,"sm")+'<span><b>Promotion '+esc(g.cls||"")+' · '+schoolYearLabel()+'</b><small>En cours · '+esc(g.name)+' pour l’instant</small></span></div><p>Au dernier bilan de juin, ton mentor te remet l’insigne de ta promotion, avec le grade atteint. Il reste ici les années suivantes ; en septembre, tu repars Recrue de ta nouvelle classe.</p>');
+ h+=pcLine("aide",c,"Comment monter en grade",null,"",'<p>Semaines tenues depuis la rentrée : <b>'+g.held+'</b>'+(g.bonus?' · accordées par ton mentor : <b>'+g.bonus+'</b> · total : <b>'+g.tot+'</b>':'')+'.</p><ul class="dots"><li>Une semaine est <b>tenue</b> quand au moins 80 % de tes missions sont faites.</li><li>Recrue au départ, puis Apprenti (3 semaines tenues), Aspirant (7), Confirmé (12), Élite (18) et Maître (25).</li><li>Tu ne perds jamais un grade, même après une semaine difficile.</li><li>Les semaines de vacances ne comptent pas : ni tenues, ni manquées.</li><li>Ton mentor peut te faire monter d’un grade pour un effort exceptionnel.</li><li>Le sceau de l’effort (努) est rare : ton mentor le remet à la main.</li></ul>');
  return h+'</div>';
 }
 /* --- 0.23 : semaine (planning / horaires), coup de pouce, équipe --- */
@@ -506,7 +528,7 @@ function renderLock(v){var wait=S.lockUntil&&Date.now()<S.lockUntil;
  h+='<p><a class="linkbtn" href="#accueil">Retour à l’accueil</a></p></section></div>';
  return h;}
 function lockForm(){var on=lockOn();
- var h='<form class="card f" id="lockf"><div class="ftitle"><span class="lk-ico sm" aria-hidden="true">'+LOCK_SVG+'</span><h2>Code parent</h2></div><p>'+(on?'Un code protège l’espace Parents et les Paramètres. Vous pouvez le changer ou le retirer.':'Protégez l’espace Parents et les Paramètres par un code de 4 à 8 chiffres. Les enfants gardent l’accès à leur page et aux Conseils.')+'</p>';
+ var h='<form class="card f" id="lockf"><p>'+(on?'Un code protège l’espace Parents et les Paramètres. Vous pouvez le changer ou le retirer.':'Protégez l’espace Parents et les Paramètres par un code de 4 à 8 chiffres. Les enfants gardent l’accès à leur page et aux Conseils.')+'</p>';
  h+='<div class="cols two">'+codeInput("l-code",on?"Nouveau code":"Code","new-password")+codeInput("l-code2","Confirmer le code","new-password")+'</div>';
  h+='<div class="btnrow"><button class="btn" type="submit">'+(on?"Changer le code":"Activer le code")+'</button>'+(on?'<button class="btn sec" type="button" data-act="lock-off">Retirer le code</button>':'')+'</div>'+msgHtml("lock");
  h+='<p class="det">C’est une porte, pas un coffre-fort : le code évite que l’espace Parents soit ouvert par erreur ou par curiosité. Ne reprenez pas le code de votre carte bancaire ou de votre téléphone.</p></form>';
@@ -530,7 +552,7 @@ function topbar(v){
  if(c){h+='<nav class="secnav" aria-label="Sections">'+SECTIONS.map(function(s){return '<a href="#'+esc(c.id)+(s[0]==="jour"?"":"/"+s[0])+'" class="sec" title="'+esc(s[1])+'" aria-current="'+(sec===s[0]?"page":"false")+'">'+'<span class="secpic">'+picto(s[2],30)+'</span><span class="sl">'+s[1]+'</span><span class="ss">'+s[3]+'</span></a>';}).join("")+'</nav>';}
  h+='<div class="who">';
  var cur=c||null,ct=cur?theme(cur):THEMES[themeName(null)];
- h+='<details class="pmenu"'+(S.pmenu?" open":"")+'><summary aria-label="Changer de profil"><span class="av" style="background:'+ct.bg+';color:'+ct.txt+'">'+esc(cur?cur.name.charAt(0):(v==="parents"?"P":"≡"))+'</span><span class="pm-name">'+esc(cur?cur.name:v==="parents"?"Parents":v==="parametres"?"Paramètres":v==="accueil"?"Profils":"Conseils")+'</span><span class="caret" aria-hidden="true">▾</span></summary><div class="pm-list">';
+ h+='<details class="pmenu'+(v==="parametres"?" gear":"")+'"'+(S.pmenu?" open":"")+'><summary aria-label="Changer de profil'+(v==="parametres"?" (Paramètres)":"")+'"><span class="av" style="background:'+ct.bg+';color:'+ct.txt+'">'+esc(cur?cur.name.charAt(0):(v==="parents"?"P":"≡"))+'</span>'+(v==="parametres"?'<span class="pm-gear">'+GEAR+'</span>':'<span class="pm-name">'+esc(cur?cur.name:v==="parents"?"Parents":v==="accueil"?"Profils":"Conseils")+'</span>')+'<span class="caret" aria-hidden="true">▾</span></summary><div class="pm-list">';
  children().forEach(function(ch){var t2=theme(ch);h+='<button class="pm-item" data-view="'+esc(ch.id)+'" aria-current="'+(v===ch.id?"page":"false")+'"><span class="av" style="background:'+t2.bg+';color:'+t2.txt+'">'+esc(ch.name.charAt(0))+'</span>'+esc(ch.name)+'</button>';});
  h+='<button class="pm-item" data-view="parents" aria-current="'+(v==="parents"?"page":"false")+'"><span class="av" style="background:#3A4250;color:#fff">P</span>Parents</button><button class="pm-item" data-view="conseils"><span class="av" style="background:#0D3B45;color:#fff">?</span>Conseils</button><button class="pm-item" data-view="parametres" aria-current="'+(v==="parametres"?"page":"false")+'"><span class="av" style="background:#E9EEF0;color:#0D3B45">'+GEAR+'</span>Paramètres</button></div></details>';
   h+='<button class="tourbtn" id="tour-btn" type="button" data-act="tour" aria-label="Aide : visite guidée de cet écran" title="Visite guidée de cet écran">'+BULB+'<span>Aide</span></button>';
@@ -555,7 +577,7 @@ function weeksNav(){
  if(others.length)h+='<select class="wk" id="oldweek" aria-label="Autres semaines"><option value="">Autres semaines…</option>'+others.map(function(i){return '<option value="'+i+'"'+(i===sel?" selected":"")+'>Semaine du '+lbl(i)+'</option>';}).join("")+'</select>';
  return h+'</nav>';
 }
-var FOLDS=[["tipf","Conseil","tip","Conseil","Une astuce de professeur ou de livre"],["notef","Retour de professeur","note","Prof","Message reçu, version pour l’enfant"],["stampf","Sceau de l’effort","stamp","Tampon","Récompenser un vrai effort, rarement"],["senseif","Message du mentor","sensei","Parchemin","Un mot direct à un enfant ou à tous"],["missionf","Mission","addhw","Devoir","Une mission, ou une liste collée"],["idea","Idée de loisir","idea","Sortie","Sortie, lecture plaisir"],["boostf","Coup de pouce","boost","Pouce","Faire monter un enfant d’un grade"],["teamf","Défi d’équipe","team","Equipe","Une mission pour tous les enfants"],["lockf","Code parent","lock",""],["themesf","Couleurs de héros","themes",""],["wxf","Météo du lendemain","wx",""],["vacf","Vacances et activités","vac",""],["setinstall","Installer sur un téléphone","install",""],["setbackup","Sauvegarde","backup",""],["import","Restaurer ou importer","import",""],["settings","Réglages (avancé)","settings",""]];
+var FOLDS=[["tipf","Conseil","tip","Conseil","Une astuce de professeur ou de livre"],["notef","Retour de professeur","note","Prof","Message reçu, version pour l’enfant"],["stampf","Sceau de l’effort","stamp","Tampon","Récompenser un vrai effort, rarement"],["senseif","Message du mentor","sensei","Parchemin","Un mot direct à un enfant ou à tous"],["missionf","Mission","addhw","Devoir","Une mission, ou une liste collée"],["idea","Idée de loisir","idea","Sortie","Sortie, lecture plaisir"],["boostf","Coup de pouce","boost","Pouce","Faire monter un enfant d’un grade"],["teamf","Défi d’équipe","team","Equipe","Une mission pour tous les enfants"]]; 
 function foldForms(){FOLDS.forEach(function(f){var el=document.getElementById(f[0]);if(!el||el.parentNode.tagName==="DETAILS")return;
  var d=document.createElement("details");d.className="fold"+(f[0]==="missionf"||f[0]==="notef"||f[0]==="tipf"?" wide":"");d.setAttribute("data-fold",f[0]);
  if((S.open||{})[f[0]]||S.msg[f[2]]||(f[0]==="missionf"&&(S.bulk.items||S.msg.bulk))||(f[0]==="notef"&&S.editNote)||(f[0]==="stampf"&&S.editStamp)||(f[0]==="teamf"&&S.editTeam)||(f[0]==="boostf"&&S.confirmBoost)||(f[0]==="senseif"&&S.editSensei)||(f[0]==="tipf"&&(S.editTip||S.tipDraft)))d.open=true;
@@ -569,7 +591,7 @@ function renderHome(){
  var tw=allTips(null);var tow=tw.length?tw[weekNum()%tw.length]:null;
  if(tow)h+='</div><section class="tow"><span class="kicker acc">Conseil de la semaine</span>'+tipCard(tow,true)+'<a class="linkbtn" href="#conseils">Tous les conseils</a></section><div>';
  var tp=THEMES[themeName(null)];
- h+='</div><div class="home-more"><a class="home-small" href="#parents" style="--tc:'+tp.bg+'"><span class="av" style="background:'+tp.bg+';color:#fff">P</span>Parents</a><a class="home-small" href="#conseils"><span class="av" style="background:#0D3B45;color:#fff">?</span>Conseils</a></div></div>';
+ h+='</div><div class="home-more"><a class="home-small" href="#parents" style="--tc:'+tp.bg+'"><span class="av" style="background:'+tp.bg+';color:#fff">P</span>Parents</a></div></div>';
  return h;}
 function hardOf(cid,plan){var out=[];if(!plan)return out;var ch=plan.data.children[cid];if(!ch||!ch.blocks)return out;Object.keys(ch.blocks).sort().forEach(function(d){ch.blocks[d].forEach(function(b){if(b.id&&S.diff[b.id]>=4&&S.done[b.id])out.push({l:b.l,date:d,n:S.diff[b.id]});});});return out;}
 function pendingExtras(cid,date){
@@ -1025,14 +1047,14 @@ var TOURS={
  semaine:[[".wtoggle","Vue d’ensemble ou horaires","La semaine en résumé, ou ton emploi du temps : cours, cours du soir et sport."],[".wstep","Choisir la semaine","Les flèches ‹ › passent à la semaine d’avant ou d’après."],[".glance","En un coup d’œil","Les journées bouclées et le nombre de missions faites. Pour voir un jour en détail, va dans « Aujourd’hui »."],[".ep-list","Tes épreuves","Les évaluations à venir, avec le nombre de jours qu’il reste pour les préparer."],[".ideas-card","Idées pour toi","Des idées de loisir, et tes propres propositions à tes parents."]],
  equipe:[[".team-now","Le défi de l’équipe","Une mission commune à tous les élèves. Coche « J’ai fait ma part » quand c’est fait."],[".team-gauge","La jauge de l’équipe","Elle se remplit quand chacun a fait sa part. Défi réussi : sceau 絆 pour toute l’équipe."]],
  livres:[[".rsave","Tout se garde tout seul","Pas de bouton « Enregistrer » : ce que tu écris est gardé au fur et à mesure. Tu peux sortir quand tu veux."],[".rnums","Une partie à la fois","Touche un numéro pour aller à cette partie. ✓ : partie remplie."],[".read-card","Ton livre en cours","« Mon carnet » pour noter les personnages, les lieux et les chapitres. « Ma fiche » se remplit en partie toute seule avec ton carnet."],[".bk-tabs","Carnet ou fiche","Passe de ton carnet à ta fiche de lecture d’un toucher."],[".cparts","Les parties du carnet","Va directement aux personnages, aux lieux, aux chapitres ou aux passages clés."],[".carnet-out","Imprimer","Ton carnet entier, rangé dans l’ordre des chapitres : sur papier, en PDF ou en Word."],[".lus","Tes livres lus","Touche un livre pour retrouver son carnet et sa fiche. Chaque livre fini compte pour tes badges."],["[data-rstart]","Commencer un livre","Un nouveau livre ? Ouvre son carnet de lecture."]],
- parcours:[[".dossier-hero","Ton parcours","Ton grade, ta promotion et tes semaines tenues."],[".ladder","Ton parcours de l’année","Six grades, de Recrue à Maître. Tu ne perds jamais un grade."],["h2=Mes objectifs","Tes objectifs","Un objectif donné par tes professeurs ou tes parents. Coche-le quand tu l’as tenu cette semaine."],["h2=Messages de mon mentor","Les messages de ton mentor","Les messages que tes parents t’ont adressés, gardés ici."],["h2=Mes sceaux","Tes sceaux","Rares : ton mentor les remet à la main pour un vrai effort."]],
- conseils:[[".tipfilter","Trier les conseils","Organisation, devoirs, révisions, leçons, lecture : choisis ce qui t’intéresse."],[".tips-grid","Les conseils","Conseils de l’Académie, de tes professeurs et de livres sur l’art d’apprendre."]],
+ parcours:[[".dossier-hero","Ta carte d’élève","Ton grade, et le nombre de semaines tenues pour atteindre le suivant."],[".wkcard","Ta semaine","Les missions faites, en nombre et en pourcentage. À 80 %, la semaine est tenue. Touche la carte pour voir le calcul."],[".grow","Les six grades","De Recrue à Maître. Touche un grade pour savoir ce qu’il demande. Tu ne perds jamais un grade."],[".goals","Ton objectif","Donné par tes professeurs ou tes parents. Coche-le quand tu l’as tenu cette semaine."],[".pc-line","Le reste, à ouvrir","Messages de ton mentor, retours de tes professeurs, sceaux, promotions : touche une ligne pour la lire. « Nouveau » signale ce que tu n’as pas encore ouvert."]],
+ conseils:[[".tipfilter","Choisir un thème","« Du jour » propose les conseils du moment : devoirs en semaine, révisions le samedi, organisation le dimanche, lecture en vacances. Les autres boutons montrent tous les conseils d’un thème."],[".tips-list","Les conseils","Tout se lit en faisant défiler. Un professeur ou un livre est cité quand le conseil vient de lui."]],
  parents:[[".weekbar","La semaine","Les flèches ‹ › passent à la semaine d’avant ou d’après. Dessous : la part des missions faites et les épreuves à 7 jours."],[".alerts-card:not(.syncbox)","À vérifier","Ce que le planning n’a pas pu placer ou trouve anormal : à régler avec l’enfant, ou à signaler au professeur. Les enfants ne voient pas ces alertes. Touchez une ligne pour lire le détail, puis « Traitée » : elle passe dans l’historique et ne revient que si son contenu change. « Synchro trop ancienne » s’affiche tout en haut et disparaît seule à la synchro suivante."],[".kidcards","Les enfants aujourd’hui","Ce qui reste à faire et la prochaine épreuve. Touchez une carte pour ouvrir sa journée."],[".ptabs","Quatre onglets","L’espace Parents est rangé en quatre onglets : Semaine, Enfants, Retours et conseils, Actions. Un chiffre signale ce qui attend votre réponse."],[".bilan-cta","Le bilan de la semaine","Le dimanche, faites le point en famille. Le week-end, il remonte juste sous les enfants."],[".ovcard","Avancement de la semaine","Le pourcentage de missions faites, jour par jour et pour chaque enfant."],[".hardcard","Points difficiles","Les missions que les enfants ont notées difficiles, avec un conseil pour vous. Touchez pour déplier."],[".methcard","Méthodes de travail","Comment les enfants ont révisé. Une méthode trop passive est signalée."],["#tour-btn","Revoir la visite","Le bouton Aide (l’ampoule) relance la visite de chaque écran."]],
  "parents-enfants":[[".pend-ideas","Idées à valider","Les idées proposées par les enfants : choisissez une date, puis acceptez ou refusez. « Modifier » permet une contre-proposition : changez le titre, les précisions ou la date, ajoutez un mot si vous voulez, et votre version vaut directement. L’enfant voit son idée et la vôtre."],["h2=Bibliothèque","La bibliothèque","Les livres lus et la lecture en cours de chaque enfant."],["h2=Missions ajoutées","Missions ajoutées à la main","Les missions que vous avez saisies vous-même : touchez une ligne pour l’ouvrir. Modifier ou supprimer change tout de suite la journée de l’enfant. Les passées sont repliées en bas."],[".seals-card","Sceaux et messages du mentor","Touchez une ligne pour corriger ou supprimer un sceau ou un message déjà donné."]],
  "parents-retours":[[".notes-card","Retours des professeurs","Les trois plus récents par enfant ; touchez une ligne pour le détail, « Voir les autres » pour la suite."],[".ptips-card","Conseils pour les parents","Un conseil par semaine, et tous les autres dépliables. Les enfants ne les voient pas."],[".tips-card","Conseils de la famille","Ceux que vous avez ajoutés : professeurs, livres de méthode."]],
  "parents-actions":[["[data-fold=missionf]","Ajouter une mission","Une mission à la fois, ou toute une liste collée (onglet « Coller une liste ») : l’aperçu montre aussi les lignes qu’il n’a pas comprises."],[".acts-group[data-g=enc]","Encourager","Message du mentor, sceau de l’effort, défi d’équipe et coup de pouce."],[".acts-group[data-g=tr]","Transmettre","Retour de professeur, conseil et idée de loisir. Touchez une tuile pour l’ouvrir, « ← Retour » pour revenir."]],
  bilan:[[".bilan-kid","Une carte par enfant","Les missions faites par catégorie, et quelques points proposés pour en parler ensemble."],[".bk-more","Le détail","Missions pas cochées, missions difficiles, méthodes, fiertés, semaine prochaine."],[".sunday","Préparer la semaine","Cinq gestes à cocher le dimanche, en famille."]],
- parametres:[["[data-fold=lockf]","Code parent","Protégez l’espace Parents et les Paramètres des curieux."],["[data-fold=setbackup]","Sauvegarde","Une fois par trimestre, téléchargez une sauvegarde et rangez-la hors de GitHub."],["[data-fold=themesf]","Couleurs de héros","Chaque profil choisit sa couleur."]]};
+ parametres:[[".setgrp","Vos réglages","Sous chaque titre, l’état du réglage. Touchez une ligne pour l’ouvrir ; « ← Paramètres » ou le retour du téléphone ramène ici."],["[data-rgo$='/code']","Code parent","Protégez l’espace Parents et les Paramètres des curieux."],["[data-rgo$='/couleurs']","Gardé tout seul","Couleurs, vacances et météo : un choix est gardé dès que vous le touchez. Seuls le code parent et la remise d’une sauvegarde demandent un bouton."],["[data-rgo$='/sauvegarde']","Sauvegarde","À faire une fois par trimestre. La date de la dernière est affichée ici, et un rappel apparaît dans Parents → Semaine au bout de 3 mois."]]};
 function tourKey(){var v=curView();if(child(v))return curSection();if(v==="parents"&&(location.hash||"").split("/")[1]==="bilan")return "bilan";if(v==="parents"&&pTab()!=="semaine")return "parents-"+pTab();return v;}
 function tourFind(sel){var el=null;
  if(sel.indexOf("h2=")===0){var t=sel.slice(3);[].slice.call(document.querySelectorAll("#root h2")).some(function(h){if(h.textContent.indexOf(t)===0){el=h.closest(".card")||h;return true;}});}
@@ -1078,7 +1100,9 @@ function tipForm(){
 function renderTipsParents(){
  var fam=S.tips;
  return '<section class="card wide tips-card"><div class="ftitle">'+picto("Conseil",36)+'<h2>Conseils de la famille'+(fam.length?' <small class="cnt">('+fam.length+')</small>':'')+'</h2></div>'+(fam.length?firstN(fam,3,"tp",function(t){var c=child(t.child);return openLine("c"+t.id,'<b>'+esc(t.title)+'</b><small>'+esc(tipSrcLabel({src:t.source_type||"famille",from:t.source||""}))+'</small>','<small>'+(t.subject?esc(t.subject)+' · ':'')+esc((t.moments||"general").split(",").map(function(k){return ((t.child==="parents"?PARENT_CTX:MOMENTS).filter(function(m){return m[0]===k;})[0]||["",k])[1];}).join(", "))+' · '+esc(c?c.name:t.child==="parents"?"les parents":"tous")+'</small><p>'+esc(t.body)+'</p>','<button class="btn sec mini" data-edittip="'+esc(t.id)+'">Modifier</button>','<button class="linkbtn del" data-deltip="'+esc(t.id)+'">Supprimer ce conseil</button>');}):'<p class="none">Ajoutez les conseils des professeurs ou vos fiches de livres de méthode : ils s’affichent dans l’onglet Conseils et au bon moment dans les missions.</p>')+'</section>';}
-function footer(){return '<footer class="foot">'+syncLine()+'<a href="#conseils">Conseils</a></footer>';}
+function footer(){var v=curView();return '<footer class="foot">'+syncLine()+(v==="accueil"||v==="conseils"?'':'<a href="#conseils">Conseils</a>')+'</footer>';}
+function barH(){var b=root.querySelector(".topbar");if(b)root.style.setProperty("--barh",b.offsetHeight+"px");}
+window.addEventListener("resize",barH);
 function render(){
  /* une ligne qu’on vient d’ouvrir le reste, même si l’écran se redessine au même instant (0.33.0) */
  [].forEach.call(root.querySelectorAll("details[data-more]"),function(d){S.open=S.open||{};S.open[d.getAttribute("data-more")]=d.open;});
@@ -1109,22 +1133,17 @@ function render(){
  if(c&&S.undo&&curSection()===(S.undo.fn?"livres":"jour"))h+=undoBar();
  h+='</div>';
  var keep={};[].forEach.call(root.querySelectorAll("[data-keep]"),function(el){keep[el.getAttribute("data-keep")]=[el.scrollTop,el.scrollLeft];});
- root.innerHTML=h;foldForms();bindForms();
+ root.innerHTML=h;foldForms();bindForms();barH();
  [].forEach.call(root.querySelectorAll("[data-keep]"),function(el){var k=keep[el.getAttribute("data-keep")];if(k){el.scrollTop=k[0];el.scrollLeft=k[1];}});
  var ttw=document.getElementById("ttw"),ttd=document.getElementById("tt-today");if(ttw&&ttd&&ttw.scrollWidth>ttw.clientWidth)ttw.scrollLeft=Math.max(0,ttd.offsetLeft-50);
  var uc=document.getElementById("u-code");if(uc&&!uc.disabled)uc.focus();
  if(S.tour){var tk=S.tour.k;if(tk!==tourKey())tourEnd();else setTimeout(tourPlace,0);}else tourAuto();
  if(c&&S.focus){var fb=document.querySelector(".focus [data-fdone]")||document.querySelector(".focus [data-fclose]");if(fb)fb.focus();}
 }
-function hero(c,plan){
- var t=theme(c),g=gradeOf(c.id),st=stampsFor(c.id);
- var goal=g.next?g.next[1]:GRADES[GRADES.length-1][1],base=GRADES[g.i][1],fr=g.next?Math.max(0,Math.min(1,g.tot/goal)):1;
- var h='<section class="hero dossier-hero" style="background-color:'+t.bg+';color:'+t.txt+'"><span class="michi" aria-hidden="true">道</span>';
- h+='<div class="hero-id">'+insignia(g.i,t)+'<div><span class="over">Carte d’élève'+(g.cls?' · promotion '+esc(g.cls):'')+' · '+schoolYearLabel()+'</span><h1>'+esc(c.name)+'</h1><div class="badges"><span class="gname">'+esc(g.name)+'</span></div></div></div>';
- h+='<div class="hero-stats"><div class="wk-prog"><div><span>'+(g.next?'Vers '+esc(g.next[0]):'Grade le plus haut')+'</span><b>'+g.tot+(g.next?'/'+goal:'')+'</b></div><div class="track"><i style="width:'+Math.round(fr*100)+'%;background:'+t.acc+'"></i></div><small>semaines tenues'+(g.next?' · encore '+g.left:'')+'</small></div>';
- h+='<div class="wk-prog wk-now"><div><span>Cette semaine</span><b>'+g.weekPct+' %</b></div><div class="track"><i style="width:'+g.weekPct+'%;background:'+t.acc+'"></i></div><small>'+(g.neutral?'Vacances : ne compte pas pour le grade':g.weekPct>=TENUE?'Semaine tenue pour l’instant':'80 % pour la tenir')+'</small></div>';
- h+='<div class="hero-stamps">'+stampHtml(50,"努")+'<div><b>'+st.length+'</b><small>sceau'+(st.length>1?"x":"")+'</small></div></div></div>';
- return h+'</section>';
+function hero(c){
+ var t=theme(c),g=gradeOf(c.id),goal=g.next?g.next[1]:GRADES[GRADES.length-1][1],fr=g.next?Math.max(0,Math.min(1,g.tot/goal)):1;
+ return '<section class="hero dossier-hero" style="background-color:'+t.bg+';color:'+t.txt+'"><span class="michi" aria-hidden="true">道</span><div class="hero-id">'+insignia(g.i,t)+'<div><span class="over">Carte d’élève'+(g.cls?' · promotion '+esc(g.cls):'')+'</span><h1>'+esc(c.name)+' · '+esc(g.name)+'</h1></div></div>'
+  +'<div class="dh-prog"><span>'+(g.next?'Vers '+esc(g.next[0])+' : <b>'+g.tot+' / '+goal+'</b> semaines tenues':'<b>'+g.tot+'</b> semaines tenues : le plus haut grade')+'</span><div class="track"><i style="width:'+Math.round(fr*100)+'%;background:'+t.acc+'"></i></div>'+(g.next?'<span>Encore '+g.left+'</span>':'')+'</div></section>';
 }
 
 /* --- missions : ordre, prochaine, état --- */
@@ -1235,10 +1254,10 @@ function renderSide(c,plan){
  var td=tipOfDay(c);if(td)h+=tipDayCard(td,false);
  return h+'</aside>';
 }
-function weekGlance(cid,plan){var full=0,late=0,soon=0,n=0,t=0;
- plan.data.days.forEach(function(d){var p=mprog(cid,d.date);if(!p.t)return;n+=p.n;t+=p.t;if(p.n===p.t)full++;else if(d.date<TODAY)late++;else soon++;});
+function weekGlance(cid,plan){var full=0,late=0,soon=0,w=weekProg(cid,plan),n=w.n,t=w.t; /* même compte que Mon parcours et les grades (0.34.0) */
+ plan.data.days.forEach(function(d){var p=mprog(cid,d.date);if(!p.t)return;if(p.n===p.t)full++;else if(d.date<TODAY)late++;else soon++;});
  var days=[full+" jour"+(full>1?"s":"")+" bouclé"+(full>1?"s":"")];if(late)days.push(late+" en retard");if(soon)days.push(soon+" à venir");
- return '<section class="card side-card glance"><h2>En un coup d’œil</h2>'+(t?'<p class="gl-days">'+days.join(" · ")+'</p><p class="gl-num"><b>'+n+' mission'+(n>1?"s":"")+' sur '+t+'</b>'+(n<t?' <span>encore '+(t-n)+' pour la semaine</span>':' <span>tout est fait, bravo !</span>')+'</p><div class="track"><i style="width:'+Math.round(100*n/t)+'%"></i></div>':'<p class="none">Rien de prévu cette semaine.</p>')+'</section>';}
+ return '<section class="card side-card glance"><h2>En un coup d’œil</h2>'+(t?'<p class="gl-days">'+days.join(" · ")+'</p><p class="gl-num"><b>'+n+' mission'+(n>1?"s":"")+' sur '+t+'</b>'+(n<t?' <span>encore '+(t-n)+' pour la semaine</span>':' <span>tout est fait, bravo !</span>')+'</p><div class="track"><i style="width:'+Math.round(100*n/t)+'%"></i></div><p class="gl-note">« Relire les leçons » compte une mission par matière.</p>':'<p class="none">Rien de prévu cette semaine.</p>')+'</section>';}
 function renderWeek(c,plan){
  var h='<div class="narrow">'+banner(c,esc(plan.data.title),"Ma semaine","")+weekToggle()+weekStep();
  if(weekNeutral(plan))h+='<p class="vac-note"><b>'+esc(plan.data.vac||"Vacances")+'</b> : cette semaine ne compte pas pour le grade, ni tenue, ni manquée.</p>';
@@ -1263,17 +1282,6 @@ function renderLibrary(c){
    '<button class="linkbtn del" type="button" data-delbook="'+esc(b.id)+'" aria-label="Retirer '+esc(b.title)+'">Retirer ce livre</button>',"bk");}):'<p class="none">Note ici chaque livre terminé, même pour le plaisir.</p>')+'</section>';
  h+='<section class="card side-card">'+(S.rstartOpen?'<form class="f" id="rstartf" data-child="'+esc(c.id)+'"><h2>Je commence un livre</h2><p class="det">Ton carnet de lecture t’aidera à retenir l’histoire et à faire ta fiche.</p><label for="rs-title">Titre<input id="rs-title" type="text" required></label><div class="cols two"><label for="rs-author">Auteur (facultatif)<input id="rs-author" type="text"></label><label for="rs-pages">Pages (facultatif)<input id="rs-pages" type="number" min="1" max="5000" inputmode="numeric"></label></div><div class="btnrow"><button class="btn" type="submit">Ouvrir mon carnet</button><button class="btn sec" type="button" data-rstart="0">Annuler</button></div>'+msgHtml("read")+(S.readingMissing&&!DEMO?'<p class="msg err">Exécutez d’abord le bloc SQL « v0.18.0 » dans Supabase.</p>':'')+'</form>':'<button class="cta'+(cours.length?" sec-cta":"")+'" type="button" data-rstart="1">Je commence un livre</button>')+'</section>';
  h+='<section class="card side-card">'+(S.bookOpen?bookForm(c.id):'<button class="cta sec-cta" type="button" data-act="book-open">J’ai fini un livre (sans carnet)</button>')+'</section>';
- return h+'</div>';
-}
-function renderStamps(c,plan){
- var st=stampsFor(c.id);
- var h='<div class="narrow">'+hero(c,plan||planOf(TODAY)||S.plans[S.plans.length-1]);
- h+=side("Mes tampons de l’Académie",st.length?st.map(function(x){return '<div class="stamp-row">'+stampHtml(46)+'<span><b>'+esc((x.title||"")+(x.note?" · "+x.note:""))+'</b>'+(x.message?'<small>« '+esc(x.message)+' »</small>':'')+'<small>'+esc(fmtDate(x.date||x.created_at.slice(0,10)))+'</small></span></div>';}).join(""):'<p class="none">Ton premier tampon arrivera après une bonne note préparée avec tes révisions.</p>');
- var kn=notesFor(c.id,true);
- var gl=activeGoals(c.id);
- if(gl.length)h+=side("Mes objectifs",gl.map(function(n){return goalHtml(n);}).join(""));
- h+=side("Ce que pensent mes professeurs",kn.length?kn.map(kidNoteHtml).join(""):'<p class="none">Quand tes professeurs donnent des nouvelles, tes parents peuvent les partager ici.</p>');
- h+=side("Comment monter de niveau",'<ul class="dots"><li>Un niveau toutes les 40 missions cochées.</li><li>« Jours de suite » : au moins 80 % de la journée faite.</li><li>Lecteur : 15 lectures ou 3 livres. Stratège : 10 révisions. Pilier de la maison : 15 tâches.</li><li>Un tampon : une bonne note préparée avec tes révisions.</li></ul>');
  return h+'</div>';
 }
 function renderFocus(c){
@@ -1407,6 +1415,7 @@ function renderParents(noFam){
   h+=weekBar(plan,tp,pct(tot)+' % fait · '+evc+' épreuve'+(evc>1?"s":"")+' à 7 jours');
   h+=renderAlerts();
   h+='<div class="kidcards">'+children().map(kidLine).join("")+'</div>';
+  if(bkLate())h+='<a class="pline bk-late" href="#parametres/sauvegarde"><span class="al-t">'+(S.lastBk?"Sauvegarde à refaire : plus de 3 mois":"Pensez à faire une sauvegarde")+'</span><span class="chev" aria-hidden="true">›</span></a>';
   var pendN=S.ideas.filter(function(x){return x.status==="proposee";}).length;
   if(pendN)h+='<a class="palert" href="#parents/enfants">'+picto("Loisir",28)+'<span><b>'+pendN+' idée'+(pendN>1?"s":"")+'</b> des enfants attend'+(pendN>1?"ent":"")+' votre réponse</span><span class="chev" aria-hidden="true">›</span></a>';
   // Le bilan monte sur le premier écran le week-end seulement ; en semaine, il est avec les lignes repliées.
@@ -1433,7 +1442,7 @@ function renderParents(noFam){
    h+=moreBox("pmeth","pline methcard",'Méthodes de travail : '+(nMeth?nMeth+" décrite"+(nMeth>1?"s":""):"rien encore"),'<div class="pl-body">'+(msAll.length?msAll.map(function(x){var st=x[1];var arr=Object.keys(st.cnt).sort(function(a,b){return st.cnt[b]-st.cnt[a];});
     return '<div class="mk"><b>'+esc(x[0].name)+'</b><small>'+st.tot+' révision'+(st.tot>1?"s":"")+'/leçon'+(st.tot>1?"s":"")+' décrite'+(st.tot>1?"s":"")+(st.mins?' · '+st.mins+' min au total':'')+'</small><div class="m-bars">'+arr.map(function(k){return '<span class="mbar"><i style="width:'+Math.round(100*st.cnt[k]/st.tot)+'%"></i><em>'+esc(methLabel(k))+' · '+st.cnt[k]+'</em></span>';}).join("")+'</div>'+(arr.length===1&&arr[0]==="relu"?'<p class="det">Uniquement « relu le cours » : l’encourager à se faire interroger ou à refaire des exercices.</p>':'')+'</div>';}).join(""):'<p class="none">Les enfants décrivent leur méthode après une révision ou une leçon.</p>')+(S.methMissing&&!DEMO?'<p class="msg err">Exécutez le bloc SQL « v0.11.0 » pour enregistrer les méthodes.</p>':'')+parentTipFor("meth",weekNum())+'</div>');
   }
-  h+=lockOn()?'<div class="lockhint"><button class="btn sec mini lockbtn" type="button" data-act="lock-now">Verrouiller l’espace Parents</button></div>':'<div class="lockhint nocode"><span>Pas encore de code parent pour protéger cet espace.</span><a class="btn sec mini" href="#parametres">Créer le code</a></div>';
+  h+=lockOn()?'<div class="lockhint"><button class="btn sec mini lockbtn" type="button" data-act="lock-now">Verrouiller l’espace Parents</button></div>':'<div class="lockhint nocode"><span>Pas encore de code parent pour protéger cet espace.</span><a class="btn sec mini" href="#parametres/code">Créer le code</a></div>';
  }
  h+='<div class="cols">';
  if(!noFam&&tab==="enfants"){
@@ -1514,33 +1523,146 @@ function renderParents(noFam){
   h+='<a class="acts-params" href="#parametres">'+GEAR+'<span>Paramètres</span></a></div></div>';
  }
  if(noFam)h+=renderSettings(true);
- else if(pTab()!=="actions")h+='<a class="setlink" href="#parametres">'+GEAR+'<span>Paramètres : couleurs de héros, import d’historique, réglages avancés</span></a>';
+ else if(pTab()!=="actions")h+='<a class="setlink" href="#parametres">'+GEAR+'<span>Paramètres : couleurs, vacances, sauvegarde</span></a>';
  return h+'</div>';
 }
+/* 0.34.0 : une liste avec l'état de chaque rubrique ; chaque rubrique en plein écran, à son adresse (#parametres/…). */
+var SETS=[["La famille",[["code","Code parent"],["couleurs","Couleurs de héros"]]],["Le planning",[["vacances","Vacances et activités"],["meteo","Météo du lendemain"]]],["L’appareil et les données",[["appareil","Installer sur un téléphone"],["sauvegarde","Sauvegarde"],["avance","Réglages (avancé)"]]]];
+function setKey(){var k=(location.hash||"").replace("#","").split("/");if(k[0]!=="parametres"||!k[1]||(k[1]==="avance"&&DEMO))return "";return SETS.some(function(g){return g[1].some(function(x){return x[0]===k[1];});})?k[1]:"";}
+function longDate(s){return fmtDate(String(s).slice(0,10),{day:"numeric",month:"long",year:"numeric"});}
+function setState(k){
+ if(k==="code")return lockOn()?"Activé":"Non activé";
+ if(k==="couleurs")return children().map(themeName).concat([themeName(null)]).join(", ");
+ if(k==="vacances"){var n=0;children().forEach(function(c){(c.activities||[]).forEach(function(a){if(a.vacances)n++;});});return "Zone "+zoneVac()+" · "+(n?n+" activité"+(n>1?"s continuent":" continue"):"aucune activité ne continue");}
+ if(k==="meteo"){var m=wxConf();return m?(m.label||"Réglée"):"Non réglée";}
+ if(k==="appareil")return S.standalone?"Déjà installée sur cet appareil":"";
+ if(k==="sauvegarde")return S.lastBk?"Dernière : "+longDate(S.lastBk):"Dernière : aucune notée pour l’instant";
+ return "Pour les cas particuliers";}
+function setTop(title){return '<section class="hero set-hero" style="background-color:#3A4250;color:#fff">'+goBtn("set-back","#parametres","← Paramètres",{back:1})+'<h1>'+title+'</h1></section>';}
 function renderSettings(noFam){
- var h='<div class="narrow"><section class="hero" style="background-color:#3A4250;color:#fff"><div class="hero-id"><div><span class="over">Réservé aux parents</span><h1>Paramètres</h1></div></div></section><p class="acts-intro set-intro">Touchez une rubrique pour l’ouvrir.</p><div class="cols setfolds">';
- if(!noFam){
-  h+=lockForm();
-  h+='<form class="card f" id="themesf"><h2>Couleurs de héros</h2><p>Chaque profil choisit sa couleur.</p>';
-  children().forEach(function(c){h+='<label for="th-'+esc(c.id)+'">'+esc(c.name)+'<select id="th-'+esc(c.id)+'" data-theme-for="'+esc(c.id)+'">'+Object.keys(THEMES).map(function(n){return '<option'+(n===themeName(c)?" selected":"")+'>'+n+'</option>';}).join("")+'</select></label>';});
-  h+='<label for="th-parents">Parents<select id="th-parents" data-theme-for="__parents">'+Object.keys(THEMES).map(function(n){return '<option'+(n===themeName(null)?" selected":"")+'>'+n+'</option>';}).join("")+'</select></label>';
-  h+='<button class="btn" type="submit">Enregistrer les couleurs</button>'+msgHtml("themes")+'</form>';
-  h+=wxForm();
-  h+=vacForm();
- }
- h+='<section class="card" id="setinstall"><h2>Installer sur un téléphone</h2>'+(S.installEvt?'<p>Ce téléphone peut installer l’Académie comme une appli.</p><button class="btn" type="button" data-act="install">Installer l’appli</button>':S.standalone?'<p class="msg">L’Académie est déjà installée sur cet appareil.</p>':'')+'<p><b>iPhone (Safari ou Brave)</b> : bouton Partager, puis « Sur l’écran d’accueil ».</p><p><b>Android (Brave ou Chrome)</b> : menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil », puis « Installer ».</p><p><b>Ordinateur (Brave ou Chrome)</b> : icône d’installation à droite de la barre d’adresse.</p><p class="det">Le mot de passe familial est demandé une seule fois par appareil.</p></section>';
- h+='<section class="card" id="setbackup"><h2>Sauvegarde</h2><p>Un seul fichier avec toutes les données de l’Académie : réglages, semaines, coches, missions ajoutées, idées, tampons, livres, retours des professeurs, conseils. À garder sur un ordinateur ou un espace privé, <b>jamais sur GitHub</b>. Conseillé une fois par trimestre.</p><button class="btn" type="button" data-act="backup">Télécharger une sauvegarde</button>'+msgHtml("backup")+'</section>';
- h+='<form class="card f" id="import"><h2>Restaurer ou importer</h2><p>Fichier de sauvegarde ou d’historique (JSON). Les données du fichier sont ajoutées ou remplacées ; rien n’est supprimé.</p><label for="imp-file">Fichier<input id="imp-file" type="file" accept="application/json,.json" required></label><button class="btn" type="submit">Importer</button>'+msgHtml("import")+'</form>';
- if(!noFam&&!DEMO){
-  h+='<form class="card f wide" id="settings"><h2>Réglages (avancé)</h2><p>Enfants, activités, heures de coucher, tâches récurrentes. Format JSON : modifiez avec précaution.</p><label for="set-json">Réglages<textarea id="set-json" spellcheck="false" style="min-height:220px;font-family:ui-monospace,monospace;font-size:.8rem">'+esc(JSON.stringify(S.fam,null,2))+'</textarea></label><button class="btn" type="submit">Enregistrer les réglages</button>'+msgHtml("settings")+'</form>';
- }
- return h+'</div></div>';
+ if(noFam)return '<div class="narrow settings"><section class="hero set-hero" style="background-color:#3A4250;color:#fff"><h1>Paramètres</h1></section><section class="card f"><h2>Remettre une sauvegarde ou un historique</h2>'+importHtml()+'</section><section class="card">'+installHtml()+'</section></div>';
+ var k=setKey(),h='<div class="narrow settings">';
+ if(!k){
+  h+='<section class="hero set-hero" style="background-color:#3A4250;color:#fff"><h1>Paramètres</h1></section>';
+  SETS.forEach(function(g){h+='<section class="setgrp"><h2>'+g[0]+'</h2>'+g[1].filter(function(x){return x[0]!=="avance"||!DEMO;}).map(function(x){var st=setState(x[0]);return goBtn("pline setrow","#parametres/"+x[0],'<span class="al-t">'+x[1]+(st?'<small>'+esc(st)+'</small>':'')+'</span><span class="chev" aria-hidden="true">›</span>');}).join("")+'</section>';});
+  return h+'</div>';}
+ var title="";SETS.forEach(function(g){g[1].forEach(function(x){if(x[0]===k)title=x[1];});});
+ h+=setTop(title);
+ if(k==="code")h+=lockForm();
+ else if(k==="couleurs")h+=sstHtml(k)+themesHtml();
+ else if(k==="vacances")h+=sstHtml(k)+vacHtml();
+ else if(k==="meteo")h+=sstHtml(k)+wxForm();
+ else if(k==="appareil")h+='<section class="card">'+installHtml()+'</section>';
+ else if(k==="sauvegarde")h+=backupHtml();
+ else h+='<form class="card f" id="settings"><p>Enfants, activités, heures de coucher, tâches récurrentes. Format JSON : modifiez avec précaution. Ici, rien n’est gardé sans le bouton.</p><label for="set-json">Réglages<textarea id="set-json" spellcheck="false" style="min-height:220px;font-family:ui-monospace,monospace;font-size:.875rem">'+esc(JSON.stringify(S.fam,null,2))+'</textarea></label><button class="btn" type="submit">Enregistrer les réglages</button>'+msgHtml("settings")+'</form>';
+ return h+'</div>';
 }
+/* ---- réglages gardés tout seuls ----
+   Un choix = une petite modification (fn), appliquée tout de suite à l'écran, puis aux réglages relus dans la base :
+   un réglage changé au même moment sur un autre appareil n'est pas écrasé. Les modifications partent une par une. */
+var FAMQ=[],FAMSRV=null,FAMRUN=false;
+function jcopy(o){return JSON.parse(JSON.stringify(o));}
+function famLocal(){var v=jcopy(FAMSRV);FAMQ.forEach(function(q){q.fn(v);});return v;}
+function famSet(k,fn,undo){
+ if(!DEMO&&(S.offline||!navigator.onLine)){S.sUndo=null;sstShow(k,"off");return false;}
+ S.sUndo=undo?{k:k,fn:undo}:null;
+ if(DEMO){var d=jcopy(S.fam);fn(d);S.fam=d;sstShow(k,"ok");return true;}
+ if(!FAMQ.length)FAMSRV=jcopy(S.fam);
+ FAMQ.push({k:k,fn:fn});S.fam=famLocal();sstShow(k,"saving");famRun();return true;}
+function famRun(){if(FAMRUN||!FAMQ.length)return;FAMRUN=true;var q=FAMQ[0];
+ sb.from("settings").select("*").eq("key","famille").then(function(r){if(r.error)throw r.error;if(!r.data||!r.data[0])throw new Error("réglages introuvables");
+  var v=jcopy(r.data[0].value);q.fn(v);return sb.from("settings").upsert({key:"famille",value:v,updated_at:new Date().toISOString()}).then(function(w){if(w.error)throw w.error;return v;});
+ }).then(function(v){FAMRUN=false;FAMSRV=v;FAMQ.shift();S.fam=famLocal();if(FAMQ.length)famRun();else{sstShow(q.k,"ok");saveSnap();}},
+ function(){FAMRUN=false;FAMQ=[];S.fam=FAMSRV;S.sUndo=null;
+  if(setKey()===q.k){sstShow(q.k,"ko");softRender();}else{S.msg.global={t:"Un réglage n’a pas été enregistré. Refaites-le quand le réseau sera revenu.",e:true};softRender();}});}
+var SST={idle:"Chaque choix est gardé tout seul.",saving:"Enregistrement…",ok:"✓ C’est gardé",off:"Pas de réseau : rien n’a été changé.",ko:"Pas enregistré : réessayez dans un moment."};
+function sstBody(k){var s=S.sst&&S.sst.k===k?S.sst:{st:"idle"};
+ return '<span>'+esc(s.txt||SST[s.st])+(s.st==="ok"&&k==="vacances"?'. Pris en compte à la prochaine synchro.':'')+'</span>'+(S.sUndo&&S.sUndo.k===k&&(s.st==="ok"||s.st==="saving")?'<button type="button" class="linkbtn" data-sundo="1">Annuler</button>':'');}
+function sstHtml(k){var s=S.sst&&S.sst.k===k?S.sst.st:"idle";return '<div class="sst" id="sst" data-k="'+k+'" data-st="'+s+'" role="status">'+sstBody(k)+'</div>';}
+function sstShow(k,st,txt){S.sst={k:k,st:st,txt:txt};var el=document.getElementById("sst");if(el&&el.getAttribute("data-k")===k){el.setAttribute("data-st",st);el.innerHTML=sstBody(k);}}
+function reFocus(sel){var y=window.scrollY;render();var e=document.querySelector(sel);if(e)e.focus({preventScroll:true});if(window.scrollY!==y)window.scrollTo(0,y);}
+function themeSet(id,name){return function(v){if(id==="__parents"){if(name)v.parents_theme=name;else delete v.parents_theme;}else (v.children||[]).forEach(function(c){if(c.id===id){if(name)c.theme=name;else delete c.theme;}});};}
+function themesHtml(){
+ return children().map(function(c){return [c.id,c.name,themeName(c)];}).concat([["__parents","Parents",themeName(null)]]).map(function(p){
+  return '<section class="card thcard"><h2 id="th-'+esc(p[0])+'">'+esc(p[1])+' <small>· '+esc(p[2])+'</small></h2><div class="sws" role="group" aria-labelledby="th-'+esc(p[0])+'">'+Object.keys(THEMES).map(function(n){var t=THEMES[n],on=n===p[2];
+   return '<button type="button" class="sw" data-th="'+esc(p[0]+"|"+n)+'" aria-pressed="'+on+'"><i style="background:'+t.bg+';color:'+t.txt+';border-color:'+t.acc+'" aria-hidden="true">'+(on?"✓":"")+'</i><span>'+n+'</span></button>';}).join("")+'</div></section>';}).join("");}
+function zoneVac(){var z=String((S.fam||{}).zone_vacances||"C").toUpperCase();return /^[ABC]$/.test(z)?z:"C";}
+function hourOpts(a,b,cur){var m=/^(\d{1,2})\s*[h:]\s*(\d{2})?$/i.exec(String(cur||"").trim()),c=m?(+m[1])*60+(+(m[2]||0)):null,l=[],i;for(i=a;i<=b;i+=15)l.push(i);if(c!=null&&l.indexOf(c)<0){l.push(c);l.sort(function(x,y){return x-y;});}
+ return l.map(function(x){var h=Math.floor(x/60)+"h"+("0"+x%60).slice(-2);return '<option value="'+h+'"'+(x===c?" selected":"")+'>'+h.replace("h"," h ")+'</option>';}).join("");}
+function vacHtml(){var z=zoneVac(),cal=calInfo(),lo={weekday:"long",day:"numeric",month:"long"},hv=(S.fam||{}).horaires_vacances||{};
+ var h='<section class="card"><h2 id="vz">Zone de vacances</h2><div class="mtabs zones" role="group" aria-labelledby="vz">'+["A","B","C"].map(function(x){return '<button type="button" class="btn'+(x===z?"":" sec")+'" data-zone="'+x+'" aria-pressed="'+(x===z)+'">Zone '+x+'</button>';}).join("")+'</div>';
+ if(cal&&cal.next&&(!cal.zone||String(cal.zone).toUpperCase()===z)){var n=cal.next;h+='<p>Prochaines vacances : <b>'+esc(n.l)+'</b>, du '+esc(fmtDate(n.start,lo))+' au '+esc(fmtDate(addDays(n.end,-1),lo))+' (rentrée le '+esc(fmtDate(n.end,lo))+').</p>';}
+ else h+='<p>Les dates des prochaines vacances s’afficheront ici après la prochaine « Synchro planning ».</p>';
+ if(cal&&cal.etat==="cache")h+='<p>À la dernière synchro, le site officiel n’a pas répondu : la dernière copie enregistrée a servi.</p>';
+ if(cal&&cal.etat==="absent")h+='<p class="msg err">Calendrier des vacances indisponible à la dernière synchro : seuls les jours fériés sont pris en compte.</p>';
+ h+='</section><section class="card"><h2>Continuent pendant les vacances</h2>';
+ children().forEach(function(c){var l=c.activities||[],on=l.filter(function(a){return a.vacances;}).length;
+  if(!l.length){h+='<p class="va-none"><b>'+esc(c.name)+'</b> · aucune activité</p>';return;}
+  h+=moreBox("va-"+esc(c.id),"va-kid",'<b>'+esc(c.name)+'</b> · '+on+' sur '+l.length,l.map(function(a,i){var id="vac-"+c.id+"-"+i;
+   return '<label class="chkline" for="'+esc(id)+'"><input type="checkbox" id="'+esc(id)+'" data-vacact="'+esc(c.id)+'|'+i+'"'+(a.vacances?" checked":"")+'><span>'+esc(a.label||"Activité")+', '+esc(JOURS[+a.wd]||"")+' '+esc(a.start||"")+'</span></label>';}).join(""));});
+ h+='</section><section class="card f"><h2>Horaires des vacances</h2><div class="cols two"><label for="vac-lever">Lever<select id="vac-lever" data-hv="lever">'+hourOpts(360,720,hv.lever||"9h30")+'</select></label><label for="vac-coucher">Coucher<select id="vac-coucher" data-hv="coucher">'+hourOpts(1200,1425,hv.coucher||"23h30")+'</select></label></div></section>';
+ return h+moreBox("va-aide","pline","Comment ça marche",'<div class="pl-body"><p>À chaque synchro, le PC lit le calendrier officiel des vacances et calcule les jours fériés. Ces jours-là, pas de cours : le planning devient celui d’un jour libre, avec « Garder le rythme » (20 minutes, en semaine).</p><p>Les activités non cochées disparaissent pendant les vacances et les jours fériés. Les horaires valent pour tous les enfants, pas pour un jour férié isolé. La veille de la rentrée, le coucher habituel revient.</p></div>');}
+function wxSave(){var g=function(i){return (document.getElementById(i).value||"").trim();},a=g("wx-lat"),o=g("wx-lon"),lb=g("wx-label");
+ if(!a||!o){sstShow("meteo","bad",!a&&!o?"Indiquez la latitude et la longitude.":"Il manque la "+(a?"longitude":"latitude")+" : rien n’est encore gardé.");return;}
+ var lat=parseFloat(a.replace(",",".")),lon=parseFloat(o.replace(",","."));
+ if(!(lat>=41&&lat<=52)||!(lon>=-6&&lon<=10)){sstShow("meteo","bad","Coordonnées hors de France métropolitaine : rien n’est gardé. Exemple : 48,85 et 2,35.");return;}
+ var m={lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100,label:lb},old=(S.fam||{}).meteo||{};if(old.lat===m.lat&&old.lon===m.lon&&(old.label||"")===lb)return;
+ WX.d=null;WX.at=0;WX.failAt=0;if(famSet("meteo",function(v){v.meteo=m;})){var b=document.getElementById("wx-off");if(b)b.hidden=false;}}
+function devKind(){var u=navigator.userAgent||"";return /iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(u)?"android":"pc";}
+function installHtml(){var H={ios:["iPhone (Safari ou Brave)","Bouton Partager, puis « Sur l’écran d’accueil »."],android:["Android (Brave ou Chrome)","Menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil », puis « Installer »."],pc:["Ordinateur (Brave ou Chrome)","Icône d’installation à droite de la barre d’adresse."]},k=devKind();
+ var h=setKey()?'':'<h2>Installer sur un téléphone</h2>';
+ if(S.standalone)h+='<p class="msg">L’Académie est déjà installée sur cet appareil.</p>';
+ h+='<h2 class="in-h">'+H[k][0]+'</h2><p>'+H[k][1]+'</p>'+(S.installEvt?'<button class="btn" type="button" data-act="install">Installer l’appli</button>':'');
+ ["ios","android","pc"].forEach(function(x){if(x!==k)h+=moreBox("in-"+x,"va-kid",H[x][0],'<p>'+H[x][1]+'</p>');});
+ return h+'<p class="in-f">Le mot de passe familial est demandé une seule fois par appareil.</p>';}
+function backupHtml(){
+ return '<section class="card"><h2>'+(S.lastBk?"Dernière sauvegarde : "+esc(longDate(S.lastBk)):"Aucune sauvegarde notée pour l’instant")+'</h2><p>Un seul fichier avec toutes les données de l’Académie. Conseillé une fois par trimestre. À garder sur un ordinateur ou un espace privé, <b>jamais sur GitHub</b>.</p><button class="btn" type="button" data-act="backup">Télécharger une sauvegarde</button>'+msgHtml("backup")+'</section>'
+  +'<details class="pline" data-more="bk-imp"'+(S.imp||S.msg.import||(S.open&&S.open["bk-imp"])?" open":"")+'><summary><span class="al-t">Remettre une sauvegarde</span><span class="chev" aria-hidden="true">›</span></summary><div class="pl-body f">'+importHtml()+'</div></details>';}
+var IMP_N=[["extras","mission ajoutée","missions ajoutées"],["books","livre","livres"],["reading","carnet de lecture","carnets de lecture"],["stamps","sceau","sceaux"],["sensei_messages","message du mentor","messages du mentor"],["teacher_notes","retour de professeur","retours de professeurs"],["tips","conseil","conseils"],["ideas","idée","idées"],["challenges","défi","défis"],["cancellations","cours annulé","cours annulés"]];
+function impSum(d){var tb=d.tables||{},out=[],add=function(n,a,b){if(n)out.push(fmtN(n)+" "+(n>1?b:a));};
+ add((d.plans||[]).length,"semaine","semaines");add(tb.checks&&tb.checks.length?tb.checks.length:Object.keys(d.checks||{}).length,"coche","coches");
+ IMP_N.forEach(function(x){add((tb[x[0]]||[]).length,x[1],x[2]);});if(d.settings&&d.settings.famille)out.push("les réglages de la famille");return out;}
+function importHtml(){var im=S.imp,h='<form id="import">';if(im){
+  h+='<div class="impsum" role="status"><b>'+(im.d.at?"Fichier du "+esc(longDate(im.d.at)):"Fichier « "+esc(im.name)+" »")+'</b><p>'+esc(im.sum.join(", "))+'.</p><p>Ces données seront <b>ajoutées ou remplacées</b>. Rien ne sera supprimé. Le code parent ne change pas.</p>'+(S.fam?'<p>Par prudence, téléchargez d’abord l’état actuel (bouton plus haut).</p>':'')+'<div class="btnrow"><button class="btn" type="button" data-imp="no"'+(im.busy?" disabled":"")+'>Ne rien changer</button><button class="btn sec conf-yes" type="button" data-imp="yes"'+(im.busy?" disabled":"")+'>'+(im.busy?"En cours…":"Oui, remettre")+'</button></div></div>';}
+ else h+='<label for="imp-file">Fichier de sauvegarde (JSON)<input id="imp-file" type="file" accept="application/json,.json"></label><p>Un résumé s’affiche avant d’écrire quoi que ce soit.</p>';
+ return h+'</form>'+msgHtml("import");}
+function impRead(file){file.text().then(function(txt){var d;try{d=JSON.parse(txt);}catch(e){flash("import","Fichier illisible : rien n’a été changé.",true);return;}
+  var sum=d&&typeof d==="object"&&!Array.isArray(d)?impSum(d):[];if(!sum.length){flash("import","Ce fichier n’est pas une sauvegarde de l’Académie : rien n’a été changé.",true);return;}
+  delete S.msg.import;S.imp={d:d,name:file.name,sum:sum};render();var b=document.querySelector('[data-imp="no"]');if(b){b.focus({preventScroll:true});b.closest(".impsum").scrollIntoView({block:"center"});}},function(){flash("import","Fichier illisible : rien n’a été changé.",true);});}
+function impWrite(){var im=S.imp;if(!im||im.busy)return;var d=im.d;
+ if(DEMO){S.imp=null;flash("import","Mode démo : rien n’a été écrit.",true);return;}
+ im.busy=true;render();var jobs=[],tb=d.tables||{},ids=Object.keys(d.checks||{});
+ /* ni le code parent (un ancien code oublié fermerait l'espace), ni la date de la dernière sauvegarde */
+ if(d.settings)Object.keys(d.settings).forEach(function(k){if(k!=="parent_lock"&&k!=="derniere_sauvegarde")jobs.push(sb.from("settings").upsert({key:k,value:d.settings[k]}));});
+ if(d.plans&&d.plans.length)jobs.push(sb.from("plans").upsert(d.plans));
+ if(!(tb.checks&&tb.checks.length))for(var i=0;i<ids.length;i+=400)jobs.push(sb.from("checks").upsert(ids.slice(i,i+400).map(function(id){return {id:id,done:true};})));
+ Object.keys(tb).forEach(function(t){if(BK_TABLES.indexOf(t)<0)return;var rows=tb[t]||[];for(var j=0;j<rows.length;j+=400)jobs.push(sb.from(t).upsert(rows.slice(j,j+400)));});
+ Promise.all(jobs).then(function(rs){S.imp=null;var bad=rs.filter(function(r){return r.error;})[0];if(bad)flash("import","Une partie n’a pas pu être remise : "+bad.error.message,true);else{flash("import","Sauvegarde remise.");loadAll();}},function(e){S.imp=null;flash("import","Une partie n’a pas pu être remise : "+e.message,true);});}
+function settingsClick(t){var x;
+ if((x=t.getAttribute("data-th"))){var p=x.split("|"),c=child(p[0]),old=p[0]==="__parents"?(S.fam||{}).parents_theme:c&&c.theme;if(p[1]===themeName(c||null))return true;famSet("couleurs",themeSet(p[0],p[1]),themeSet(p[0],old));reFocus('[data-th="'+x+'"]');return true;}
+ if((x=t.getAttribute("data-zone"))){if(x!==zoneVac()){famSet("vacances",function(v){v.zone_vacances=x;});reFocus('[data-zone="'+x+'"]');}return true;}
+ if(t.hasAttribute("data-sundo")){var u=S.sUndo;if(u){famSet(u.k,u.fn);reFocus(".set-back");}return true;}
+ if((x=t.getAttribute("data-imp"))){if(x==="yes")impWrite();else{S.imp=null;render();var f=document.getElementById("imp-file");if(f)f.focus();}return true;}
+ return false;}
+root.addEventListener("change",function(e){var x=e.target,k;if(!x||!x.getAttribute)return;
+ if(x.id==="imp-file"){if(x.files[0])impRead(x.files[0]);return;}
+ if(/^wx-(lat|lon|label)$/.test(x.id)){wxSave();return;}
+ if((k=x.getAttribute("data-hv"))){var hr=x.value;famSet("vacances",function(v){v.horaires_vacances=Object.assign({lever:"9h30",coucher:"23h30"},v.horaires_vacances);v.horaires_vacances[k]=hr;});reFocus("#"+x.id);return;}
+ if((k=x.getAttribute("data-vacact"))){var p=k.split("|"),on=x.checked,c=child(p[0]),a=c&&(c.activities||[])[+p[1]];if(!a)return;
+  famSet("vacances",function(v){(v.children||[]).forEach(function(z){if(z.id===p[0])(z.activities||[]).forEach(function(b){if(b.label===a.label&&String(b.wd)===String(a.wd)&&b.start===a.start){if(on)b.vacances=true;else delete b.vacances;}});});});reFocus('[data-vacact="'+k+'"]');}});
+/* « Du jour » suit le jour, pas l'enfant (écran ouvert à tous) : 3 conseils d'un thème, qui tournent d'un jour à l'autre. */
+function tipsNow(){var o=offOf(TODAY),wd=new Date(TODAY+"T12:00:00").getDay();
+ var m=(o&&o.k==="vac")||weekNeutral(planOf(TODAY))?["lec","Pour les vacances"]:wd===6?["rev","Pour ce samedi"]:wd===0?["general","Pour ce dimanche"]:["dev","Pour ce soir"];
+ var l=allTips(null).filter(function(t){return t.moments.indexOf(m[0])>=0;}),dn=Math.floor(new Date(TODAY+"T12:00:00").getTime()/86400000),out=[],i;
+ if(m[0]==="general"){var r=l.filter(function(t){return t.title==="Le rituel du dimanche";})[0];if(r){out.push(r);l=l.filter(function(t){return t!==r;});}}
+ for(i=0;l.length&&out.length<3&&i<l.length;i++)out.push(l[(dn*3+i)%l.length]);
+ return {k:m[0],t:m[1]+" · "+noteLabel(MOMENTS,m[0]),list:out};}
+function tipRead(t){return '<article class="tip src-'+esc(t.src)+'"><h3>'+esc(t.title)+'</h3><p>'+esc(t.body)+'</p>'+(t.src==="academie"?'':'<small>'+esc(tipSrcLabel(t))+(t.subject?' · '+esc(t.subject):'')+'</small>')+'</article>';}
 function renderTips(plan){
- var h='<section class="hero" style="background-color:#0D3B45;color:#FFFFFF"><div class="hero-id"><div><span class="over">Conseils de l’Académie</span><h1>Bien apprendre, bien s’organiser</h1></div></div></section>';
- h+='<nav class="tipfilter" aria-label="Filtrer les conseils">'+[["tous","Tous"]].concat(MOMENTS).map(function(m){return '<button class="wk" data-tipf="'+m[0]+'" aria-pressed="'+(S.tipFilter===m[0])+'">'+m[1]+'</button>';}).join("")+'</nav>';
- var list=allTips(null).filter(function(t){return S.tipFilter==="tous"||t.moments.indexOf(S.tipFilter)>=0;});
- h+='<p class="acts-intro tips-count">'+list.length+' conseil'+(list.length>1?"s":"")+' · touchez un titre pour le lire.</p><div class="tips-grid folded">'+list.map(function(t){return '<details class="tip src-'+esc(t.src)+'"><summary><span class="tip-src">'+esc(tipSrcLabel(t))+(t.subject?' · '+esc(t.subject):'')+'</span><h3>'+esc(t.title)+'</h3></summary><p>'+esc(t.body)+'</p></details>';}).join("")+'</div>';
+ var cur=S.tipFilter,now=cur==="jour"?tipsNow():null,list=now?now.list:allTips(null).filter(function(t){return t.moments.indexOf(cur)>=0;});
+ var h='<div class="narrow conseils" style="--child:#0D3B45;--ctxt:#FFFFFF;--childfg:#0D3B45"><section class="hero" style="background-color:#0D3B45;color:#FFFFFF"><h1>Bien apprendre, bien s’organiser</h1></section>';
+ h+='<nav class="tipfilter" aria-label="Choisir un thème">'+[["jour","Du jour"]].concat(MOMENTS).map(function(m){return '<button type="button" class="btn'+(cur===m[0]?"":" sec")+'" data-tipf="'+m[0]+'" aria-pressed="'+(cur===m[0])+'">'+m[1]+'</button>';}).join("")+'</nav>';
+ h+='<h2 class="tips-h" id="tips-h">'+esc(now?now.t:noteLabel(MOMENTS,cur)+" ("+list.length+")")+'</h2><div class="tips-list">'+list.map(tipRead).join("")+'</div></div>';
  return h;
 }
 
@@ -1584,27 +1706,9 @@ function vacCard(o,day){var h='<div class="m-vac"><b>'+esc(o.k==="vac"?o.l:"Jour
  else h+='<span>Pas de cours aujourd’hui.</span>';
  return h+'</div>';}
 function calInfo(){var best=null;S.plans.forEach(function(p){var c=p.data.calendrier;if(c&&(!best||p.data.week_start>best.ws))best={ws:p.data.week_start,c:c};});return best&&best.c;}
-function vacForm(){var f=S.fam||{},z=String(f.zone_vacances||"C").toUpperCase(),cal=calInfo(),lo={weekday:"long",day:"numeric",month:"long"};
- var h='<form class="card f" id="vacf"><h2>Vacances et activités</h2><p>À chaque synchro, le PC lit le calendrier officiel des vacances scolaires et calcule les jours fériés. Ces jours-là, pas de cours : le planning devient celui d’un jour libre, avec une mission « Garder le rythme » de 20 minutes en semaine, et la veille de la rentrée, la relecture et le sac.</p>';
- h+='<label for="vac-zone">Zone de vacances<select id="vac-zone">'+["A","B","C"].map(function(x){return '<option value="'+x+'"'+(x===z?" selected":"")+'>Zone '+x+'</option>';}).join("")+'</select></label>';
- if(cal&&cal.next){var n=cal.next;h+='<p class="det">Prochaines vacances : <b>'+esc(n.l)+'</b>, du '+esc(fmtDate(n.start,lo))+' au '+esc(fmtDate(addDays(n.end,-1),lo))+' (rentrée le '+esc(fmtDate(n.end,lo))+').</p>';}
- else h+='<p class="det">Les dates des prochaines vacances s’afficheront ici après la prochaine « Synchro planning ».</p>';
- if(cal&&cal.etat==="cache")h+='<p class="det">À la dernière synchro, le site officiel n’a pas répondu : la dernière copie enregistrée a servi.</p>';
- if(cal&&cal.etat==="absent")h+='<p class="msg err">Calendrier des vacances indisponible à la dernière synchro : seuls les jours fériés sont pris en compte.</p>';
- h+='<fieldset class="kidver vac-acts"><legend>Activités qui continuent pendant les vacances</legend><p class="det">Les autres disparaissent du planning pendant les vacances et les jours fériés.</p>';var any=false;
- children().forEach(function(c){(c.activities||[]).forEach(function(a,i){any=true;var id="vac-"+c.id+"-"+i;
-  h+='<label class="chkline" for="'+esc(id)+'"><input type="checkbox" id="'+esc(id)+'" data-vacact="'+esc(c.id)+'|'+i+'"'+(a.vacances?" checked":"")+'><span><b>'+esc(c.name)+'</b> · '+esc(a.label||"Activité")+' · '+esc(JOURS[+a.wd]||"")+' '+esc(a.start||"")+'</span></label>';});});
- if(!any)h+='<p class="det">Aucune activité enregistrée.</p>';
- var hv=f.horaires_vacances||{};
- h+='</fieldset><fieldset class="kidver"><legend>Horaires pendant les vacances</legend><p class="det">Pour tous les enfants, les jours de vacances scolaires (pas les jours fériés isolés). La veille de la rentrée, le coucher habituel revient.</p><div class="cols two"><label for="vac-lever">Lever<input id="vac-lever" type="text" inputmode="text" placeholder="ex. 9h30" value="'+esc(hv.lever||"9h30")+'"></label><label for="vac-coucher">Coucher<input id="vac-coucher" type="text" inputmode="text" placeholder="ex. 23h30" value="'+esc(hv.coucher||"23h30")+'"></label></div></fieldset>';
- h+='<div class="btnrow"><button class="btn" type="submit">Enregistrer</button></div>'+msgHtml("vac")+'</form>';
- return h;}
-function wxForm(){var m=(S.fam||{}).meteo||{};
- var h='<form class="card f" id="wxf"><h2>Météo du lendemain</h2><p>Affichée près de « Préparer le sac de demain ». Indiquez le <b>centre du département</b>, pas votre commune. Ces coordonnées restent dans vos réglages, jamais sur GitHub. Source : Open-Meteo (gratuit, sans compte).</p>';
- h+='<div class="cols two"><label for="wx-lat">Latitude<input id="wx-lat" type="text" inputmode="decimal" placeholder="ex. 48,85" value="'+esc(m.lat==null?"":String(m.lat).replace(".",","))+'"></label><label for="wx-lon">Longitude<input id="wx-lon" type="text" inputmode="decimal" placeholder="ex. 2,35" value="'+esc(m.lon==null?"":String(m.lon).replace(".",","))+'"></label></div>';
- h+='<label for="wx-label">Nom affiché (facultatif)<input id="wx-label" type="text" placeholder="ex. le nom du département" value="'+esc(m.label||"")+'"></label>';
- h+='<div class="btnrow"><button class="btn" type="submit">Enregistrer la météo</button>'+(m.lat!=null?'<button class="btn sec" type="button" data-act="wx-off">Ne plus afficher la météo</button>':'')+'</div>'+msgHtml("wx")+'</form>';
- return h;}
+function wxForm(){var m=(S.fam||{}).meteo||{},nb=function(x){return esc(x==null?"":String(x).replace(".",","));};
+ return '<form class="card f" id="wxf" novalidate><p>Affichée près de « Préparer le sac de demain ». Indiquez le <b>centre du département</b>, pas votre commune.</p><div class="cols two"><label for="wx-lat">Latitude<input id="wx-lat" type="text" inputmode="text" placeholder="ex. 48,85" value="'+nb(m.lat)+'"></label><label for="wx-lon">Longitude<input id="wx-lon" type="text" inputmode="text" placeholder="ex. 2,35" value="'+nb(m.lon)+'"></label></div>'
+  +'<label for="wx-label">Nom affiché (facultatif)<input id="wx-label" type="text" placeholder="ex. le nom du département" value="'+esc(m.label||"")+'"></label><p>Ces coordonnées restent dans vos réglages, jamais sur GitHub. Source : Open-Meteo (gratuit, sans compte).</p><button class="linkbtn" type="button" id="wx-off" data-act="wx-off"'+(m.lat==null?" hidden":"")+'>Ne plus afficher la météo</button></form>';}
 
 /* ------------------------------------------------------------ saisie rapide */
 var JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
@@ -1675,19 +1779,7 @@ function parseBulk(text,defChild,defSubj){
 function bindForms(){
  bindReading();brRestore();
  var f;
- if((f=document.getElementById("vacf")))f.addEventListener("submit",function(e){e.preventDefault();
-  var v=JSON.parse(JSON.stringify(S.fam||{}));v.zone_vacances=val("vac-zone")||"C";
-  var hv={},bad=false;[["lever","vac-lever","9h30"],["coucher","vac-coucher","23h30"]].forEach(function(x){var t=(val(x[1])||"").trim()||x[2],mm=t.match(/^(\d{1,2})\s*[h:]\s*(\d{2})?$/i);if(!mm||+mm[1]>23||+(mm[2]||0)>59){bad=true;return;}hv[x[0]]=(+mm[1])+"h"+(mm[2]||"00");});
-  if(bad){flash("vac","Heure non comprise : écrivez-la comme 9h30 ou 23h30.",true);return;}
-  if(parseInt(hv.coucher,10)<20){flash("vac","Le coucher doit être le soir (entre 20h00 et 23h59).",true);return;}
-  v.horaires_vacances=hv;
-  [].forEach.call(document.querySelectorAll("[data-vacact]"),function(x){var p=x.getAttribute("data-vacact").split("|"),c=(v.children||[]).filter(function(k){return k.id===p[0];})[0];var a=c&&(c.activities||[])[+p[1]];if(!a)return;if(x.checked)a.vacances=true;else delete a.vacances;});
-  saveFam(v,"vac","Enregistré. Le planning en tiendra compte à la prochaine synchro.");});
- if((f=document.getElementById("wxf"))){f.addEventListener("submit",function(e){e.preventDefault();
-  var lat=parseFloat(val("wx-lat").replace(",",".")),lon=parseFloat(val("wx-lon").replace(",","."));
-  if(!(lat>=41&&lat<=52)||!(lon>=-6&&lon<=10)){flash("wx","Coordonnées hors de France métropolitaine : vérifiez la latitude (ex. 48,85) et la longitude (ex. 2,35).",true);return;}
-  var v=JSON.parse(JSON.stringify(S.fam||{}));v.meteo={lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100,label:val("wx-label").trim()};WX.d=null;WX.at=0;WX.failAt=0;saveFam(v,"wx","Météo enregistrée");});
-  var off=f.querySelector('[data-act="wx-off"]');if(off)off.addEventListener("click",function(){var v=JSON.parse(JSON.stringify(S.fam||{}));delete v.meteo;WX.d=null;saveFam(v,"wx","La météo n’est plus affichée.");});}
+ if((f=document.getElementById("wxf")))f.addEventListener("submit",function(e){e.preventDefault();wxSave();});
  if((f=document.getElementById("addhw")))f.addEventListener("submit",function(e){
   e.preventDefault();
   var dd=val("x-due"),sem=(document.querySelector('input[name="x-sem"]:checked')||{}).value||"faire";var row={child:val("x-child"),due:(sem==="faire"&&val("x-kind")!=="rev")?addDays(dd,1):dd,subject:val("x-subj")||null,text:val("x-text"),kind:val("x-kind")};
@@ -1706,22 +1798,7 @@ function bindForms(){
   if(!v.children||!v.children.length){flash("settings","Il faut au moins un enfant dans « children ».",true);return;}
   sb.from("settings").upsert({key:"famille",value:v,updated_at:new Date().toISOString()}).then(function(r){if(r.error)flash("settings","Erreur : "+r.error.message,true);else{S.fam=v;flash("settings","Réglages enregistrés. Ils servent dès la prochaine synchronisation.");}});
  });
- if((f=document.getElementById("import")))f.addEventListener("submit",function(e){
-  e.preventDefault();
-  var file=document.getElementById("imp-file").files[0];if(!file)return;
-  file.text().then(function(txt){
-   var d;try{d=JSON.parse(txt);}catch(err){flash("import","Fichier illisible.",true);return;}
-   if(DEMO){flash("import","Import indisponible en mode démo.",true);return;}
-   var jobs=[];
-   if(d.settings)Object.keys(d.settings).forEach(function(k){jobs.push(sb.from("settings").upsert({key:k,value:d.settings[k]}));});
-   if(d.plans&&d.plans.length)jobs.push(sb.from("plans").upsert(d.plans));
-   var ids=Object.keys(d.checks||{});
-   var tb=d.tables||{};
-   if(!(tb.checks&&tb.checks.length))for(var i=0;i<ids.length;i+=400)jobs.push(sb.from("checks").upsert(ids.slice(i,i+400).map(function(id){return {id:id,done:true};})));
-   Object.keys(tb).forEach(function(t){if(BK_TABLES.indexOf(t)<0)return;var rows=tb[t]||[];for(var j=0;j<rows.length;j+=400)jobs.push(sb.from(t).upsert(rows.slice(j,j+400)));});
-   Promise.all(jobs).then(function(rs){var bad=rs.filter(function(r){return r.error;})[0];if(bad)flash("import","Erreur : "+bad.error.message,true);else{flash("import","Import terminé.");loadAll();}});
-  });
- });
+ if((f=document.getElementById("import")))f.addEventListener("submit",function(e){e.preventDefault();});
  if((f=document.getElementById("bulk"))){
   var ta=document.getElementById("bulk-text");ta.addEventListener("input",function(){S.bulk.text=ta.value;});
   f.addEventListener("submit",function(e){e.preventDefault();S.bulk.text=ta.value;S.bulk.sem=val("bulk-sem");S.bulk.items=parseBulk(ta.value,val("bulk-child"),val("bulk-subj"));S.bulk.noKid=!!S.bulk.items.noKid;if(S.bulk.sem==="faire")S.bulk.items.forEach(function(it){it.due=addDays(it.due,1);it.doDay=addDays(it.due,-1);});render();var p=document.getElementById("bulk");if(p)p.scrollIntoView({block:"start"});});
@@ -1840,13 +1917,6 @@ function bindForms(){
    saveLock(v,function(){ssSet("kizuna-unlock",hh);if(keep)lsSet("kizuna-unlock",hh);flash("lock",was?"Code changé. Les autres appareils le demanderont à la prochaine ouverture.":"Code activé. Notez-le : il sera demandé pour ouvrir l’espace Parents et les Paramètres.");});
   }).catch(function(er){flash("lock",er.message,true);});
  });
- if((f=document.getElementById("themesf")))f.addEventListener("submit",function(e){
-  e.preventDefault();
-  var v=JSON.parse(JSON.stringify(S.fam));
-  document.querySelectorAll("[data-theme-for]").forEach(function(sl){var id=sl.getAttribute("data-theme-for");if(id==="__parents")v.parents_theme=sl.value;else v.children.forEach(function(c){if(c.id===id)c.theme=sl.value;});});
-  if(DEMO){S.fam=v;flash("themes","Couleurs appliquées (démo).");return;}
-  sb.from("settings").upsert({key:"famille",value:v,updated_at:new Date().toISOString()}).then(function(r){if(r.error)flash("themes","Erreur : "+r.error.message,true);else{S.fam=v;flash("themes","Couleurs enregistrées.");}});
- });
  var sel=document.getElementById("oldweek");
  if(sel)sel.addEventListener("change",function(){if(sel.value!=="")pickWeek(+sel.value);});
 }
@@ -1855,7 +1925,7 @@ function pickWeek(idx){var p=S.plans[idx];if(!p)return;var has=p.data.days.some(
 
 root.addEventListener("click",function(e){
  var hc=e.target.closest&&e.target.closest(".home-card");if(hc&&S.plans){S.day=defaultDay();saveDay(S.day);}
- var t=e.target.closest("[data-mtab],[data-brdel],[data-rgo],[data-rback],[data-rjump],[data-cpart],[data-radd],[data-carnetword],[data-rstart],[data-rdel],[data-rdrop],[data-rfinish],[data-tipf],[data-edittip],[data-deltip],[data-note2tip],[data-mopen],[data-mtog],[data-mmin],[data-msave],[data-mskip],[data-ideaok],[data-ideano],[data-ideaedit],[data-ideaeditno],[data-alertok],[data-alertundo],[data-editnote],[data-delnote],[data-editstamp],[data-delstamp],[data-wmode],[data-boost],[data-unboost],[data-editteam],[data-delteam],[data-editmsg],[data-delmsg],[data-rate],[data-rateopen],[data-point],[data-ptclose],[data-ptok],[data-wstep],[data-undo],[data-read],[data-msgopen],[data-askpick],[data-focus],[data-fclose],[data-fdone],[data-fundo],[data-fnext],[data-cancel],[data-uncancel],[data-delbook],[data-view],[data-day],[data-id],[data-go],[data-week],[data-act],[data-delidea],[data-editx],[data-delx],[data-xfilter]");if(!t)return;
+ var t=e.target.closest("[data-mtab],[data-brdel],[data-rgo],[data-rback],[data-rjump],[data-cpart],[data-radd],[data-carnetword],[data-rstart],[data-rdel],[data-rdrop],[data-rfinish],[data-tipf],[data-grade],[data-th],[data-zone],[data-sundo],[data-imp],[data-edittip],[data-deltip],[data-note2tip],[data-mopen],[data-mtog],[data-mmin],[data-msave],[data-mskip],[data-ideaok],[data-ideano],[data-ideaedit],[data-ideaeditno],[data-alertok],[data-alertundo],[data-editnote],[data-delnote],[data-editstamp],[data-delstamp],[data-wmode],[data-boost],[data-unboost],[data-editteam],[data-delteam],[data-editmsg],[data-delmsg],[data-rate],[data-rateopen],[data-point],[data-ptclose],[data-ptok],[data-wstep],[data-undo],[data-read],[data-msgopen],[data-askpick],[data-focus],[data-fclose],[data-fdone],[data-fundo],[data-fnext],[data-cancel],[data-uncancel],[data-delbook],[data-view],[data-day],[data-id],[data-go],[data-week],[data-act],[data-delidea],[data-editx],[data-delx],[data-xfilter]");if(!t)return;
  if(t&&t.hasAttribute("data-mtab")){S.mTab=t.getAttribute("data-mtab");render();var mb=document.querySelector('[data-mtab="'+S.mTab+'"]');if(mb)mb.focus();return;}
  if(t&&readingClick(t))return;
  if(t.hasAttribute("data-brdel")){brDel(t.getAttribute("data-brdel"));if(t.getAttribute("data-brdel")==="bulk")S.bulk={text:"",items:null,sem:S.bulk.sem};render();return;}
@@ -1902,7 +1972,9 @@ root.addEventListener("click",function(e){
  if(t.hasAttribute("data-rate")){var rid=t.getAttribute("data-rate"),rn=+t.getAttribute("data-n");if(rn)setDiff(rid,rn);S.rate=null;if(S.ask&&S.ask.id===rid)S.ask=null;var cvr=child(curView()),bkr=cvr&&blockById(cvr.id,rid);
   if(S.focus&&S.askFocus===rid){S.askFocus=null;if(bkr&&METH_KINDS[bkr.k]&&!S.meth[rid])S.methFocus=rid;else{var nxr=cvr?nextTask(cvr.id,S.day):null;S.focus=nxr?keyOf(nxr):null;if(!nxr)S.msg.global={t:"Journée bouclée ! Tout est fait pour aujourd’hui.",e:false};}render();return;}
   if(bkr&&METH_KINDS[bkr.k]&&!S.meth[rid]&&!S.focus)S.methOpen=rid;render();return;}
- if(t.hasAttribute("data-tipf")){S.tipFilter=t.getAttribute("data-tipf");render();return;}
+ if(t.hasAttribute("data-tipf")){S.tipFilter=t.getAttribute("data-tipf");render();var tb=document.querySelector('[data-tipf="'+S.tipFilter+'"]'),th=document.getElementById("tips-h");if(tb)tb.focus({preventScroll:true});if(th){var nv=document.querySelector(".tipfilter").getBoundingClientRect(),dy=th.getBoundingClientRect().top-nv.bottom;if(dy<0)window.scrollBy(0,dy-8);}return;}
+ if(t.hasAttribute("data-grade")){var gi=+t.getAttribute("data-grade");S.gSel={c:curView(),i:gi};render();var gb=document.querySelector('[data-grade="'+gi+'"]');if(gb)gb.focus({preventScroll:true});return;}
+ if(settingsClick(t))return;
  if(t.hasAttribute("data-edittip")){S.editTip=t.getAttribute("data-edittip");S.tipDraft=null;goForm("tipf");return;}
  if(t.hasAttribute("data-note2tip")){var n2=S.notes.filter(function(n){return String(n.id)===t.getAttribute("data-note2tip");})[0];if(!n2)return;
   S.editTip=null;brDel("tipf:r");S.tipDraft={title:n2.goal||"Conseil de "+(n2.teacher||"professeur"),body:n2.kid_expect||n2.original||"",source_type:"prof",source:n2.teacher||"",subject:n2.subject||"",moments:"general",child:n2.child};goForm("tipf");return;}
@@ -1942,6 +2014,7 @@ root.addEventListener("click",function(e){
   if(DEMO)aftu();else sb.from("cancellations").delete().eq("id",uid).then(function(r){if(!r.error)aftu();});return;}
  if(t.getAttribute("data-act")==="print"){S.printing=true;render();setTimeout(function(){window.print();S.printing=false;render();},50);return;}
  if(t.getAttribute("data-act")==="tour"){tourStart(tourKey());return;}
+ if(t.getAttribute("data-act")==="wx-off"){WX.d=null;famSet("meteo",function(v){delete v.meteo;});reFocus("#wx-lat");return;}
  if(t.getAttribute("data-act")==="backup"){doBackup();return;}
  if(t.getAttribute("data-act")==="lock-now"){relock();location.hash="#accueil";return;}
  if(t.getAttribute("data-act")==="lock-off"){askDel({t:"Retirer le code parent ?",x:"L’espace Parents et les Paramètres seront ouverts à tous.",yes:"Oui, retirer"},t,function(){saveLock(null,function(){relock();flash("lock","Code retiré : l’espace Parents est de nouveau ouvert à tous.");});});return;}
@@ -1985,8 +2058,8 @@ root.addEventListener("keydown",function(e){
  if(e.key==="Tab"&&(S.focus||S.point)){var dlg=document.querySelector(".focus");if(dlg){var fs=[].slice.call(dlg.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter(function(x){return !x.disabled&&x.offsetParent!==null;});
   if(fs.length){var f0=fs[0],fl=fs[fs.length-1];if(!dlg.contains(document.activeElement)){e.preventDefault();f0.focus();return;}if(e.shiftKey&&document.activeElement===f0){e.preventDefault();fl.focus();return;}if(!e.shiftKey&&document.activeElement===fl){e.preventDefault();f0.focus();return;}}}}
  if(e.key==="Escape"&&S.focus){var fk=S.focus;S.focus=null;render();var back=document.querySelector('[data-focus="'+(fk||"").replace(/"/g,'\\"')+'"]');if(back)back.focus();return;}if(e.key==="Escape"&&S.bookOpen&&e.target.closest&&e.target.closest("#bookf")){S.bookOpen=false;render();var ob=document.querySelector('[data-act="book-open"]');if(ob)ob.focus();}});
-window.addEventListener("hashchange",function(){S.pmenu=false;if(RHIST.length&&RHIST[RHIST.length-1]===location.hash)RHIST.pop();rFlush();S.confBack=null;closeDel();S.rstartOpen=false;S.ideaOpen=false;var hv=(location.hash||"").replace("#","").split("/")[0];if(hv&&hv!=="parametres"&&hv!=="conseils")lsSet("kizuna-view",hv);S.bookOpen=false;S.focus=null;S.point=null;S.ask=null;S.askFocus=null;S.methFocus=null;if(S.undoKeep)S.undoKeep=false;else hideUndo();render();var ar=S.afterRender&&document.getElementById(S.afterRender);S.afterRender=null;if(ar)(ar.closest("details")||ar).scrollIntoView({block:"start"});else window.scrollTo(0,0);});
-document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute("data-more")){S.open=S.open||{};S.open[d.getAttribute("data-more")]=d.open;}},true);
+window.addEventListener("hashchange",function(){S.pmenu=false;S.sst=null;S.sUndo=null;S.imp=null;S.gSel=null;S.tipFilter="jour";if(RHIST.length&&RHIST[RHIST.length-1]===location.hash)RHIST.pop();rFlush();S.confBack=null;closeDel();S.rstartOpen=false;S.ideaOpen=false;var hv=(location.hash||"").replace("#","").split("/")[0];if(hv&&hv!=="parametres"&&hv!=="conseils")lsSet("kizuna-view",hv);S.bookOpen=false;S.focus=null;S.point=null;S.ask=null;S.askFocus=null;S.methFocus=null;if(S.undoKeep)S.undoKeep=false;else hideUndo();render();var ar=S.afterRender&&document.getElementById(S.afterRender);S.afterRender=null;if(ar)(ar.closest("details")||ar).scrollIntoView({block:"start"});else window.scrollTo(0,0);});
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute("data-more")){S.open=S.open||{};S.open[d.getAttribute("data-more")]=d.open;if(d.open)pcSeen(d.getAttribute("data-more"));}},true);
 
 /* ------------------------------------------------------------ démarrage */
 if(DEMO){loadAll();}
@@ -1997,5 +2070,5 @@ else{
 }
 if("serviceWorker" in navigator&&!/localhost|127\.0\.0\.1/.test(location.hostname)||("serviceWorker" in navigator&&/[?&]sw=1/.test(location.search))){try{navigator.serviceWorker.register(location.pathname.indexOf("/preview/")>=0?"../sw.js":"sw.js").catch(function(){});}catch(e){}}
 // recette : accès au lecteur de la saisie rapide, en mode démo seulement (aucune donnée de la famille)
-if(DEMO)window.KZT={S:S,render:function(){render();},parseBulk:parseBulk,today:function(d){var o=TODAY;if(d)TODAY=d;return o;},clearMsg:function(){S.msg={};}};
+if(DEMO)window.KZT={S:S,weekNeed:weekNeed,weekCalc:weekCalc,render:function(){render();},parseBulk:parseBulk,today:function(d){var o=TODAY;if(d)TODAY=d;return o;},clearMsg:function(){S.msg={};}};
 })();

@@ -32,7 +32,8 @@ sans toucher aux vraies coches. Compter 10 minutes.
 - [ ] Emploi du temps : **Prof absent** barre le cours, **Rétablir** l'annule.
 
 ## Paramètres
-- [ ] Changer une couleur de héros et l'enregistrer.
+- [ ] Changer une couleur de héros : « C'est gardé », puis « Annuler ».
+- [ ] Ouvrir une rubrique, revenir avec le « retour » du téléphone ; l'état sous le titre a suivi.
 - [ ] Le menu des profils (téléphone) ouvre chaque profil, l’espace Parents et les Paramètres.
 
 ## Synchro
@@ -46,4 +47,4 @@ sans toucher aux vraies coches. Compter 10 minutes.
 
 ## Recette automatique
 Avant une version importante : scripts de `tests/` (mise en page sur 4 largeurs, contrastes sur les 9 couleurs de héros, clavier, 82 parcours
-en mode démo, saisie gardée et suppressions). Voir `tests/README.md`.
+en mode démo, saisie gardée et suppressions, écrans secondaires). Voir `tests/README.md`.

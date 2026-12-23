@@ -39,7 +39,7 @@ Un planning du soir pour les enfants (collège, lycée), qui se remplit tout seu
 3. **Settings** → **Pages** → *Source* : **GitHub Actions** ; puis **Actions** → « Publier le site » → **Run workflow**.
 
 ### 3. Réglages de la famille
-Ouvrir le site, entrer le mot de passe familial, puis **Paramètres** → **Importer un historique**
+Ouvrir le site, entrer le mot de passe familial, puis **Paramètres** → **Remettre une sauvegarde**
 avec le fichier JSON de la famille (fourni à part, **jamais** dans ce dépôt). Les réglages (enfants, activités,
 coucher) se modifient ensuite dans **Paramètres** → **Réglages (avancé)**.
 

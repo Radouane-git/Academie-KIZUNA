@@ -48,6 +48,9 @@ async def demo(b):
     await pg.evaluate("()=>{KZT.today('2026-12-09');KZT.render()}"); ok("Parcours : semaine de vacances = ne compte pas", "ni tenue, ni manquée" in await T(".wkcard") and "%" not in await T(".wkcard"))
     await pg.evaluate("()=>{KZT.today('2026-12-15');const S=KZT.S;S._p=S.plans;S.plans=JSON.parse(JSON.stringify(S.plans));S.plans.forEach(p=>{p.data.children.leo.blocks={}});S.extras=[];S.ideas=[];KZT.render()}")
     ok("Parcours : semaine sans mission = ne compte pas", "aucune mission" in await T(".wkcard"), await T(".wkcard")); await pg.reload(); await pg.wait_for_timeout(1000)
+    for k in ("leo", "ines", "sarah"):
+        await go(k + "/parcours"); m = (await T(".wkcard b")).split(":")[1].split("mission")[0].split("/"); await go(k + "/semaine"); g = (await T(".gl-num b")).split()
+        ok(f"Même nombre de missions dans Mon parcours et Ma semaine ({k})", (int(m[0]), int(m[1])) == (int(g[0]), int(g[-1])), [m, g])
     # ---- Conseils
     await go("accueil"); ok("Accueil : un seul lien vers les Conseils (hors menu)", await pg.locator("#root a[href='#conseils']").count() == 1)
     await go("conseils"); ok("Conseils : un écran et demi au plus", await pg.evaluate(HAUT) <= 844 * 1.5, await pg.evaluate(HAUT))

@@ -5,6 +5,25 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.34.0] – 2026-12-23
+
+Refonte UX, **étape 6 : écrans secondaires** (Mon parcours, Conseils, Paramètres). Aucun bloc SQL, rien à faire pour la synchro.
+Publiée le 23/12 sur le « go » du père, après la préversion.
+- **Mon parcours** : la carte, la semaine, les 6 grades et l'objectif d'abord. Messages du mentor, retours des professeurs,
+  sceaux, promotions et règles sont des lignes à ouvrir, avec « Nouveau » sur ce qui n'a pas encore été lu.
+- **La semaine en nombre et en pourcentage** : « 3 / 14 missions = 21 % », l'objectif, et le calcul au toucher.
+- **Ma semaine** affiche le même nombre de missions que Mon parcours et les grades (« Relire les leçons » compte une
+  mission par matière). La règle des grades ne change pas.
+- **Conseils** : « Du jour » à l'ouverture (devoirs en semaine, révisions le samedi, organisation le dimanche, lecture en
+  vacances), un bouton par thème qui reste en haut, tous les textes déjà lisibles. Un seul lien vers les Conseils à l'accueil.
+- **Paramètres** : l'état sous chaque titre, chaque rubrique en plein écran ; le « retour » du téléphone ramène à la liste.
+- **Couleurs, vacances et météo gardées toutes seules** ; les couleurs se choisissent en pastilles, avec « Annuler ».
+  Un réglage changé en même temps sur un autre appareil n'est pas écrasé.
+- **Sauvegarde** : date de la dernière, rappel dans Parents → Semaine au-delà de 3 mois. Remettre une sauvegarde montre un
+  résumé et demande confirmation ; le code parent n'est jamais changé.
+- Bouton du haut dans Paramètres : l'icône seule, au lieu de « Paramètr… » coupé.
+- Visites guidées mises à jour. Nouveaux tests : `tests/recette_secondaires.py`.
+
 ## [0.33.0] – 2026-12-22
 
 Refonte UX, **étape 5 : ne rien perdre, ne rien effacer par erreur**. Aucun bloc SQL, rien à faire pour la synchro.

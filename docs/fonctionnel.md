@@ -18,7 +18,7 @@ de l'ENT, et qu'il coche lui-même. Les parents suivent l'avancement, ajoutent c
 |---|---|---|
 | Enfant | carte sur l'accueil, pastille ou menu avatar | voit et coche sa journée, sa semaine, ses livres, son parcours (grade, sceaux) |
 | Parents | « Parents » | suit les enfants, donne des tampons, écrit le mot du sensei, ajoute des missions, propose des idées |
-| Paramètres | roue dentée | rubriques repliées : code parent, couleurs de héros, sauvegarde, installation sur téléphone, import d'historique, réglages avancés (JSON) |
+| Paramètres | roue dentée | une ligne par rubrique avec son état : code parent, couleurs de héros, vacances et activités, météo, installation, sauvegarde (et remise), réglages avancés (JSON) |
 
 - Un seul **mot de passe familial** ouvre l'appli (demandé une fois par appareil).
 - L'appli s'ouvre sur l'**accueil** « Qui ouvre l'Académie ? » : une carte par enfant (couleur, insigne et grade, missions du jour).
@@ -26,7 +26,7 @@ de l'ENT, et qu'il coche lui-même. Les parents suivent l'avancement, ajoutent c
   la journée en cours ; au changement de date, l'appli restée ouverte se recharge seule (0.22.2).
 - Adresses : `#accueil`, `#<enfant>`, `#<enfant>/semaine`, `#<enfant>/livres`, `#<enfant>/parcours` (anciennes adresses
   `/tampons` et `/dossier` redirigées), `#<enfant>/equipe` (0.23), `#parents`,
-  `#parametres`, `#conseils`.
+  `#parametres` (une rubrique : `#parametres/couleurs`, `/code`, `/vacances`, `/meteo`, `/appareil`, `/sauvegarde`, `/avance`, 0.34), `#conseils`.
 - Sections de l'enfant (0.23) : Aujourd'hui, Ma semaine (planning ou horaires), Équipe, Bibliothèque, Mon parcours ;
   l'ancienne adresse `#<enfant>/edt` ouvre Ma semaine sur les horaires.
 - Ordinateur : sections en haut, profils en pastilles à droite. Téléphone : sections en barre du bas,
@@ -71,7 +71,8 @@ La journée, et rien qu'elle (0.31). Dans l'ordre :
 ### 3.2 Ma semaine
 La vue d'ensemble (0.31), sans liste de jours. En haut, le choix **Vue d'ensemble** ou **Horaires** (l'emploi du temps
 de la semaine, § 4 quinquies) et **‹ ›** pour changer de semaine.
-- **En un coup d'œil** : journées bouclées, en retard, à venir ; missions faites sur le total.
+- **En un coup d'œil** : journées bouclées, en retard, à venir ; missions faites sur le total. Depuis la 0.34.0, même compte que Mon parcours et les
+  grades : « Relire les leçons » compte une mission par matière, un loisir daté compte aussi.
 - **Épreuves à venir** avec un compte à rebours (Auj., J-1, J-4…), les épreuves passées repliées.
 - **Idées pour toi** (loisirs proposés par les parents, cochables) ; **Mes propositions** repliées (ouvertes s'il y a
   une contre-proposition) ; l'enfant peut **proposer une idée**, qui attend l'accord d'un parent.
@@ -86,12 +87,13 @@ l'équipe, gardé dans « Sceaux de l'équipe ». Pas de classement entre enfant
 Livres terminés (titre, auteur, pages, date), total de livres et de pages, bouton **J'ai fini un livre**
 (formulaire avec Annuler).
 
-### 3.4 Mon parcours (0.22, remplace Tampons)
-Carte d'élève complète (insigne, grade, promotion et année scolaire, barre vers le grade suivant, semaine en cours,
-nombre de sceaux, kanji 道 en filigrane), **Mon parcours de l'année** (les 6 grades : atteint, ton grade, à venir),
-**Mes objectifs** (bouton « Cette semaine, je l'ai tenu »), **Ce que pensent mes professeurs** (version pour l'enfant
-des retours partagés par les parents), **Messages de mon mentor** (les 5 derniers), **Mes sceaux** (les tampons
-donnés par les parents, kanji 努), **Mes promotions**, **Comment monter en grade**.
+### 3.4 Mon parcours (0.22, refait en 0.34)
+Visible sans défiler sur un téléphone : la **carte d'élève** (insigne, grade, promotion, barre vers le grade suivant, kanji 道 en
+filigrane) ; **la semaine** en nombre et en pourcentage (« 3 / 14 missions = 21 % », objectif, calcul au toucher), avec la même
+règle que les grades (80 %, pourcentage arrondi ; vacances ou semaine sans mission : « ne compte pas ») ; **les 6 grades** sur une
+ligne (en toucher un dit ce qu'il demande) ; **l'objectif** (bouton « Cette semaine, je l'ai tenu »).
+Puis des lignes à ouvrir : messages du mentor, retours des professeurs (version pour l'enfant), sceaux (努), promotions,
+« Comment monter en grade ». « Nouveau » : reçu depuis moins de 14 jours et pas encore ouvert sur cet appareil.
 
 ## 4. Parents
 
@@ -167,9 +169,10 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
 
 ## 4 bis. Conseils
 
-- Onglet **Conseils** : conseils de l'Académie + conseils de la famille (professeurs, fiches de livres reformulées),
-  filtrables par moment (organisation, devoirs, révisions, leçons, lecture). Depuis la 0.21, chaque conseil
-  n'affiche que son titre et sa source ; on le touche pour lire le texte.
+- Écran **Conseils** : conseils de l'Académie + conseils de la famille (professeurs, fiches de livres reformulées).
+  Depuis la 0.34, « Du jour » est choisi à l'ouverture : 3 conseils au plus, qui tournent, sur le thème du moment (devoirs du
+  lundi au vendredi, révisions le samedi, organisation le dimanche, lecture en vacances). Un bouton par thème (organisation,
+  devoirs, révisions, leçons, lecture) ; les textes sont lisibles sans toucher ; la source n'apparaît que si elle est particulière.
 - Un conseil adapté s'affiche dans l'écran « mission en cours » ; « Conseil de la semaine » sur l'accueil.
 - Les parents ajoutent, modifient, suppriment les conseils (Parents) ; un retour de professeur peut devenir un conseil.
 - Règle : écrire les conseils avec ses mots, ne jamais recopier de passages de livres.
@@ -318,7 +321,7 @@ les jours à venir sont recalculés à chaque synchronisation.
   après) et **coucher à 23h30** (« Écrans coupés » 45 minutes avant), pour tous les enfants. Le coucher tardif vaut
   seulement les soirs suivis d'un jour de vacances : **la veille de la rentrée, le coucher habituel revient**. Un jour
   férié isolé (hors vacances) garde les horaires habituels. Réglage : Paramètres → « Vacances et activités » →
-  « Horaires pendant les vacances » (`horaires_vacances` : `lever`, `coucher` ; 9h30 et 23h30 par défaut).
+  « Horaires des vacances » (`horaires_vacances` : `lever`, `coucher` ; 9h30 et 23h30 par défaut).
 
 ## 6. Progression et récompenses
 
@@ -339,6 +342,15 @@ les jours à venir sont recalculés à chaque synchronisation.
 
 Chaque profil choisit sa couleur dans Paramètres : Lagon, Sakura, Améthyste, Jade, Graphite (parents par défaut),
 Ombre, Brasier, Émeraude, Éclair. Détails dans [charte-graphique.md](charte-graphique.md).
+
+## 7 bis. Paramètres (0.34)
+
+- Chaque rubrique s'ouvre en plein écran (« ← Paramètres » ou « retour » du téléphone pour revenir).
+- **Gardé tout seul** : couleurs, vacances et activités, météo. Chaque choix est appliqué aux réglages relus dans la base :
+  un changement fait sur un autre appareil n'est pas écrasé. Sans réseau, rien n'est changé et c'est dit.
+  Le code parent, la remise d'une sauvegarde et les réglages avancés demandent un bouton.
+- **Sauvegarde** : date de la dernière affichée ; rappel d'une ligne dans Parents → Semaine au-delà de 3 mois.
+  Remettre un fichier : résumé, puis « Ne rien changer » ou « Oui, remettre ». Le code parent n'est jamais repris du fichier.
 
 ## 8. Hors périmètre (pour l'instant)
 

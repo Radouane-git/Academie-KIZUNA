@@ -77,6 +77,17 @@ Interligne 1,5. Majuscules espacées pour de courtes étiquettes seulement.
   commune (`askDel`) : quoi, pour qui, « Garder » sous le doigt, « Oui, supprimer » à contour corail foncé.
 - Chaque écran qu'on ouvre a son adresse : le « retour » du téléphone ramène un cran en arrière.
 
+## Écrans secondaires (0.34.0)
+
+- L'essentiel sur le premier écran, le reste en lignes à ouvrir (`.pline`) avec un résumé sous le titre ; « Nouveau » en pastille verte.
+- **Un réglage montre son état** sous son titre et s'ouvre en plein écran, à sa propre adresse, avec « ← Paramètres ».
+- Un réglage simple se garde tout seul : une seule ligne d'état (`.sst`) en haut de l'écran dit « ✓ C'est gardé ».
+- Une couleur se choisit en la voyant : pastille avec son nom dessous, ✓ et cadre sur celle qui est choisie.
+- Une heure se choisit dans une liste, elle ne se tape pas.
+- Un pourcentage est toujours accompagné du nombre (« 3 / 14 missions = 21 % »).
+- Écrire beaucoup de données d'un coup : d'abord un résumé, puis une confirmation.
+- Exception voulue : le bouton du haut dans Paramètres montre l'icône seule (son nom reste lu par les lecteurs d'écran).
+
 ## Couleurs (règle 60-30-10)
 
 - 60 % : fond `#F6F8F8` et cartes blanches.
