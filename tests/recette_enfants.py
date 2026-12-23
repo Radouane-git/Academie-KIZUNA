@@ -101,7 +101,7 @@ async def vacances(b):
     await pg.fill("#kd-name", "Parents"); await pg.click("[data-kd='k|4e']"); await pg.click("#next1"); await pg.wait_for_timeout(500); await pg.select_option("#kd-same", "leo"); await pg.click("#next2"); await pg.wait_for_timeout(500)
     ok("Même classe que Léo : écrit dans le résumé", "même classe que Léo" in await pg.inner_text(".kok")); await pg.click("#add"); await pg.wait_for_timeout(500)
     k = await pg.evaluate("KZT.S.fam.children[3]"); ok("Un prénom réservé (« Parents ») ne casse pas les adresses", k["id"] == "parents2" and k["ed_same_as"] == "leo", k)
-    ok("En vacances : devoirs annoncés pour la rentrée", "après la rentrée" in await pg.inner_text(".settings"))
+    ok("En vacances : devoirs annoncés dès qu’EcoleDirecte est ouvert", "dès qu’il est ouvert" in await pg.inner_text(".settings"))
     # visite guidée
     await pg.evaluate("localStorage.removeItem('kizuna-tour-enfants')"); await go("parametres/enfants"); await pg.wait_for_timeout(900); ok("Visite guidée : s'ouvre une fois sur la liste", "Vos enfants" in await pg.inner_text("#tour")); await ctx.close()
 

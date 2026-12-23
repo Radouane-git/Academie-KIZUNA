@@ -86,6 +86,13 @@ async def demo(b):
     await pg.fill("#wx-lon", "2,35"); await pg.locator("#wx-label").focus(); await pg.wait_for_timeout(150); ok("Météo : gardée dès que les deux sont bonnes", await pg.evaluate("KZT.S.fam.meteo.lon") == 2.35)
     await pg.locator("#wx-off").click(); await pg.wait_for_timeout(150); ok("Météo : « Ne plus afficher »", not await pg.evaluate("KZT.S.fam.meteo") and await pg.input_value("#wx-lat") == "")
     await go("parametres/code"); await pg.fill("#l-code", "1234"); ok("Code parent : jamais gardé sans bouton", not await pg.evaluate("KZT.S.lock") and await pg.locator("#lockf button[type=submit]").count() == 1)
+    # 0.35.1 : onglets de Ma semaine et bande des jours sur toute la largeur, moitié-moitié
+    for w in (360, 390, 1366):
+        await pg.set_viewport_size({"width": w, "height": 844}); await go("leo/semaine")
+        q = await pg.evaluate("()=>{const r=e=>e.getBoundingClientRect(),b=[...document.querySelectorAll('.wtoggle button')].map(r),n=r(document.querySelector('.wtoggle')),k=r(document.querySelector('.kid-hero'));return [Math.abs(b[0].width-b[1].width),Math.abs(n.left-k.left),Math.abs(n.right-k.right),[...document.querySelectorAll('.wtoggle button')].some(x=>x.scrollWidth>x.clientWidth)]}")
+        ok(f"Ma semaine : deux onglets de même largeur, alignés sur le titre ({w} px)", max(q[:3]) <= 1 and not q[3], q)
+        await go("leo"); q = await pg.evaluate("()=>{const r=e=>e.getBoundingClientRect(),d=r(document.querySelector('.daybar')),k=r(document.querySelector('.kid-hero')),c=[...document.querySelectorAll('.dchip')].map(r);return [Math.abs(d.left-k.left),Math.abs(d.right-k.right),Math.abs((c[0].left-d.left)-(d.right-c[6].right))]}")
+        ok(f"Aujourd'hui : les 7 jours centrés, alignés sur la carte ({w} px)", max(q) <= 1.5, q)
     ok("Démo : zéro erreur JavaScript", not errs, errs); await ctx.close()
 
 async def base(b):
