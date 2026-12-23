@@ -9,7 +9,7 @@ async def run():
     ctx=await b.new_context(viewport={"width":1366,"height":900})
     await ctx.add_init_script("for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');"%json.dumps(KEYS))
     pg=await ctx.new_page()
-    for r in ["accueil","leo","leo/livres","parents","parents/actions","conseils","parametres"]:
+    for r in ["accueil","leo","leo/livres","parents","parents/actions","conseils","parametres","parametres/code","parametres/couleurs","parametres/vacances","parametres/meteo","parametres/appareil","parametres/sauvegarde"]:
       await pg.goto(U+"#"+r); await pg.wait_for_timeout(1200)
       bad=[];n=0
       for i in range(60):

@@ -158,4 +158,4 @@ async def main():
             except Exception as e: R.append("ÉCHEC " + f.__name__ + " interrompu : " + str(e)[:400])
         await b.close()
     print("\n".join(R)); print(sum(x.startswith("OK") for x in R), "OK,", sum(x.startswith("ÉCHEC") for x in R), "échec(s)")
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())

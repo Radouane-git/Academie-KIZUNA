@@ -3,7 +3,7 @@ U=sys.argv[1] if len(sys.argv)>1 else "http://localhost:8765/?demo"   # prévers
 from playwright.async_api import async_playwright
 from navigateur import CHROME
 KIDS=["leo","ines","sarah"]
-ROUTES=["accueil"]+[f"{k}{s}" for k in KIDS for s in ["","/semaine","/edt","/equipe","/livres","/parcours"]]+["ines/livres/r1/carnet","ines/livres/r1/carnet-ecrire","ines/livres/r1/fiche","ines/livres/r1/fiche-1","ines/livres/r1/fiche-5"]+["parents","parents/enfants","parents/retours","parents/actions","parents/bilan","conseils","parametres"]
+ROUTES=["accueil"]+[f"{k}{s}" for k in KIDS for s in ["","/semaine","/edt","/equipe","/livres","/parcours"]]+["ines/livres/r1/carnet","ines/livres/r1/carnet-ecrire","ines/livres/r1/fiche","ines/livres/r1/fiche-1","ines/livres/r1/fiche-5"]+["parents","parents/enfants","parents/retours","parents/actions","parents/bilan","conseils","parametres","parametres/code","parametres/couleurs","parametres/vacances","parametres/meteo","parametres/appareil","parametres/sauvegarde"]
 KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres"]
 JS="""()=>{const W=innerWidth,out={};
 out.overflow=document.documentElement.scrollWidth>W+1?document.documentElement.scrollWidth:0;

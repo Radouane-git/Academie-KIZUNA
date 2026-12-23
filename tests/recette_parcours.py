@@ -156,7 +156,7 @@ async def run():
     await ouvre(pg.locator("[data-editmsg]").first); await pg.locator("[data-editmsg]").first.click(); await pg.wait_for_timeout(600)
     await pg.fill("#m-text","Message du mentor modifié"); await pg.locator("#senseif button[type=submit]").click(); await pg.wait_for_timeout(600)
     await go("leo/parcours")
-    ok("Message du mentor modifié visible côté enfant", "Message du mentor modifié" in await pg.inner_text("#root"))
+    ok("Message du mentor modifié visible côté enfant", "Message du mentor modifié" in await pg.locator("#root").text_content())   # 0.34.0 : ligne repliée
     await go("parents/enfants"); m0=await pg.locator("[data-delmsg]").count()
     await suppr("[data-delmsg]")
     ok("Message du mentor supprimé (après confirmation)", await pg.locator("[data-delmsg]").count()==m0-1, f"{m0}->{await pg.locator('[data-delmsg]').count()}")
@@ -229,9 +229,7 @@ async def run():
     await pg.locator("[data-more=xup]>summary").click(); await pg.locator(".xcard .lo summary").nth(7).click(); await pg.wait_for_timeout(200)
     await pg.locator(".xfilter [data-xfilter='']").click(); await pg.wait_for_timeout(300)   # le filtre redessine l'écran
     ok("Missions à venir : 6 lignes, le reste replié ; ce qui est ouvert le reste", vis==6 and await pg.locator("[data-more=xup][open]").count()==1 and await pg.locator(".xcard .lo[open]").count()>=1, vis)
-    await go("parametres")
-    await pg.locator("[data-fold=themesf]>summary").click(); await pg.wait_for_timeout(200)
-    await pg.select_option("#th-leo","Jade"); await pg.locator("#themesf button[type=submit]").click(); await pg.wait_for_timeout(500)
+    await go("parametres/couleurs"); await clic("[data-th='leo|Jade']")   # 0.34.0 : gardé tout seul
     await go("leo")
     bg=await pg.evaluate("getComputedStyle(document.querySelector('.hero')).backgroundColor")
     ok("Couleur de héros enregistrée (Jade)", bg=="rgb(20, 128, 109)", bg)
