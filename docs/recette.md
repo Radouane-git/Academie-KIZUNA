@@ -33,6 +33,7 @@ sans toucher aux vraies coches. Compter 10 minutes.
 
 ## Paramètres
 - [ ] Enfants : ajouter un enfant fictif **en mode démo**, l'ouvrir, l'archiver, le remettre.
+- [ ] Primaire (`?demo&primaire#malo`) : finir la journée, voir le pliage dans « Ma collection », « Annuler ».
 - [ ] Changer une couleur de héros : « C'est gardé », puis « Annuler ».
 - [ ] Ouvrir une rubrique, revenir avec le « retour » du téléphone ; l'état sous le titre a suivi.
 - [ ] Le menu des profils (téléphone) ouvre chaque profil, l’espace Parents et les Paramètres.
@@ -48,4 +49,4 @@ sans toucher aux vraies coches. Compter 10 minutes.
 
 ## Recette automatique
 Avant une version importante : scripts de `tests/` (mise en page sur 4 largeurs, contrastes sur les 9 couleurs de héros, clavier, 85 parcours
-en mode démo, saisie gardée et suppressions, écrans secondaires, ajout et archivage d'un enfant). Voir `tests/README.md`.
+en mode démo, saisie gardée et suppressions, écrans secondaires, ajout et archivage d'un enfant, primaire). Voir `tests/README.md`.

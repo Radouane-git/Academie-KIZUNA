@@ -35,6 +35,8 @@ de l'ENT, et qu'il coche lui-même. Les parents suivent l'avancement, ajoutent c
 
 ## 3. Écrans de l'enfant
 
+Collège, lycée, et primaire avec « l'écran des grands » : § 3.1 à 3.4. Primaire : l'atelier d'origami, § 3.5.
+
 ### 3.1 Aujourd'hui
 La journée, et rien qu'elle (0.31). Dans l'ordre :
 - **Carte d'élève** aux couleurs de l'enfant : date, salutation, missions faites et restantes, grade et promotion.
@@ -96,6 +98,19 @@ règle que les grades (80 %, pourcentage arrondi ; vacances ou semaine sans miss
 ligne (en toucher un dit ce qu'il demande) ; **l'objectif** (bouton « Cette semaine, je l'ai tenu »).
 Puis des lignes à ouvrir : messages du mentor, retours des professeurs (version pour l'enfant), sceaux (努), promotions,
 « Comment monter en grade ». « Nouveau » : reçu depuis moins de 14 jours et pas encore ouvert sur cet appareil.
+
+### 3.5 Primaire : l'atelier d'origami (0.36)
+- **Trois sections** : Aujourd'hui, Ma semaine, Ma collection. Ni pourcentage, ni grade, ni « C'était comment ? », ni bibliothèque.
+- **Aujourd'hui** : le pliage du jour et « Encore 2 plis ! », les missions, puis message du mentor, défi d'équipe et « Bon à savoir »
+  (contrôle, activité, coucher). Le rond coche, le nom ouvre la mission en grand (consigne, minuteur, « C'est fait ! »).
+- **Un pli par mission** : jusqu'à 8 missions, chacune change le dessin (pli marqué en pointillé, puis plié) ; au-delà, certaines ne
+  font avancer que la barre. Le pliage n'est fini qu'à la dernière mission.
+- **Un pliage par jour fini**, gardé le jour même. Décocher le retire, refinir rend le même. Un jour à venir terminé d'avance donne
+  son pliage quand il arrive.
+- **Ordre** : 4 modèles de sa classe dans son papier préféré, puis les 4 autres couleurs, puis le doré ; ensuite les classes d'avant.
+  Total : 24 en CP, 48 en CE1, 72 en CE2, 96 en CM1, 120 en CM2. Tout trouvé : on recommence.
+- **Avec un parent** : le rond ouvre la mission au lieu de la cocher ; on la valide ensemble (pas de code demandé).
+- **Écran des grands** : au choix dès le CM1. La collection est gardée (Mon parcours → « Mes pliages »).
 
 ## 4. Parents
 
@@ -326,6 +341,14 @@ les jours à venir sont recalculés à chaque synchronisation.
   férié isolé (hors vacances) garde les horaires habituels. Réglage : Paramètres → « Vacances et activités » →
   « Horaires des vacances » (`horaires_vacances` : `lever`, `coucher` ; 9h30 et 23h30 par défaut).
 
+### 5.8 Primaire (0.36)
+- Missions ajoutées par les parents, faites le jour choisi ; durée écrite dans la consigne, sinon 10 min (15 pour un devoir écrit).
+- Durée au plus par soir réglée par les parents (départ : 15 min CP-CE1, 20 CE2-CM1, 30 CM2). Au-delà : alerte « trop de devoirs ».
+- Contrôle : « je m'entraîne » puis « on m'interroge », 10 min chacun, dans les 3 jours d'avant.
+- Chaque jour : préparer le sac s'il y a école le lendemain, sinon ranger la chambre ; mettre la table.
+- Rien après le dîner, coucher jamais décalé ; pas de devoir après le sport. Vacances : coucher une heure plus tard au plus,
+  « Mon petit travail de vacances » (20 min au plus).
+
 ## 6. Progression et récompenses
 
 - **Grades** (0.22) : Recrue, Apprenti (3 semaines tenues), Aspirant (7), Confirmé (12), Élite (18), Maître (25).
@@ -357,8 +380,10 @@ Ombre, Brasier, Émeraude, Éclair. Détails dans [charte-graphique.md](charte-g
 
 ## 7 ter. Enfants (0.35)
 
-- **Ajouter** en 3 étapes : prénom et classe (6e à Tle, le primaire viendra plus tard) ; source des devoirs ; coucher (22h00 au plus
-  tard) et couleur. La classe donne le niveau du planning : collège ou lycée.
+- **Ajouter** en 3 étapes : prénom et classe (CP à Tle) ; source des devoirs ; coucher (22h00 au plus
+  tard) et couleur. La classe donne le niveau du planning : primaire, collège ou lycée.
+- **Primaire (0.36)** : pas d'ENT ; mercredi matin, fin de l'école, durée au plus par soir, qui coche, papier, écran (dès le CM1),
+  coucher (20h30 proposé). Passer de CM2 à la 6e change les règles et l'écran ; la source reste « aucune » tant qu'on ne la choisit pas.
 - **Source** : EcoleDirecte (le prénom doit être celui du compte des parents), avec « même classe qu'un frère ou une sœur » si besoin ;
   ou aucune : missions ajoutées par les parents, et heures d'école indiquées jour par jour. Jamais de mot de passe sur le site.
 - **Modifier** : prénom, classe, devoirs, coucher (soirs d'école, soirs de sport tardif), couleur. Classe, devoirs et coucher agissent
@@ -369,5 +394,5 @@ Ombre, Brasier, Émeraude, Éclair. Détails dans [charte-graphique.md](charte-g
 
 ## 8. Hors périmètre (pour l'instant)
 
-L'univers du primaire (CP à CM2), choisir Pronote comme source, notes de l'ENT, bilan du dimanche :
+Écouter la consigne (primaire), choisir Pronote comme source, notes de l'ENT, bilan du dimanche :
 voir [feuille-de-route.md](feuille-de-route.md).

@@ -13,6 +13,8 @@ Règles appliquées (celles du planning fait à la main) :
   « vacances », mission « Garder le rythme » (20 min) en semaine, relecture et sac la veille de la rentrée.
 - horaires des vacances (0.26.1) : lever et coucher plus tard (« horaires_vacances », par défaut 9h30 et 23h30) ;
   la veille de la rentrée garde le coucher habituel.
+- primaire (0.36) : missions courtes ajoutées par les parents, durée au plus par soir (« max_min »), rien après le dîner,
+  coucher jamais décalé ; mise en page à part (layout_primaire), sans effet sur le collège et le lycée.
 """
 from __future__ import annotations
 
@@ -131,6 +133,10 @@ class Day:
         self.vac_bed = m(hv.get("coucher"), m(VAC_COUCHER)) if self.wake is not None else None
         self.vac_night = False
         self.level = child.get("level", "college")
+        self.prim = self.level == "primaire"
+        if self.prim and self.wake is not None:   # vacances d'un enfant de primaire : une heure de plus, pas le coucher des grands
+            self.wake = min(self.wake, m("9h00"))
+            self.vac_bed = min(self.vac_bed, self.bedtime + 60)
         self.free = self.school is None or self.school[1] <= m("13h00")
         # créneaux de travail
         self.windows: list[list[int]] = []
@@ -151,6 +157,8 @@ class Day:
         self.windows = [w for w in self.windows if w[1] - w[0] >= 15]
         caps = cfg.get("capacity", {}).get(self.level, {})
         base = caps.get("free" if self.free else "school", 180 if self.free else (120 if self.level == "lycee" else 80))
+        if self.prim:
+            base = max_min(child)
         self.capacity = min(base, int(sum(w[1] - w[0] for w in self.windows) * 0.8))
         self.used = 0
         self.bedtime_read = not self.sport_evening and not any(a[0] >= m("19h00") for a in self.acts)
@@ -211,6 +219,47 @@ def dev_minutes(text: str, level: str) -> int:
     if len(text) > 250:
         return 45 if level == "lycee" else 40
     return 30 if level == "lycee" else 25
+
+
+PRIM_MAX = {"CP": 15, "CE1": 15, "CE2": 20, "CM1": 20, "CM2": 30}
+
+
+def max_min(child: dict) -> int:
+    """Primaire : minutes de devoirs au plus par soir (réglées par les parents, sinon selon la classe)."""
+    try:
+        n = int(child.get("max_min") or 0)
+    except (TypeError, ValueError):
+        n = 0
+    if n > 0:
+        return n
+    mt = re.search(r"\b(CP|CE1|CE2|CM1|CM2)\b", str(child.get("meta") or ""), re.I)
+    return PRIM_MAX[mt.group(1).upper()] if mt else 20
+
+
+def make_tasks_primaire(child: dict, homework: list[dict], week_days: list[date], horizon_end: date) -> list[dict]:
+    """Missions d'un enfant de primaire : courtes, une seule étape ; une évaluation se prépare en 2 petites séances."""
+    tasks, cap = [], max_min(child)
+    for h in homework:
+        due = date.fromisoformat(h["due"])
+        if due < week_days[0] or due > horizon_end:
+            continue
+        kind, subj, short = classify(h), h.get("subject") or "", short_text(h["text"])
+        core = short[:1].upper() + short[1:] if not subj or short.lower().startswith(subj.lower()) else f"{subj} : {short}"
+        more = h["text"][:300] if len(h["text"]) > len(short) + 3 else ""
+        mdur = re.search(r"(\d{1,3})\s*min", h["text"], re.I)
+        D = lambda n: due - timedelta(days=n)  # noqa: E731
+        if kind == "eval":
+            lab = subj or short
+            jd = jour_fr(due)
+            tasks.append(dict(k="rev", l=f"{lab} : je m’entraîne", d=f"Contrôle {jd}. {h['text'][:300]}", min=10, prefs=[D(2), D(3), D(1)], src=h))
+            tasks.append(dict(k="rev", l=f"{lab} : on m’interroge", d=f"Contrôle {jd}. Un parent te pose quelques questions.", min=10, prefs=[D(1), D(2)], src=h))
+            continue
+        mn = int(mdur.group(1)) if mdur else min(cap, 15 if kind == "dev" else 10)
+        t = dict(k=kind, l=core, d=more, min=mn, prefs=[D(1)] if h.get("extra") else [D(1), D(2), D(3)], src=h)
+        if h.get("extra") and h.get("xid") is not None:
+            t["idx"] = f"x|{h['xid']}"   # le site affiche la mission tout de suite avec ce même identifiant
+        tasks.append(t)
+    return tasks
 
 
 def make_tasks(child: dict, homework: list[dict], week_days: list[date], horizon_end: date) -> list[dict]:
@@ -368,7 +417,11 @@ def build_week(cfg: dict, monday: date, data_by_child: dict, extras: list[dict],
         for dd in days.values():   # soirées de vacances : coucher plus tard, sauf la veille de la rentrée
             if dd.vac_bed is not None and not dd.rentree and dd.vac_bed > dd.bedtime:
                 dd.bedtime, dd.vac_night = dd.vac_bed, True
-        tasks = make_tasks(child, homework, week_days, horizon) + rec_tasks + rhythm_tasks(days, cfg)
+        prim = child.get("level") == "primaire"
+        if prim:
+            tasks = make_tasks_primaire(child, homework, week_days, horizon) + rec_tasks + rhythm_primaire(days, cfg, max_min(child))
+        else:
+            tasks = make_tasks(child, homework, week_days, horizon) + rec_tasks + rhythm_tasks(days, cfg)
         # attribution aux jours
         tasks.sort(key=lambda t: (min(t["prefs"]), {"rev": 0, "dev": 1, "app": 2, "lec": 3}.get(t["k"], 4)))
         for t in tasks:
@@ -429,13 +482,20 @@ def build_week(cfg: dict, monday: date, data_by_child: dict, extras: list[dict],
             nxt = days.get((d + timedelta(days=1)).isoformat())
             tomorrow_subjects = nxt.subjects if nxt else [c["subject"] for c in schedule if c["date"] == (d + timedelta(days=1)).isoformat() and not c.get("cancelled") and not NO_REL.search(c["subject"])]
             tomorrow_subjects = list(dict.fromkeys(tomorrow_subjects))
-            blocks[key] = layout_day(days[key], cid, cfg, chores[(i + ci) % len(chores)], tomorrow_subjects)
             dd = days[key]
-            word = "Lycée" if child.get("level") == "lycee" else "Collège"
+            if prim:
+                blocks[key] = layout_primaire(dd, cid, school_on(child, d + timedelta(days=1), schedule, off))
+                tot = sum(b.get("min", 0) for b in blocks[key] if b["k"] in ("dev", "app", "rev", "lec"))
+                if d >= today and tot > max_min(child):
+                    week["notes"].append([f"{child['name']} : trop de devoirs le {long_fr(d).lower()}",
+                                          f"{tot} minutes prévues, pour {max_min(child)} au plus. Une mission peut être avancée ou raccourcie."])
+            else:
+                blocks[key] = layout_day(dd, cid, cfg, chores[(i + ci) % len(chores)], tomorrow_subjects)
+            word = "École" if prim else "Lycée" if child.get("level") == "lycee" else "Collège"
             if dd.off:
                 school_lbl[key] = off_label(dd.off)
             else:
-                school_lbl[key] = f"{word} {fmt(dd.school[0])} – {fmt(dd.school[1])}" if dd.school else "Pas de cours"
+                school_lbl[key] = f"{word} {fmt(dd.school[0])} – {fmt(dd.school[1])}" if dd.school else "Pas d’école" if prim else "Pas de cours"
         # à rendre / évaluations
         due, evals, fresh = {}, [], []
         for h in homework:
@@ -506,6 +566,86 @@ def rhythm_tasks(days: dict, cfg: dict) -> list[dict]:
         out.append(dict(k="app", l=RYTHME[0] if mins == 20 else f"Garder le rythme ({mins} min)", d=RYTHME[1],
                         min=mins, prefs=[dd.d], src=None, fixed=True))
     return out
+
+
+def rhythm_primaire(days: dict, cfg: dict, cap: int) -> list[dict]:
+    """« Garder le rythme » en primaire : les mêmes jours que les grands, 20 minutes au plus et avec des mots simples."""
+    return [dict(t, l="Mon petit travail de vacances", d="Relire une leçon ou lire un livre. Le matin, c’est mieux.",
+                 min=min(t["min"], cap, 20)) for t in rhythm_tasks(days, cfg)]
+
+
+def school_on(child: dict, d: date, schedule: list[dict], off: dict) -> bool:
+    """Y a-t-il école ce jour-là ? (heures données par les parents, hors vacances et jours fériés)"""
+    k = d.isoformat()
+    if k in off:
+        return False
+    if any(not c.get("cancelled") for c in schedule):
+        return any(c["date"] == k and not c.get("cancelled") for c in schedule)
+    return bool((child.get("school_fallback") or {}).get(str(jsw(d))))
+
+
+def layout_primaire(day: Day, cid: str, school_tomorrow: bool) -> list[dict]:
+    """Journée d'un enfant de primaire : goûter, missions, sac, table, dîner, coucher. Rien après le dîner."""
+    B: list[dict] = []
+    key, ids = day.d.isoformat(), {}
+
+    def add(t, k, l, d="", mn=None, extra=None, idx=None):  # noqa: E741
+        b = {"t": fmt(t), "k": k, "l": l}
+        if d and d.strip():
+            b["d"] = d.strip()
+        if mn:
+            b["min"] = mn
+        if k in ("dev", "app", "rev", "lec", "cor", "ran", "org"):
+            base = f"{cid}|{key}|{idx or k + '|' + slug(l)}"
+            n = ids.get(base, 0)
+            ids[base] = n + 1
+            b["id"] = base if n == 0 else f"{base}#{n}"
+        b.update(extra or {})
+        B.append(b)
+
+    dn, bed = day.dinner, day.vac_bed if day.vac_night else day.bedtime
+    if not day.school:
+        add(day.wake or m("8h30"), "repas", "Petit-déjeuner")
+    for a0, a1, label, _ in day.acts:
+        add(a0, "act", f"{label} {fmt(a0)} – {fmt(a1)}")
+    if day.school and not day.free:
+        add(day.home, "rep", "Goûter")
+    elif not any(a0 <= m("16h00") < a1 for a0, a1, _, _ in day.acts):
+        add(m("16h00"), "rep", "Goûter")
+
+    bedtime = [t for t in day.tasks if t.get("slot") == "bedtime"]
+    normal = [t for t in day.tasks if t.get("slot") != "bedtime"]
+    normal.sort(key=lambda t: ({"rev": 0, "dev": 1, "app": 2, "lec": 3}.get(t["k"], 4), -t["min"]))
+    wins, wi, over = day.windows, 0, []
+    cur = wins[0][0] if wins else None
+    for x in normal:
+        while cur is not None and wi < len(wins) - 1 and cur + x["min"] > wins[wi][1]:
+            wi += 1
+            cur = wins[wi][0]
+        if cur is None or cur + x["min"] > wins[wi][1] + 10:
+            over.append(x)
+            continue
+        add(cur, x["k"], x["l"], x.get("d", ""), x["min"], xmark(x), x.get("idx"))
+        cur += x["min"] + 5
+    # petites tâches de la maison : une ou deux, jamais plus
+    t = dn - 30
+    if [a for a in day.acts if a[0] < dn and a[1] > t - 10]:
+        t = min(a[0] for a in day.acts if a[0] < dn and a[1] > t - 10) - 20
+    if school_tomorrow:
+        add(t, "org", "Préparer mon sac")
+    else:
+        add(t, "ran", "Ranger ma chambre", "Les jouets, les livres et les habits.", 10)
+    if not [a for a in day.acts if a[0] < dn and a[1] > dn - 15]:
+        add(dn - 10, "cor", "Mettre la table")
+    add(dn, "repas", "Dîner")
+    calm = min(max(bed - 30, dn + 20), bed - 10)
+    for x in over:
+        add(calm, x["k"], x["l"], x.get("d", ""), x["min"], dict({"over": 1}, **(xmark(x) or {})), x.get("idx"))
+    for x in bedtime:
+        add(calm, "lec", x["l"], x.get("d", ""), x["min"], xmark(x), x.get("idx"))
+    add(bed, "dodo", "Coucher")
+    B.sort(key=lambda b: m(b["t"]))
+    return B
 
 
 def xmark(task: dict) -> dict | None:

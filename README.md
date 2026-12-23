@@ -56,7 +56,7 @@ Si l'ENT pose une question de sécurité, elle s'affiche dans la fenêtre : tape
 
 ### 5. Partager
 Donner l'adresse et le mot de passe familial à la famille, puis installer l'appli sur chaque téléphone
-(**Paramètres** → **Installer sur un téléphone**).
+(**Paramètres** → **Installer sur un appareil**).
 
 Pour la suite (pannes, mises à jour, publication d'une version) : [docs/exploitation.md](docs/exploitation.md).
 

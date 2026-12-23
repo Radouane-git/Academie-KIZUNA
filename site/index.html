@@ -1295,12 +1295,107 @@ details.xl.lo{display:block;padding:0}
  .daybar{background:var(--card);border:2px solid var(--line);border-radius:var(--r-m);padding:var(--sp-2);gap:var(--sp-2)}
  .daybar .wstep{border:0;border-top:1px solid var(--line);border-radius:0;padding:var(--sp-1) 0 0;background:none}
 }
+/* ===== 0.36.0 : primaire, l'atelier d'origami ===== */
+body.ori-bg{background:#E8F4F9}
+/* la barre des sections (.sec) enlevait le trait du bas des boutons secondaires */
+.cta.sec,.cta.sec-cta{border-bottom:2px solid var(--child)}
+.ori-defs{position:absolute}
+.ofig{display:block;width:100%;height:100%}
+.wrap.ori{font-size:var(--fs-m)}
+.ori .narrow{max-width:640px;margin:0 auto}
+.ori-day{display:flex;flex-direction:column;gap:var(--sp-3)}
+.ori-day>.wstep{margin:0}
+.ori .sec{font-size:var(--fs-s)}
+.ori .topbar .tourbtn{font-size:var(--fs)}
+.ori-top,.ocard{background:#fff;border-radius:24px;padding:var(--sp-4)}
+.ori-top{text-align:center}
+.ofold{width:196px;height:176px;margin:0 auto var(--sp-1)}
+.ori-top h1,.oh{font-size:var(--fs-xl);font-weight:800;line-height:1.2}
+.ori-top p{margin:var(--sp-1) 0 var(--sp-3);line-height:1.4}
+.ori-top .cta{margin-top:var(--sp-4);width:100%}
+.opips{display:flex;justify-content:center;gap:var(--sp-2);flex-wrap:wrap}
+.opips i{width:28px;height:10px;border-radius:99px;background:#DCE7E6}
+.opips i.on,.obar i{background:#FFC93C}
+.obar{display:block;height:12px;border-radius:99px;background:#DCE7E6;overflow:hidden}
+.obar i{display:block;height:100%}
+.olist,.ori-days,.ocol{list-style:none;margin:0;padding:0}
+.olist,.ori-days{display:flex;flex-direction:column;gap:var(--sp-2)}
+.orow{display:flex;align-items:center;background:#fff;border:3px solid #fff;border-radius:22px}
+.orow.now{border-color:#0E5E6F}
+.orow.done{background:#EAF7EE;border-color:#EAF7EE}
+.oopen{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-3);min-height:76px;padding:var(--sp-2) 0 var(--sp-2) var(--sp-3);border:0;background:none;text-align:left;cursor:pointer;border-radius:20px}
+.oopen .pic,.ofocus .fbody .pic{border:0;box-shadow:none;background:none}
+.oopen .pic svg{width:44px;height:44px}
+.oopen b{display:block;font-size:1.2rem;line-height:1.25;overflow-wrap:anywhere}
+.oopen small,.oday small{font-size:var(--fs);color:#35565C}
+.ock{flex:none;width:76px;height:76px;display:flex;align-items:center;justify-content:center;border:0;background:none;cursor:pointer;border-radius:20px}
+.ock i{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border:4px solid #7E9A9F;border-radius:50%;background:#fff;color:#fff;font:700 26px/1 var(--body)}
+.orow.done .ock i{background:#1E7A4E;border-color:#1E7A4E}
+.ori .cta{min-height:56px;border-radius:var(--r-m);font-size:1.2rem}
+.ocard h2{font-size:var(--fs-m);margin:0 0 var(--sp-1)}
+.ocard p{margin:var(--sp-1) 0;line-height:1.4}
+.ocard .cta{width:100%;margin-top:var(--sp-2)}
+.oinfo ul{margin:0;padding-left:1.1em}
+.oback{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);flex-wrap:wrap}
+.oback .linkbtn,.obk{min-height:44px;font-size:var(--fs-m);font-weight:700}
+.oback b:first-letter{text-transform:uppercase}
+.oday{width:100%;display:flex;align-items:center;gap:var(--sp-3);min-height:72px;padding:var(--sp-1) var(--sp-4) var(--sp-1) var(--sp-2);background:#fff;border:3px solid #fff;border-radius:22px;text-align:left;cursor:pointer}
+.oday.today{border-color:#0E5E6F}
+.oday>span:nth-child(2){flex:1;min-width:0}
+.oday b{display:block;font-size:1.15rem;line-height:1.3}
+.oday b:first-letter{text-transform:uppercase}
+.omini{flex:none;width:58px;height:58px}
+.osum{margin:0}
+.oh2{font-size:var(--fs-m);margin-top:var(--sp-2)}
+.ocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
+@media (min-width:600px){.ocol{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ocell{width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);padding:var(--sp-3) var(--sp-1);background:#fff;border:0;border-radius:20px;font-size:var(--fs-m)}
+button.ocell{cursor:pointer}
+.ocell .ofig{width:104px;height:104px}
+.odots{display:flex;gap:4px}
+.odots i{width:12px;height:12px;border-radius:50%;border:2px solid #C3D2D3;background:#fff}
+.odots i.or{border-radius:2px;transform:rotate(45deg) scale(.85);margin-left:3px}
+.odots i.or.on{background:#D9A93A;border-color:#A87814}
+.pc-line .ocell{background:var(--soft)}
+.ofocus header{padding:var(--sp-2) var(--sp-4) 0}
+.ofocus .fbody{align-items:center;text-align:center;padding:0 var(--sp-4) var(--sp-4)}
+.ofocus .fbody .pic{width:112px!important;height:112px!important;background:#FFF1CC;margin:0}
+.ofocus .fbody .pic svg{width:80px;height:80px}
+.ofocus .fbody h2{font-size:var(--fs-xl)}
+.ofocus .fbody p{color:var(--ink);font-size:1.2rem;margin:0}
+.ofocus .fbody .cta{width:100%}
+.ofocus footer{padding:var(--sp-3) var(--sp-4) var(--sp-4)}
+.otm{position:relative;width:140px;height:140px}
+.otm span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.otm b{font:800 2rem/1 var(--display)}
+.otm small{font-size:var(--fs);color:var(--ink)}
+.opar{background:#FFF1CC;border-radius:var(--r-m);padding:var(--sp-3)}
+.odone{margin:0;font-weight:700;font-size:1.2rem;color:#14532d}
+.obig{width:min(300px,70vw);height:min(300px,70vw)}
+.opaps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-1);width:100%;max-width:420px}
+.opaps button,.opaps span{border:3px solid transparent;border-radius:12px;background:none;padding:2px;min-height:44px}
+.opaps button{cursor:pointer}
+.opaps button[aria-pressed="true"]{border-color:#0E5E6F}
+.hc-ori{flex:none;width:76px;height:76px;background:#fff;border-radius:18px;padding:4px}
+@media (prefers-reduced-motion:no-preference){.ofold.pop .ofig{animation:opli .45s ease-out}.orow.just .ock i{animation:opli .3s ease-out}@keyframes opli{0%{transform:scale(.86) rotate(-4deg)}60%{transform:scale(1.05) rotate(1deg)}100%{transform:none}}}
+@media (min-width:901px){.ori-days,.olist{gap:var(--sp-3)}.wrap.ori .sec .sl{display:inline}}
+/* réglages du primaire */
+.pri-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin:0 0 var(--sp-3)}
+.pri-two .btn{margin:0;padding:var(--sp-1);min-width:0}
+.pri-min .kl-row{margin-bottom:var(--sp-2)}
+.pri-min .btn{white-space:nowrap;padding:0}
+@media (max-width:374px){.pri-min .btn{font-size:var(--fs-s)}}
+.pri-ori{display:flex;align-items:center;gap:var(--sp-3);background:#E8F4F9;border-radius:var(--r-m);padding:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-3)}
+.pri-ori .ofig{flex:none;width:92px;height:92px}
+.pri-ori h2,.pri-ori p{margin:0}
+@media print{.ori-bg{background:#fff}}
 </style>
 </head>
 <body>
 <div id="root"><p style="padding:2rem;font-family:sans-serif">Chargement de l’Académie…</p></div>
 <script src="config.js?v=0.23.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js?sri=1" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="app.js?v=0.35.1"></script>
+<script src="origami.js?v=0.36.0"></script>
+<script src="app.js?v=0.36.0"></script>
 </body>
 </html>

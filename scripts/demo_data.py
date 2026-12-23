@@ -77,6 +77,32 @@ def homework(monday):
     return ed_fetch.normalize_homework(college_raw), ed_fetch.normalize_homework(lycee_raw)
 
 
+# profil de primaire, montré seulement avec « ?demo&primaire » (0.36.0) : la famille de la démo reste la même pour la recette
+MALO = {"id": "malo", "name": "Malo", "meta": "8 ans · CE2", "level": "primaire", "source": "aucun", "max_min": 20, "coche": "seul", "paper": "Soleil",
+        "school_fallback": {j: ["8h30", "16h30"] for j in "1245"}, "commute_min": 15, "bedtime": "20h30", "bedtime_sport": "20h45",
+        "activities": [{"wd": 3, "start": "14h00", "end": "15h30", "label": "Dessin"}]}
+
+
+def primaire(monday, off):
+    """Trois semaines de missions pour Malo : une ou deux par jour d'école, une dictée le vendredi."""
+    J = [("Français", "Lire la page 12", "lec"), ("Maths", "Réciter la table de 6 (5 min)", "app"), (None, "Apprendre la poésie", "app"), ("Maths", "Exercice 3 page 40", "dev"),
+         (None, "Lire mon livre", "lec"), ("Histoire", "Relire la leçon", "app"), (None, "Écrire 3 phrases sur mon week-end", "dev")]
+    ex, n = [], 0
+    for w in (0, 1):
+        for i, nb in ((0, 2), (1, 2), (2, 1), (3, 2), (4, 1), (6, 1)):
+            for _ in range(nb):
+                m, t, k = J[n % len(J)]
+                n += 1
+                ex.append({"id": f"p{n}", "child": "malo", "due": (monday + timedelta(days=7 * w + i + 1)).isoformat(), "subject": m, "text": t, "kind": k})
+        ex.append({"id": f"pd{w}", "child": "malo", "due": (monday + timedelta(days=7 * w + 4)).isoformat(), "subject": "Dictée", "text": "Les mots de la liste 4", "kind": "rev"})
+    cfg, wk = dict(CFG, children=[MALO]), {}
+    for w in (-1, 0, 1):
+        lun = monday + timedelta(days=7 * w)
+        wk[lun.isoformat()] = planner.build_week(cfg, lun, {}, ex, today=lun, off=off)["children"]["malo"]
+    return {"child": MALO, "weeks": wk, "extras": ex, "won": [(monday - timedelta(days=x)).isoformat() for x in (6, 5, 4)],
+            "stamps": [{"id": "sp", "child": "malo", "title": "Ta poésie, dite sans regarder", "message": "Bravo Malo !", "date": (monday - timedelta(days=4)).isoformat(), "created_at": (monday - timedelta(days=4)).isoformat() + "T18:00:00"}]}
+
+
 def main():
     today = date.today()
     monday = today - timedelta(days=today.weekday())
@@ -135,6 +161,7 @@ def main():
                      {"id": "b3", "child": "sarah", "title": "Antigone", "author": "Jean Anouilh", "pages": 122, "finished": (monday - timedelta(days=5)).isoformat()}],
            "challenges": [{"id": "c1", "title": "La maison rangée, tous ensemble", "detail": "Chacun range sa chambre et une pièce commune avant dimanche soir.", "due": (monday + timedelta(days=6)).isoformat(), "reward": "Une sortie au cinéma en famille", "status": "en_cours", "created_at": monday.isoformat() + "T08:00:00"}],
            "sensei": [{"id": "m1", "child": "tous", "text": "Belle semaine à tous ! Les évaluations se préparent sur 3 jours : on commence ce soir.", "created_at": monday.isoformat() + "T07:30:00"}]}
+    out["primaire"] = primaire(monday, off)
     target = os.path.join(os.path.dirname(__file__), "..", "site", "demo.json")
     with open(target, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

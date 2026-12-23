@@ -96,6 +96,16 @@ Interligne 1,5. Majuscules espacées pour de courtes étiquettes seulement.
 - Un choix entre plusieurs sources : une carte par choix, rond à gauche, une phrase dessous.
 - Après une étape, un double toucher n'appuie jamais sur l'écran suivant.
 
+## Primaire : l'atelier d'origami (0.36.0)
+
+- Fond bleu très clair `#E8F4F9`, cartes blanches à coins de 24 px, boutons et repères Lagon, avancée jaune `#FFC93C`.
+- Texte de 18 px, lignes de mission de 76 px, rond de 48 px dans une zone de 76 px, boutons de 56 px. Une phrase courte par idée.
+- Jamais de pourcentage ni de reproche : « Encore 2 plis ! », « Pas fini : 1 sur 4 ».
+- **Papiers** : Soleil `#FFC93C`, Cerise `#FF8FB1`, Ciel `#7CC3E8`, Menthe `#7FD0B5`, Corail `#FF8A6E`, Doré `#D9A93A` ; chacun a une teinte
+  claire, une foncée et un envers. Le nom ou l'état est toujours écrit, jamais la couleur seule.
+- **Motifs** : CP uni, CE1 rayé, CE2 à pois, CM1 à vagues, CM2 étoilé (motifs japonais traditionnels).
+- Pliages dessinés par nous (`scripts/origami.py`), en facettes, sans ombre ; pas encore trouvé = gris avec « ? ».
+
 ## Couleurs (règle 60-30-10)
 
 - 60 % : fond `#F6F8F8` et cartes blanches.

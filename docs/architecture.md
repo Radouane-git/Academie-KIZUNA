@@ -35,10 +35,11 @@ Principes :
 | Fichier | Rôle |
 |---|---|
 | `index.html` | page unique : styles, polices (Google Fonts), chargement des scripts avec `?v=<version>` pour vider le cache |
+| `origami.js` | dessins des 20 pliages et de leurs étapes (0.36), écrits par `scripts/origami.py` : ne pas modifier à la main |
 | `app.js` | toute l'application (rendu, navigation par `#adresse`, formulaires, temps réel) |
 | `config.js` | adresse Supabase, clé **publique** (`sb_publishable_…`), e-mail du compte famille |
 | `manifest.webmanifest`, `icons/` | installation comme une appli |
-| `demo.json` | données fictives du mode démo (`?demo`), générées par `scripts/demo_data.py` |
+| `demo.json` | données fictives du mode démo (`?demo`), générées par `scripts/demo_data.py` ; clé `primaire` montrée avec `?demo&primaire` |
 | `preview/` | préversions à valider ; renvoie vers l'accueil quand il n'y en a pas |
 
 - Bibliothèque : `supabase-js` (UMD depuis jsDelivr). Aucun outil de build.
@@ -106,9 +107,13 @@ idées `idea|<uuid>` ; objectif tenu dans la semaine `goal|<id du retour>|<lundi
 (idempotent : `create table if not exists`, `drop policy if exists`) à exécuter dans le SQL Editor.
 
 Un enfant dans `settings.famille.children` (0.35) : `id` (créé d'après le prénom, ne change plus), `name`, `meta` (« 13 ans · 4e »),
-`level` (`college` / `lycee`), `bedtime`, `bedtime_sport`, `theme`, `activities`, `ed_same_as` (même classe qu'un autre enfant), et :
+`level` (`primaire` / `college` / `lycee`), `bedtime`, `bedtime_sport`, `theme`, `activities`, `ed_same_as` (même classe qu'un autre enfant), et :
 `source` (`"aucun"` = pas d'ENT ; absente = EcoleDirecte), `school_fallback` (heures d'école sans ENT, `{"1": ["8h30", "16h30"]}`,
 1 = lundi), `added` (date d'ajout), `archived` (date d'archivage), `away` (périodes d'archivage passées, pour les défis d'équipe).
+Primaire (0.36) : `max_min` (minutes de devoirs au plus par soir), `coche` (`seul` / `parent`), `paper` (couleur du papier),
+`univers` (`"grands"` = écran des grands, dès le CM1 ; absent = atelier d'origami). Un pliage gagné est une ligne de `checks` :
+`ori|<enfant>|<date>|<modèle>|<papier>`. Une mission des parents a l'identifiant `<enfant>|<date>|x|<id de extras>`, calculé pareil par
+le site (tout de suite) et par le planificateur (à la synchro) : la coche est gardée.
 Aucun enfant n'est jamais retiré de la liste par le site : sa place sert aux couleurs par défaut et aux corvées.
 
 ### 2.4 Format commun d'une semaine (`plans.data`)
@@ -135,7 +140,7 @@ Aucun enfant n'est jamais retiré de la liste par le site : sa place sert aux co
 ```
 Types de blocs (`k`) : `dev` devoir, `app` apprendre, `rev` révision, `lec` lecture, `rel` relire les leçons,
 `cor` corvée, `ran` rangement, `org` sac, `loi` loisir, `rep`/`repas`/`act`/`dodo` repères non cochables.
-Marqueurs : `x` (mission ajoutée à la main), `over` (pas de place avant le coucher).
+Primaire : `min` (durée en minutes) sur les missions. Marqueurs : `x` (mission ajoutée à la main), `over` (pas de place avant le coucher).
 
 ## 3. Sécurité et vie privée
 

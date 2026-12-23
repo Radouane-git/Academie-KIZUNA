@@ -5,6 +5,26 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.36.0] – 2026-12-23
+
+**Le primaire (CP à CM2) et l'atelier d'origami.** Aucun bloc SQL. Publiée le 23/12 sur le « go » du père, après la préversion.
+- **Paramètres → Enfants** : les classes du CP au CM2 sont ouvertes. On indique le mercredi matin, la fin de l'école, la durée des
+  devoirs au plus par soir (15 min à 1 h), qui coche les missions, la couleur du papier et le coucher.
+- **L'écran de l'enfant** : trois sections (Aujourd'hui, Ma semaine, Ma collection), de grandes lignes, des mots simples, aucun
+  pourcentage. Une mission faite, c'est un pli de plus ; la journée finie, le pliage est gagné.
+- **20 pliages**, 4 par classe, de plus en plus riches. Chacun existe en 5 couleurs, puis en doré quand les 5 sont réunies.
+  L'enfant plie d'abord ceux de sa classe, puis ceux des classes d'avant.
+- **Une mission en grand** : consigne, minuteur, « C'est fait ! ». Avec le réglage « Avec un parent », on la valide ensemble.
+- **À partir du CM1**, on peut choisir l'écran des grands. La collection est toujours gardée (Mon parcours → « Mes pliages »).
+- **Missions ajoutées par les parents** : visibles tout de suite chez un enfant de primaire, sans attendre la synchro.
+- **Défi d'équipe** : le primaire y participe, avec une petite part à sa mesure.
+- **Planning** : missions courtes, rien après le dîner, coucher jamais décalé, un contrôle préparé en 2 séances de 10 minutes,
+  alerte « trop de devoirs » pour les parents. Le planning du collège et du lycée ne change pas.
+- « Installer sur un téléphone » devient **« Installer sur un appareil »** (téléphone, tablette ou ordinateur).
+- Corrigé : le trait du bas manquait sur certains boutons au téléphone (« Je fais le point »).
+- Démo avec un enfant de primaire : `?demo&primaire` (et `&classe=CP` à `CM2`). Nouveaux tests : `tests/recette_primaire.py`,
+  `tests/simulation_primaire.py`. Pliages écrits par `scripts/origami.py`.
+
 ## [0.35.1] – 2026-12-23
 
 Correctif, demandé par le père. Aucun bloc SQL. Publié le 23/12 sur son « go », après la préversion.

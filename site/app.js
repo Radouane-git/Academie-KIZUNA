@@ -94,6 +94,7 @@ function xHidden(cid,date,b){
  return false;}
 function blocksOf(cid,date){var p=planOf(date);var ch=p&&p.data.children[cid];var bl=((ch&&ch.blocks&&ch.blocks[date])||[]).filter(function(b){return !xHidden(cid,date,b);});
  ideasFor(cid).forEach(function(x){if(x.date===date)bl.push({t:x.time||"16h00",k:"loi",l:x.title,d:[x.detail,x.link].filter(Boolean).join(" · "),id:"idea|"+x.id});});
+ oriExtras(cid,date,bl);
  return bl.sort(function(a,b){return mins(a.t)-mins(b.t);});}
 function subs(a){return (a||[]).filter(function(x){return x&&String(x).trim();});}
 function taskIds(cid,date){
@@ -137,11 +138,16 @@ function setDone(id,val,batch){
  if(val)S.done[id]=1;else delete S.done[id];
  if(!val)delete S.diff[id];
  if(val&&!S.focus&&!batch){var bk=null;var cv0=child(curView());if(cv0)blocksOf(cv0.id,S.day).forEach(function(x){if(x.id===id)bk=x;});if(bk&&RATEABLE[bk.k])S.rate=id;}
+ var oc=child(curView());oc=isOri(oc)?oc:null;if(oc){S.rate=null;oriSync(oc.id,S.day,!val&&!/^chal\|/.test(id));}
  if(val){S.pop=id;try{if(navigator.vibrate)navigator.vibrate(15);}catch(e){}
-  var vc=child(curView());if(vc&&!S.focus){var mp=mprog(vc.id,S.day),left=mp.t-mp.n;
+  var vc=child(curView());if(vc&&!oc&&!S.focus){var mp=mprog(vc.id,S.day),left=mp.t-mp.n;
    if(mp.t&&left===0)cheer("Journée bouclée ! Tout est fait pour "+(S.day===TODAY?"aujourd’hui":"ce jour-là")+".");
    else if(mp.n&&mp.n%3===0)cheer("Bien joué ! Encore "+left+" mission"+(left>1?"s":"")+".");}}
  render();S.pop=null;
+ putDone(id,val);
+}
+/* envoi d'une coche : base, file d'attente hors ligne ou stockage de la démo */
+function putDone(id,val){
  if(DEMO){lsSet("planning-demo-done",JSON.stringify(S.done));lsSet("planning-demo-diff",JSON.stringify(S.diff));return;}
  if(S.offline||!sb||!navigator.onLine){queuePush(id,val);if(!S.offline)S.offline=new Date().toISOString();render();return;}
  var q=val?sb.from("checks").upsert({id:id,done:true,updated_at:new Date().toISOString()}):sb.from("checks").delete().eq("id",id);
@@ -154,9 +160,9 @@ function flash(k,text,err){S.msg[k]={t:text,e:!!err};render();setTimeout(functio
 function loadAll(){
  if(DEMO){
   return fetch("demo.json").then(function(r){return r.json();}).then(function(d){
-   S.fam=d.settings.famille;S.plans=d.plans.sort(function(a,b){return a.week_start<b.week_start?-1:1;});
+   d=oriShift(d);S.fam=d.settings.famille;S.plans=d.plans.sort(function(a,b){return a.week_start<b.week_start?-1:1;});
    try{S.done=JSON.parse(lsGet("planning-demo-done")||"{}");}catch(e){S.done={};}try{S.diff=JSON.parse(lsGet("planning-demo-diff")||"{}");}catch(e){S.diff={};}try{S.meth=JSON.parse(lsGet("planning-demo-meth")||"{}");}catch(e){S.meth={};}
-   S.sync=/[?&]ed-ferme\b/.test(location.search)?{status:"ok",ran_at:TODAY+"T07:02:00",details:{ed:"ferme_vacances",ed_erreur:"EDError",devoirs_lus_le:addDays(TODAY,-4)}}:d.sync;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancellations||[];S.notes=d.teacher_notes||[];S.tips=d.tips||[];S.reading=d.reading||[];S.extras=d.extras||[];S.challenges=d.challenges||[];S.syncOk=/[?&]synchro-ancienne\b/.test(location.search)?{ran_at:new Date(Date.now()-30*3600e3).toISOString(),status:"ok"}:null;demoExtras();rLoad();start();
+   S.sync=/[?&]ed-ferme\b/.test(location.search)?{status:"ok",ran_at:TODAY+"T07:02:00",details:{ed:"ferme_vacances",ed_erreur:"EDError",devoirs_lus_le:addDays(TODAY,-4)}}:d.sync;S.ideas=d.ideas||[];S.stamps=d.stamps||[];S.sensei=d.sensei||[];S.books=d.books||[];S.cancels=d.cancellations||[];S.notes=d.teacher_notes||[];S.tips=d.tips||[];S.reading=d.reading||[];S.extras=d.extras||[];S.challenges=d.challenges||[];oriDemo(d);S.syncOk=/[?&]synchro-ancienne\b/.test(location.search)?{ran_at:new Date(Date.now()-30*3600e3).toISOString(),status:"ok"}:null;demoExtras();rLoad();start();
   });
  }
  return Promise.all([
@@ -304,7 +310,7 @@ function shieldFg(t){return lumHex(t.acc)<.25?"#FFE58A":"#082A31";}
 /* couleur du profil utilisée comme texte sur fond clair (liens, jour en cours) : la couleur de texte du héros si le fond du héros est clair (Éclair) */
 function childFg(t){return lumHex(t.bg)>.35?t.txt:t.bg;}
 var DEFAULT_THEMES=["Lagon","Sakura","Améthyste","Émeraude","Brasier","Éclair"];
-function themeName(c){if(!c)return (S.fam&&S.fam.parents_theme)||"Graphite";var i=allKids().indexOf(c);return (c.theme&&THEMES[c.theme])?c.theme:DEFAULT_THEMES[i%DEFAULT_THEMES.length];}
+function themeName(c){if(isOri(c))return ORI_PAP[oriPaper(c)][4];if(!c)return (S.fam&&S.fam.parents_theme)||"Graphite";var i=allKids().indexOf(c);return (c.theme&&THEMES[c.theme])?c.theme:DEFAULT_THEMES[i%DEFAULT_THEMES.length];}
 function theme(c){return THEMES[themeName(c)];}
 var SH="clip-path:polygon(50% 0,100% 14%,100% 58%,50% 100%,0 58%,0 14%)";
 function logo(size){size=size||44;return '<span class="logo" style="width:'+size+'px;height:'+size+'px;border-width:'+Math.max(2,Math.round(size/14))+'px"><span style="font-size:'+Math.round(size*.5)+'px">絆</span></span>';}
@@ -418,6 +424,7 @@ function renderDossier(c,plan){
   mm.length>0&&mm[0].created_at.slice(0,10)>=addDays(TODAY,-14)&&msgUnread(c.id,mm[0]));
  h+=pcLine("note",c,"Ce que pensent mes professeurs",kn.length,kn.length?esc((kn[0].subject||"Professeur")+", "+fmtDate(kn[0].date||TODAY,{day:"numeric",month:"short"})):"rien pour l’instant",kn.length?firstN(kn,3,"pc-kn-"+c.id,kidNoteHtml):'<p>Quand tes professeurs donnent des nouvelles, tes parents peuvent les partager ici.</p>',noteNew(c.id,kn));
  h+=pcLine("sceau",c,"Mes sceaux",st.length,st.length?esc((st[0].title||"")+(st[0].note?", "+st[0].note:"")):"aucun pour l’instant",st.length?st.map(function(x){return '<div class="stamp-row">'+stampHtml(46,"努")+'<span><b>'+esc((x.title||"")+(x.note?" · "+x.note:""))+'</b>'+(x.message?'<small>« '+esc(x.message)+' »</small>':'')+'<small>Sceau de l’effort · '+esc(fmtDate(x.date||x.created_at.slice(0,10)))+'</small></span></div>';}).join(""):'<p>Le sceau est rare : ton mentor le remet à la main pour un vrai effort.</p>');
+ var op=oriAll(c.id);if(op.length)h+=pcLine("ori",c,"Mes pliages",op.length,"ta collection de l’atelier d’origami",oriShelf(c));
  h+=pcLine("promo",c,"Mes promotions",null,"",'<div class="promo now">'+insignia(g.i,t,"sm")+'<span><b>Promotion '+esc(g.cls||"")+' · '+schoolYearLabel()+'</b><small>En cours · '+esc(g.name)+' pour l’instant</small></span></div><p>Au dernier bilan de juin, ton mentor te remet l’insigne de ta promotion, avec le grade atteint. Il reste ici les années suivantes ; en septembre, tu repars Recrue de ta nouvelle classe.</p>');
  h+=pcLine("aide",c,"Comment monter en grade",null,"",'<p>Semaines tenues depuis la rentrée : <b>'+g.held+'</b>'+(g.bonus?' · accordées par ton mentor : <b>'+g.bonus+'</b> · total : <b>'+g.tot+'</b>':'')+'.</p><ul class="dots"><li>Une semaine est <b>tenue</b> quand au moins 80 % de tes missions sont faites.</li><li>Recrue au départ, puis Apprenti (3 semaines tenues), Aspirant (7), Confirmé (12), Élite (18) et Maître (25).</li><li>Tu ne perds jamais un grade, même après une semaine difficile.</li><li>Les semaines de vacances ne comptent pas : ni tenues, ni manquées.</li><li>Ton mentor peut te faire monter d’un grade pour un effort exceptionnel.</li><li>Le sceau de l’effort (努) est rare : ton mentor le remet à la main.</li></ul>');
  return h+'</div>';
@@ -438,9 +445,9 @@ function weekToggle(){var m=S.weekMode==="horaires"?"horaires":"planning";return
 function saveFam(v,k,okMsg){if(DEMO){S.fam=v;flash(k,okMsg+" (démo)");return;}
  sb.from("settings").upsert({key:"famille",value:v,updated_at:new Date().toISOString()}).then(function(r){if(r.error)flash(k,"Erreur : "+r.error.message,true);else{S.fam=v;flash(k,okMsg);}});}
 function boostForm(){
- var kid=S.boostKid&&child(S.boostKid)?S.boostKid:(children()[0]||{}).id;if(!kid)return '';var c=child(kid),g=gradeOf(kid);
+ var kid=S.boostKid&&child(S.boostKid)?S.boostKid:(children().filter(function(x){return !isOri(x);})[0]||{}).id;if(!kid)return '';var c=child(kid),g=gradeOf(kid);
  var h='<form class="card f boost-card" id="boostf"><div class="ftitle">'+insignia(g.i,theme(c),"sm")+'<h2>Coup de pouce</h2></div><p>À utiliser rarement : un vrai effort, un retour difficile, une première année commencée en cours de route. On accorde les semaines qui manquent pour le grade suivant.</p>';
- h+='<label for="bo-child">Enfant<select id="bo-child" data-boostkid="1">'+children().map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===kid?" selected":"")+'>'+esc(x.name)+'</option>';}).join("")+'</select></label>';
+ h+='<label for="bo-child">Enfant<select id="bo-child" data-boostkid="1">'+children().filter(function(x){return !isOri(x);}).map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===kid?" selected":"")+'>'+esc(x.name)+'</option>';}).join("")+'</select></label>';
  h+='<p class="boost-state"><b>'+esc(c.name)+' est '+esc(g.name)+'</b> · '+g.held+' semaine'+(g.held>1?"s":"")+' tenue'+(g.held>1?"s":"")+(g.bonus?' + '+g.bonus+' accordée'+(g.bonus>1?"s":""):'')+(g.next?' · '+esc(g.next[0])+' dans '+g.left+' semaine'+(g.left>1?"s":""):' · plus haut grade')+'.</p>';
  h+='<div class="btnrow">'+(g.next?'<button class="btn'+(S.confirmBoost===kid?" danger":"")+'" type="button" data-boost="'+esc(kid)+'">'+(S.confirmBoost===kid?"Confirmer : "+esc(c.name)+" devient "+esc(g.next[0]):"Faire monter au grade suivant")+'</button>':'')+(g.bonus?'<button class="btn sec" type="button" data-unboost="'+esc(kid)+'">Annuler le dernier coup de pouce</button>':'')+'</div>'+msgHtml("boost")+'</form>';
  return h;}
@@ -452,7 +459,7 @@ function currentChallenge(){var l=(S.challenges||[]).filter(function(x){return x
 function teamWon(){return (S.challenges||[]).filter(function(x){return teamProgress(x).ok;}).sort(function(a,b){return (a.due||"")<(b.due||"")?1:-1;});}
 function teamForm(){
  var e=S.editTeam?(S.challenges||[]).filter(function(x){return String(x.id)===String(S.editTeam);})[0]||null:null;
- var h='<form class="card f team-card" id="teamf"><div class="ftitle">'+stampHtml(44,"絆")+'<h2>'+(e?"Modifier le défi":"Défi d’équipe")+'</h2></div><p>Une mission commune à tous les enfants. Chacun coche sa part dans l’onglet Équipe ; quand tout le monde l’a faite, l’équipe reçoit le sceau 絆, le lien.</p>';
+ var h='<form class="card f team-card" id="teamf"><div class="ftitle">'+stampHtml(44,"絆")+'<h2>'+(e?"Modifier le défi":"Défi d’équipe")+'</h2></div><p>Une mission commune à tous les enfants. Chacun coche sa part dans l’onglet Équipe ; quand tout le monde l’a faite, l’équipe reçoit le sceau 絆, le lien.'+(children().some(isPrim)?' Pour un enfant de primaire, précisez une petite part à sa mesure.':'')+'</p>';
  h+='<label for="te-title">Le défi<input id="te-title" type="text" required placeholder="ex. La maison rangée" value="'+esc(e?e.title:"")+'"></label>';
  h+='<label for="te-detail">Précisions (facultatif)<input id="te-detail" type="text" placeholder="ex. Chacun range sa chambre" value="'+esc(e&&e.detail||"")+'"></label>';
  h+='<label for="te-due">À finir avant le<input id="te-due" type="date" value="'+esc(e&&e.due||addDays(TODAY,6))+'"></label><label for="te-reward">Récompense (facultatif)<input id="te-reward" type="text" placeholder="ex. Une sortie au cinéma" value="'+esc(e&&e.reward||"")+'"></label>';
@@ -516,7 +523,7 @@ function syncLine(){
  var txt=edFail()?"EcoleDirecte n’a pas répondu · "+when:s.status==="ok"?"EcoleDirecte à jour · "+when:s.status==="mfa"?"EcoleDirecte attend une réponse":"Synchro en échec · "+when;
  return '<span class="status '+cls+'"><i></i>'+esc(txt)+(DEMO?' · <b>démo</b>':'')+(!DEMO?' · <button class="linkbtn" data-act="logout">Se déconnecter</button>':'')+'</span>';
 }
-function curSection(){var h=(location.hash||"").replace("#","").split("/");if(h[1]==="tampons"||h[1]==="dossier")return "parcours";if(h[1]==="edt"){S.weekMode="horaires";return "semaine";}return ["semaine","equipe","livres","parcours"].indexOf(h[1])>=0?h[1]:"jour";}
+function curSection(){var h=(location.hash||"").replace("#","").split("/");if(isOri(child(h[0])))return h[1]==="semaine"||h[1]==="collection"?h[1]:"jour";if(h[1]==="tampons"||h[1]==="dossier")return "parcours";if(h[1]==="edt"){S.weekMode="horaires";return "semaine";}return ["semaine","equipe","livres","parcours"].indexOf(h[1])>=0?h[1]:"jour";}
 var LOCK_SVG='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>';
 function ssGet(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
 function ssSet(k,v){try{if(v==null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch(e){}}
@@ -556,7 +563,7 @@ function banner(c,kicker,title,sub,right,withCard){
 function topbar(v){
  var c=child(v),sec=curSection();
  var h='<header class="topbar'+(c?" kidbar":"")+'"><a class="brand" href="#accueil" aria-label="Accueil de l’Académie">'+logo(40)+'<span class="wordmark"><span>ACADÉMIE</span><b>KIZUNA</b></span></a>';
- if(c){h+='<nav class="secnav" aria-label="Sections">'+SECTIONS.map(function(s){return '<a href="#'+esc(c.id)+(s[0]==="jour"?"":"/"+s[0])+'" class="sec" title="'+esc(s[1])+'" aria-current="'+(sec===s[0]?"page":"false")+'">'+'<span class="secpic">'+picto(s[2],30)+'</span><span class="sl">'+s[1]+'</span><span class="ss">'+s[3]+'</span></a>';}).join("")+'</nav>';}
+ if(c){h+='<nav class="secnav" aria-label="Sections">'+(isOri(c)?ORI_SECS:SECTIONS).map(function(s){return '<a href="#'+esc(c.id)+(s[0]==="jour"?"":"/"+s[0])+'" class="sec"'+(isOri(c)&&s[0]==="jour"?' data-ori="today"':'')+' title="'+esc(s[1])+'" aria-current="'+(sec===s[0]?"page":"false")+'">'+'<span class="secpic">'+picto(s[2],30)+'</span><span class="sl">'+s[1]+'</span><span class="ss">'+s[3]+'</span></a>';}).join("")+'</nav>';}
  h+='<div class="who">';
  var cur=c||null,ct=cur?theme(cur):THEMES[themeName(null)];
  h+='<details class="pmenu'+(v==="parametres"?" gear":"")+'"'+(S.pmenu?" open":"")+'><summary aria-label="Changer de profil'+(v==="parametres"?" (Paramètres)":"")+'"><span class="av" style="background:'+ct.bg+';color:'+ct.txt+'">'+esc(cur?cur.name.charAt(0):(v==="parents"?"P":"≡"))+'</span>'+(v==="parametres"?'<span class="pm-gear">'+GEAR+'</span>':'<span class="pm-name">'+esc(cur?cur.name:v==="parents"?"Parents":v==="accueil"?"Profils":"Conseils")+'</span>')+'<span class="caret" aria-hidden="true">▾</span></summary><div class="pm-list">';
@@ -592,9 +599,9 @@ function foldForms(){FOLDS.forEach(function(f){var el=document.getElementById(f[
 function actsOpen(){[].forEach.call(document.querySelectorAll(".acts.big"),function(a){var op=a.querySelectorAll(":scope>.fold[open]");if(op.length>1){var keep=a.querySelector(':scope>.fold[open][data-fold="'+(S.lastFold||"")+'"]')||op[0];[].forEach.call(op,function(x){if(x!==keep)x.open=false;});}var o=!!a.querySelector(":scope>.fold[open]");a.classList.toggle("has-open",o);var w=a.closest(".acts-wrap");if(w)w.classList.toggle("has-open",o);});}
 function renderHome(){
  var hr=new Date().getHours();
- var h='<div class="home"><div class="home-head">'+logo(72)+'<h1>'+(hr<18?"Bonjour":"Bonsoir")+' !</h1><p>Qui ouvre l’Académie ?</p></div><div class="home-grid">';
+ var h=(children().some(isOri)?oriDefs():'')+'<div class="home"><div class="home-head">'+logo(72)+'<h1>'+(hr<18?"Bonjour":"Bonsoir")+' !</h1><p>Qui ouvre l’Académie ?</p></div><div class="home-grid">';
  children().forEach(function(c){var t=theme(c),k=card(c.id),mp=mprog(c.id,TODAY),left=mp.t-mp.n;
-  h+='<a class="home-card" href="#'+esc(c.id)+'" style="background-color:'+t.bg+';color:'+t.txt+'">'+insignia(gradeOf(c.id).i,t)+'<span class="hc-txt"><b>'+esc(c.name)+'</b><small>'+esc(gradeOf(c.id).name)+' · '+(mp.t?(left?left+" mission"+(left>1?"s":"")+" aujourd’hui":"Tout est fait aujourd’hui !"):"Rien de prévu aujourd’hui")+'</small></span>'+(mp.t?ring(mp.n/mp.t,56,6,mp.n+"/"+mp.t,t.acc,"rgba(255,255,255,.25)",t.txt):'')+'</a>';});
+  h+='<a class="home-card" href="#'+esc(c.id)+'" style="background-color:'+t.bg+';color:'+t.txt+'">'+(isOri(c)?'<span class="hc-ori">'+oriFig(oriModel(c,TODAY),9)+'</span>':insignia(gradeOf(c.id).i,t))+'<span class="hc-txt"><b>'+esc(c.name)+'</b><small>'+(isOri(c)?'':esc(gradeOf(c.id).name)+' · ')+(mp.t?(left?left+" mission"+(left>1?"s":"")+" aujourd’hui":"Tout est fait aujourd’hui !"):"Rien de prévu aujourd’hui")+'</small></span>'+(mp.t?ring(mp.n/mp.t,56,6,mp.n+"/"+mp.t,t.acc,"rgba(255,255,255,.25)",t.txt):'')+'</a>';});
  var tw=allTips(null);var tow=tw.length?tw[weekNum()%tw.length]:null;
  if(tow)h+='</div><section class="tow"><span class="kicker acc">Conseil de la semaine</span>'+tipCard(tow,true)+'<a class="linkbtn" href="#conseils">Tous les conseils</a></section><div>';
  var tp=THEMES[themeName(null)];
@@ -1060,10 +1067,13 @@ var TOURS={
  "parents-enfants":[[".pend-ideas","Idées à valider","Les idées proposées par les enfants : choisissez une date, puis acceptez ou refusez. « Modifier » permet une contre-proposition : changez le titre, les précisions ou la date, ajoutez un mot si vous voulez, et votre version vaut directement. L’enfant voit son idée et la vôtre."],["h2=Bibliothèque","La bibliothèque","Les livres lus et la lecture en cours de chaque enfant."],["h2=Missions ajoutées","Missions ajoutées à la main","Les missions que vous avez saisies vous-même : touchez une ligne pour l’ouvrir. Modifier ou supprimer change tout de suite la journée de l’enfant. Les passées sont repliées en bas."],[".seals-card","Sceaux et messages du mentor","Touchez une ligne pour corriger ou supprimer un sceau ou un message déjà donné."]],
  "parents-retours":[[".notes-card","Retours des professeurs","Les trois plus récents par enfant ; touchez une ligne pour le détail, « Voir les autres » pour la suite."],[".ptips-card","Conseils pour les parents","Un conseil par semaine, et tous les autres dépliables. Les enfants ne les voient pas."],[".tips-card","Conseils de la famille","Ceux que vous avez ajoutés : professeurs, livres de méthode."]],
  "parents-actions":[["[data-fold=missionf]","Ajouter une mission","Une mission à la fois, ou toute une liste collée (onglet « Coller une liste ») : l’aperçu montre aussi les lignes qu’il n’a pas comprises."],[".acts-group[data-g=enc]","Encourager","Message du mentor, sceau de l’effort, défi d’équipe et coup de pouce."],[".acts-group[data-g=tr]","Transmettre","Retour de professeur, conseil et idée de loisir. Touchez une tuile pour l’ouvrir, « ← Retour » pour revenir."]],
+ "ori-jour":[[".ori-top","Ton pliage du jour","Chaque mission finie, c’est un pli de plus. Quand tout est fait, le pliage est à toi !"],[".orow","Tes missions","Touche une mission pour l’ouvrir en grand."],[".ock","C’est fait !","Touche le rond quand tu as fini. Si tu t’es trompé, touche encore."],[".ori-team","Le défi de l’équipe","Toute la famille joue ensemble. Fais ta petite part."],[".secnav","Trois boutons","Aujourd’hui, ta semaine et ta collection."]],
+ "ori-semaine":[[".ori-days","Ta semaine","Touche un jour pour voir ses missions."],[".wstep","Changer de semaine","Les flèches montrent la semaine d’avant ou d’après."]],
+ "ori-collection":[[".ocol","Ta collection","Un pliage par jour fini. Les gris sont encore à trouver."],[".odots","Cinq couleurs","Chaque pliage existe en cinq couleurs. Avec les cinq, tu gagnes le doré."]],
  bilan:[[".bilan-kid","Une carte par enfant","Les missions faites par catégorie, et quelques points proposés pour en parler ensemble."],[".bk-more","Le détail","Missions pas cochées, missions difficiles, méthodes, fiertés, semaine prochaine."],[".sunday","Préparer la semaine","Cinq gestes à cocher le dimanche, en famille."]],
- enfants:[[".kidrow","Vos enfants","Touchez un prénom pour changer sa classe, la source de ses devoirs, son coucher ou sa couleur."],[".kidrow~.kadd","Ajouter un enfant","Trois petites étapes : qui, ses devoirs, ses soirées. Vos réponses restent sur cet appareil si vous vous arrêtez en route."],[".kl-row","Sa classe","Elle décide des règles du planning : collège ou lycée. Le primaire arrive bientôt."],[".srcs","Ses devoirs","EcoleDirecte est lu par le PC de la maison. Sans ENT, c’est vous qui ajoutez les missions, et vous indiquez ses heures d’école."],[".karchb","Archiver","Le profil disparaît du menu, mais rien n’est effacé : vous pourrez le remettre depuis la liste."]],
+ enfants:[[".kidrow","Vos enfants","Touchez un prénom pour changer sa classe, la source de ses devoirs, son coucher ou sa couleur."],[".kidrow~.kadd","Ajouter un enfant","Trois petites étapes : qui, ses devoirs, ses soirées. Vos réponses restent sur cet appareil si vous vous arrêtez en route."],[".kl-row","Sa classe","Elle décide des règles du planning et de l’écran : l’atelier d’origami du CP au CM2, puis l’écran des grands."],[".srcs","Ses devoirs","EcoleDirecte est lu par le PC de la maison. Sans ENT, c’est vous qui ajoutez les missions, et vous indiquez ses heures d’école."],[".pri-min","Durée des devoirs","Au plus par soir. Si vous en prévoyez davantage, une alerte apparaît dans Parents → Semaine."],[".pri-uni","Son atelier","Qui coche, la couleur de son papier et, à partir du CM1, le choix de l’écran des grands."],[".karchb","Archiver","Le profil disparaît du menu, mais rien n’est effacé : vous pourrez le remettre depuis la liste."]],
  parametres:[[".setgrp","Vos réglages","Sous chaque titre, l’état du réglage. Touchez une ligne pour l’ouvrir ; « ← Paramètres » ou le retour du téléphone ramène ici."],["[data-rgo$='/enfants']","Enfants","Ajouter un enfant, changer sa classe ou archiver son profil."],["[data-rgo$='/code']","Code parent","Protégez l’espace Parents et les Paramètres des curieux."],["[data-rgo$='/couleurs']","Gardé tout seul","Couleurs, vacances et météo : un choix est gardé dès que vous le touchez. Seuls le code parent et la remise d’une sauvegarde demandent un bouton."],["[data-rgo$='/sauvegarde']","Sauvegarde","À faire une fois par trimestre. La date de la dernière est affichée ici, et un rappel apparaît dans Parents → Semaine au bout de 3 mois."]]};
-function tourKey(){var v=curView();if(child(v))return curSection();if(v==="parents"&&(location.hash||"").split("/")[1]==="bilan")return "bilan";if(v==="parents"&&pTab()!=="semaine")return "parents-"+pTab();if(v==="parametres"&&setKey()==="enfants")return "enfants";return v;}
+function tourKey(){var v=curView();if(child(v))return (isOri(child(v))?"ori-":"")+curSection();if(v==="parents"&&(location.hash||"").split("/")[1]==="bilan")return "bilan";if(v==="parents"&&pTab()!=="semaine")return "parents-"+pTab();if(v==="parametres"&&setKey()==="enfants")return "enfants";return v;}
 function tourFind(sel){var el=null;
  if(sel.indexOf("h2=")===0){var t=sel.slice(3);[].slice.call(document.querySelectorAll("#root h2")).some(function(h){if(h.textContent.indexOf(t)===0){el=h.closest(".card")||h;return true;}});}
  else el=document.querySelector(sel);
@@ -1112,16 +1122,18 @@ function footer(){var v=curView();return '<footer class="foot">'+syncLine()+(v==
 function barH(){var b=root.querySelector(".topbar");if(b)root.style.setProperty("--barh",b.offsetHeight+"px");}
 window.addEventListener("resize",barH);
 function render(){
+ document.body.classList.toggle("ori-bg",!!S.fam&&isOri(child(curView())));
  /* une ligne qu’on vient d’ouvrir le reste, même si l’écran se redessine au même instant (0.33.0) */
  [].forEach.call(root.querySelectorAll("details[data-more]"),function(d){S.open=S.open||{};S.open[d.getAttribute("data-more")]=d.open;});
  if(!S.fam){root.innerHTML='<div class="wrap">'+topbar("parents")+renderParents(true)+footer()+'</div>';bindForms();return;}
- var v=curView();var c=child(v);var t=theme(c);
+ var v=curView();var c=child(v);var ori=isOri(c),t=ori?ORI_T:theme(c);
  var plan=planOf(S.day);
- var h='<div class="wrap'+(c?" kid":"")+'" style="--child:'+t.bg+';--acc:'+t.acc+';--accfg:'+shieldFg(t)+';--childfg:'+childFg(t)+';--ctxt:'+t.txt+'">';
+ var h='<div class="wrap'+(c?" kid":"")+(ori?" ori":"")+'" style="--child:'+t.bg+';--acc:'+t.acc+';--accfg:'+shieldFg(t)+';--childfg:'+childFg(t)+';--ctxt:'+t.txt+'">';
  h+=topbar(v);
  h+=offBar();
  if(S.msg.global)h+='<p class="msg'+(S.msg.global.e?" err":"")+'" role="status">'+esc(S.msg.global.t)+'</p>';
- if(c){var sec=curSection();
+ if(ori)h+=renderOri(c,curSection());
+ else if(c){var sec=curSection();
   if(sec==="livres")h+=renderLibrary(c);
   else if(sec==="parcours")h+=renderDossier(c,plan);
   else if(!plan)h+='<div class="card"><p>Aucun planning pour cette période.</p></div>';
@@ -1135,8 +1147,9 @@ function render(){
  else if(v==="parametres")h+=renderSettings(false);
  else if(v==="accueil")h+=renderHome();
  else h+=renderTips(plan);
- h+=footer();
- if(c&&S.focus)h+=renderFocus(c);
+ if(!ori)h+=footer();
+ if(ori&&S.focus)h+=renderOriFocus(c);
+ else if(c&&S.focus)h+=renderFocus(c);
  else if(c&&S.point&&curSection()==="jour"&&plan)h+=renderPoint(c);
  else S.point=null;
  if(c&&S.undo&&curSection()===(S.undo.fn?"livres":"jour"))h+=undoBar();
@@ -1149,7 +1162,7 @@ function render(){
  if(S.tour){var tk=S.tour.k;if(tk!==tourKey())tourEnd();else setTimeout(tourPlace,0);}else tourAuto();
  if(c&&S.focus){var fb=document.querySelector(".focus [data-fdone]")||document.querySelector(".focus [data-fclose]");if(fb)fb.focus();}
 }
-function waitCard(c){return (c.added&&S.day>=c.added.slice(0,10))?'<section class="card waitc" role="status"><h2>Ton planning arrive bientôt</h2><p>Il se remplira à la prochaine synchro de tes parents. En attendant, tu peux déjà commencer un livre dans « Livres ».</p></section>':"";}
+function waitCard(c){return isPrim(c)?"":(c.added&&S.day>=c.added.slice(0,10))?'<section class="card waitc" role="status"><h2>Ton planning arrive bientôt</h2><p>Il se remplira à la prochaine synchro de tes parents. En attendant, tu peux déjà commencer un livre dans « Livres ».</p></section>':"";}
 function hero(c){
  var t=theme(c),g=gradeOf(c.id),goal=g.next?g.next[1]:GRADES[GRADES.length-1][1],fr=g.next?Math.max(0,Math.min(1,g.tot/goal)):1;
  return '<section class="hero dossier-hero" style="background-color:'+t.bg+';color:'+t.txt+'"><span class="michi" aria-hidden="true">道</span><div class="hero-id">'+insignia(g.i,t)+'<div><span class="over">Carte d’élève'+(g.cls?' · promotion '+esc(g.cls):'')+'</span><h1>'+esc(c.name)+' · '+esc(g.name)+'</h1></div></div>'
@@ -1539,7 +1552,7 @@ function renderParents(noFam){
  return h+'</div>';
 }
 /* 0.34.0 : une liste avec l'état de chaque rubrique ; chaque rubrique en plein écran, à son adresse (#parametres/…). */
-var SETS=[["La famille",[["enfants","Enfants"],["code","Code parent"],["couleurs","Couleurs de héros"]]],["Le planning",[["vacances","Vacances et activités"],["meteo","Météo du lendemain"]]],["L’appareil et les données",[["appareil","Installer sur un téléphone"],["sauvegarde","Sauvegarde"],["avance","Réglages (avancé)"]]]];
+var SETS=[["La famille",[["enfants","Enfants"],["code","Code parent"],["couleurs","Couleurs de héros"]]],["Le planning",[["vacances","Vacances et activités"],["meteo","Météo du lendemain"]]],["L’appareil et les données",[["appareil","Installer sur un appareil"],["sauvegarde","Sauvegarde"],["avance","Réglages (avancé)"]]]];
 function setKey(){var k=(location.hash||"").replace("#","").split("/");if(k[0]!=="parametres"||!k[1]||(k[1]==="avance"&&DEMO))return "";return SETS.some(function(g){return g[1].some(function(x){return x[0]===k[1];});})?k[1]:"";}
 function longDate(s){return fmtDate(String(s).slice(0,10),{day:"numeric",month:"long",year:"numeric"});}
 function setState(k){
@@ -1548,7 +1561,7 @@ function setState(k){
  if(k==="couleurs")return children().map(themeName).concat([themeName(null)]).join(", ");
  if(k==="vacances"){var n=0;children().forEach(function(c){(c.activities||[]).forEach(function(a){if(a.vacances)n++;});});return "Zone "+zoneVac()+" · "+(n?n+" activité"+(n>1?"s continuent":" continue"):"aucune activité ne continue");}
  if(k==="meteo"){var m=wxConf();return m?(m.label||"Réglée"):"Non réglée";}
- if(k==="appareil")return S.standalone?"Déjà installée sur cet appareil":"";
+ if(k==="appareil")return S.standalone?"Déjà installée sur cet appareil":"Téléphone, tablette ou ordinateur";
  if(k==="sauvegarde")return S.lastBk?"Dernière : "+longDate(S.lastBk):"Dernière : aucune notée pour l’instant";
  return "Pour les cas particuliers";}
 function setTop(title){return '<section class="hero set-hero" style="background-color:#3A4250;color:#fff">'+goBtn("set-back","#parametres","← Paramètres",{back:1})+'<h1>'+title+'</h1></section>';}
@@ -1623,8 +1636,8 @@ function wxSave(){var g=function(i){return (document.getElementById(i).value||""
  var m={lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100,label:lb},old=(S.fam||{}).meteo||{};if(old.lat===m.lat&&old.lon===m.lon&&(old.label||"")===lb)return;
  WX.d=null;WX.at=0;WX.failAt=0;if(famSet("meteo",function(v){v.meteo=m;})){var b=document.getElementById("wx-off");if(b)b.hidden=false;}}
 function devKind(){var u=navigator.userAgent||"";return /iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(u)?"android":"pc";}
-function installHtml(){var H={ios:["iPhone (Safari ou Brave)","Bouton Partager, puis « Sur l’écran d’accueil »."],android:["Android (Brave ou Chrome)","Menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil », puis « Installer »."],pc:["Ordinateur (Brave ou Chrome)","Icône d’installation à droite de la barre d’adresse."]},k=devKind();
- var h=setKey()?'':'<h2>Installer sur un téléphone</h2>';
+function installHtml(){var H={ios:["iPhone ou iPad (Safari ou Brave)","Bouton Partager, puis « Sur l’écran d’accueil »."],android:["Appareil Android (Brave ou Chrome)","Menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil », puis « Installer »."],pc:["Ordinateur (Brave ou Chrome)","Icône d’installation à droite de la barre d’adresse."]},k=devKind();
+ var h=setKey()?'':'<h2>Installer sur un appareil</h2>';
  if(S.standalone)h+='<p class="msg">L’Académie est déjà installée sur cet appareil.</p>';
  h+='<h2 class="in-h">'+H[k][0]+'</h2><p>'+H[k][1]+'</p>'+(S.installEvt?'<button class="btn" type="button" data-act="install">Installer l’appli</button>':'');
  ["ios","android","pc"].forEach(function(x){if(x!==k)h+=moreBox("in-"+x,"va-kid",H[x][0],'<p>'+H[x][1]+'</p>');});
@@ -1688,10 +1701,10 @@ var KID_IDS=["parents","conseils","parametres","accueil","tous"],H_JOURS=[1,2,3,
 function kPath(x){return "#parametres/enfants"+(x?"/"+x:"");}
 function kRoute(){return (location.hash||"").split("/").slice(2);}
 function klass(c){var f=fold(classOf(c)).replace(/\s/g,""),m;if((m=/^(cp|ce1|ce2|cm1|cm2)/.exec(f)))return m[1].toUpperCase();if((m=/^([3-6])(e|eme)/.exec(f)))return m[1]+"e";if(/^(2|sec)/.test(f))return "2nde";if(/^(1|prem)/.test(f))return "1re";return /^t/.test(f)?"Tle":"";}
-function klLevel(k){return CLASSES[2][1].indexOf(k)>=0?"lycee":"college";}
-function kidSrc(c){return c.source==="aucun"?"aucun":"ed";}
-function defBed(k){return klLevel(k)==="lycee"?"22h00":"21h15";}
-function defHours(k){var l=klLevel(k)==="lycee",j=l?["8h00","17h30"]:["8h30","16h30"];return {"1":j.slice(),"2":j.slice(),"3":[j[0],l?"12h00":"12h30"],"4":j.slice(),"5":j.slice()};}
+function klLevel(k){return CLASSES[0][1].indexOf(k)>=0?"primaire":CLASSES[2][1].indexOf(k)>=0?"lycee":"college";}
+function kidSrc(c){return isPrim(c)||c.source==="aucun"?"aucun":"ed";}
+function defBed(k){return klLevel(k)==="primaire"?"20h30":klLevel(k)==="lycee"?"22h00":"21h15";}
+function defHours(k){if(klLevel(k)==="primaire")return priHours(false,"16h30");var l=klLevel(k)==="lycee",j=l?["8h00","17h30"]:["8h30","16h30"];return {"1":j.slice(),"2":j.slice(),"3":[j[0],l?"12h00":"12h30"],"4":j.slice(),"5":j.slice()};}
 function bedSport(b){var x=Math.min(1320,mins(b)+15);return Math.floor(x/60)+"h"+("0"+x%60).slice(-2);}
 function kSame(k,id){return children().filter(function(c){return c.id!==id&&kidSrc(c)==="ed"&&c.ed_same_as!==id&&klass(c)===k;});}
 function kidId(name){var b=fold(name).replace(/[^a-z0-9]+/g,"")||"enfant",id=b,n=2;while(KID_IDS.indexOf(id)>=0||allKids().some(function(c){return c.id===id;}))id=b+n++;return id;}
@@ -1704,10 +1717,27 @@ function kdTaken(n,id){var f=fold(n);return allKids().filter(function(c){return 
 function kdHours(d){return d.hours||defHours(d.k);}
 function kdBed(d){return d.bed||defBed(d.k);}
 function kdTheme(d){if(d.theme&&THEMES[d.theme])return d.theme;var u=children().map(themeName);return DEFAULT_THEMES.concat(Object.keys(THEMES)).filter(function(n){return n!=="Graphite"&&u.indexOf(n)<0;})[0]||"Lagon";}
+/* primaire (0.36) : heures d'école, durée au plus par soir, qui coche, papier, écran */
+var PRI_MIN=[[15,"15 min"],[20,"20 min"],[30,"30 min"],[45,"45 min"],[60,"1 h"]];
+function defMax(k){return {CP:15,CE1:15,CE2:20,CM1:20,CM2:30}[k]||20;}
+function priHours(mer,fin){var h={};[1,2,4,5].forEach(function(j){h[j]=["8h30",fin];});if(mer)h[3]=["8h30","11h30"];return h;}
+function priOf(c,d){if(!c)return {k:d.k,mer:!!d.mer,fin:d.fin||"16h30",max:+d.max||defMax(d.k),coche:d.coche||"seul",paper:ORI_PAP[d.paper]?d.paper:"Soleil",uni:/^CM/.test(d.k)&&d.uni==="grands"?"grands":"origami"};
+ var f=c.school_fallback||{};return {k:klass(c),mer:!!f[3],fin:(f[1]||f[2]||["","16h30"])[1],max:+c.max_min||defMax(klass(c)),coche:c.coche||"seul",paper:oriPaper(c),uni:c.univers==="grands"?"grands":"origami"};}
+function priSet(c,f,v){
+ if(!c){kdSet(function(d){d[f]=v;});return;}
+ var K={mer:["school_fallback"],fin:["school_fallback"],max:["max_min"],coche:["coche"],paper:["paper"],uni:["univers"]}[f];
+ kidSet(c.id,K,function(z){if(f==="mer"||f==="fin"){var h=z.school_fallback=z.school_fallback||priHours(false,"16h30");if(f==="mer"){if(v)h[3]=["8h30","11h30"];else delete h[3];}else [1,2,4,5].forEach(function(j){h[j]=[(h[j]||["8h30"])[0],v];});}
+  else if(f==="uni"){if(v==="grands")z.univers=v;else delete z.univers;}else z[K[0]]=v;});}
+function priBtns(f,cur,l,cls,lab){return '<div class="'+cls+'" role="group" aria-label="'+lab+'">'+l.map(function(o){return '<button type="button" class="btn'+(o[0]===cur?"":" sec")+'" data-kd="pri|'+f+'|'+o[0]+'" aria-pressed="'+(o[0]===cur)+'">'+esc(o[1])+'</button>';}).join("")+'</div>';}
+function priSchool(v){return '<section class="card"><h2>En primaire, c’est vous qui ajoutez</h2><p>Recopiez le cahier de textes dans Parents → Actions → Mission. La mission apparaît tout de suite dans sa journée.</p></section><section class="card f"><h2>École le mercredi matin ?</h2>'+priBtns("mer",v.mer?1:0,[[0,"Non"],[1,"Oui"]],"pri-two","École le mercredi matin")+'<label for="pri-fin">Fin de l’école<select id="pri-fin" data-kdf="pri|fin">'+hourOpts(930,1110,v.fin)+'</select></label><div class="pri-min"><h2>Devoirs chaque soir, au plus</h2>'+priBtns("max",v.max,PRI_MIN,"kl-row","Durée au plus par soir")+'<p>'+(v.max===defMax(v.k)?"Durée proposée en "+esc(v.k)+". ":"")+'Au-delà, vous êtes prévenus dans Parents → Semaine.</p></div></section>';}
+function priWorld(c,v,n){var cm=/^CM/.test(v.k),gr=v.uni==="grands";
+ var h=(cm?'<section class="card pri-scr"><h2>Son écran</h2>'+priBtns("uni",v.uni,[["origami","Atelier d’origami"],["grands","Écran des grands"]],"pri-two","Son écran")+'<p>On peut changer d’avis : sa collection de pliages est toujours gardée.</p></section>':'');
+ if(gr)return h+'<section class="card thcard"><h2>Sa couleur de héros</h2>'+(c?kSwatches(themeName(c),'data-th="'+esc(c.id)+'|'):kSwatches(kdTheme(kdGet()),'data-kd="th|'))+'</section>';
+ return h+oriDefs()+'<section class="card pri-uni"><div class="pri-ori">'+oriFig(ORI.y.filter(function(y){return y[0]===v.k;}).map(function(y){return {m:y[1][2],p:v.paper};})[0]||{m:"renard",p:v.paper},9)+'<div><h2>L’atelier d’origami</h2><p>Une mission, un pli. Un pliage fini chaque jour.</p></div></div><h2>Qui coche les missions ?</h2>'+priBtns("coche",v.coche,[["seul",n],["parent","Avec un parent"]],"pri-two","Qui coche")+'<h2>Son papier</h2><div class="sws" role="group" aria-label="Couleur du papier">'+ORI_P5.map(function(p){var on=p===v.paper,x=ORI_PAP[p];return '<button type="button" class="sw" data-kd="pri|paper|'+p+'" aria-pressed="'+on+'"><i style="background:'+x[0]+';color:#0D3B45;border-color:'+x[2]+'" aria-hidden="true">'+(on?"✓":"")+'</i><span>'+p+'</span></button>';}).join("")+'</div></section>';}
 function kdOk(d){return !!kdName(d)&&!!d.k;}
 function kTop(back,lab,title,step,sub){
  return '<section class="hero set-hero" style="background-color:#3A4250;color:#fff">'+goBtn("set-back",back,"← "+esc(lab),{back:1})+'<h1>'+esc(title)+'</h1>'+(step?'<p class="kst">Étape '+step+' sur 3 · '+sub+'</p><div class="kst-bar" aria-hidden="true">'+[1,2,3].map(function(i){return '<i'+(i<=step?' class="on"':'')+'></i>';}).join("")+'</div>':'')+'</section>';}
-function kClasses(cur){return CLASSES.map(function(g,i){return '<div class="kl-g"><span class="kl-t" id="kl-'+i+'">'+g[0]+(i?'':' · bientôt')+'</span><div class="kl-row" role="group" aria-labelledby="kl-'+i+'">'+g[1].map(function(k){return '<button type="button" class="btn'+(k===cur?"":" sec")+'" data-kd="k|'+k+'" aria-pressed="'+(k===cur)+'"'+(i?"":" disabled")+'>'+k+'</button>';}).join("")+'</div></div>';}).join("");}
+function kClasses(cur){return CLASSES.map(function(g,i){return '<div class="kl-g"><span class="kl-t" id="kl-'+i+'">'+g[0]+'</span><div class="kl-row" role="group" aria-labelledby="kl-'+i+'">'+g[1].map(function(k){return '<button type="button" class="btn'+(k===cur?"":" sec")+'" data-kd="k|'+k+'" aria-pressed="'+(k===cur)+'">'+k+'</button>';}).join("")+'</div></div>';}).join("");}
 function kSwatches(cur,attr){return '<div class="sws" role="group" aria-label="Couleur de héros">'+Object.keys(THEMES).map(function(n){var t=THEMES[n],on=n===cur;return '<button type="button" class="sw" '+attr+n+'" aria-pressed="'+on+'"><i style="background:'+t.bg+';color:'+t.txt+';border-color:'+t.acc+'" aria-hidden="true">'+(on?"✓":"")+'</i><span>'+n+'</span></button>';}).join("")+'</div>';}
 function kSource(v){ /* v : {id, k, src, same, hours} */
  var opt=function(x,t,s,off){return '<label class="srcopt'+(off?" off":"")+'"><input type="radio" name="kd-src" data-kdf="src" value="'+x+'"'+(v.src===x?" checked":"")+(off?" disabled":"")+'><span><b>'+t+'</b><small>'+s+'</small></span></label>';};
@@ -1728,7 +1758,7 @@ function kUndo(id,old,keys){return function(v){(v.children||[]).forEach(function
 function kidSet(id,keys,fn){var c=child(id);if(!c)return false;var old=jcopy(c);return famSet("enfants",function(v){(v.children||[]).forEach(function(x){if(x.id===id)fn(x);});},kUndo(id,old,keys));}
 function kidList(){
  var ar=allKids().filter(function(c){return c.archived;}),h=kTop("#parametres","Paramètres","Enfants")+(S.sst&&S.sst.k==="enfants"?sstHtml("enfants"):"");
- h+=children().map(function(c){var t=theme(c);return goBtn("pline setrow kidrow",kPath("k/"+c.id),'<span class="av" style="background:'+t.bg+';color:'+t.txt+'" aria-hidden="true">'+esc(c.name.charAt(0))+'</span><span class="al-t">'+esc(c.name)+'<small>'+esc(kidSub(c)+" · "+themeName(c))+'</small></span><span class="chev" aria-hidden="true">›</span>');}).join("");
+ h+=children().map(function(c){var t=theme(c);return goBtn("pline setrow kidrow",kPath("k/"+c.id),'<span class="av" style="background:'+t.bg+';color:'+t.txt+'" aria-hidden="true">'+esc(c.name.charAt(0))+'</span><span class="al-t">'+esc(c.name)+'<small>'+esc(kidSub(c)+" · "+(isOri(c)?"papier "+oriPaper(c):themeName(c)))+'</small></span><span class="chev" aria-hidden="true">›</span>');}).join("");
  h+=goBtn("btn kadd",kPath("ajout"),"Ajouter un enfant");
  if(!ar.length)return h+'<p class="karch">Enfants archivés : aucun</p>';
  return h+moreBox("k-arch","pline karchs","Enfants archivés : "+ar.length,'<div class="pl-body">'+ar.map(function(c){return '<div class="karow"><span><b>'+esc(c.name)+'</b><small>depuis le '+esc(longDate(c.archived))+'</small></span><button type="button" class="btn sec" data-kd="back|'+esc(c.id)+'" aria-label="Remettre '+esc(c.name)+'">Remettre</button></div>';}).join("")+'</div>');}
@@ -1736,23 +1766,28 @@ function kidPage(c,p){
  var sst=sstHtml("enfants"),h;
  if(p==="prenom")return kTop(kPath("k/"+c.id),c.name,"Prénom")+'<form class="card f" id="knamef" data-kid="'+esc(c.id)+'"><label for="kn">Son prénom<input id="kn" type="text" autocomplete="off" maxlength="40" required value="'+esc(c.name)+'"></label>'+(kidSrc(c)==="ed"?'<p>Écrivez-le comme dans EcoleDirecte : la synchro reconnaît l’enfant à son prénom.</p>':'')+'<button class="btn" type="submit">Enregistrer</button>'+msgHtml("kname")+'</form>';
  if(p==="classe")return kTop(kPath("k/"+c.id),c.name,"Classe")+sst+'<section class="card">'+kClasses(klass(c))+'</section>';
+ if(p==="devoirs"&&isPrim(c))return kTop(kPath("k/"+c.id),c.name,"École et devoirs")+sst+priSchool(priOf(c));
+ if(p==="atelier"&&isPrim(c))return kTop(kPath("k/"+c.id),c.name,"Son écran")+sst+priWorld(c,priOf(c),c.name);
  if(p==="devoirs")return kTop(kPath("k/"+c.id),c.name,"Devoirs")+sst+kSource(kEdit(c))+(kidSrc(c)==="ed"?kSrcNote(c.name):"");
  if(p==="coucher")return kTop(kPath("k/"+c.id),c.name,"Coucher")+sst+'<section class="card f"><label for="kb">Les soirs d’école<select id="kb" data-kdf="bed">'+hourOpts(1200,1320,c.bedtime||"21h15")+'</select></label><label for="kbs">Les soirs de sport tardif<select id="kbs" data-kdf="bedsport">'+hourOpts(1200,1320,c.bedtime_sport||c.bedtime||"21h15")+'</select></label></section>';
  if(p==="couleur")return kTop(kPath("k/"+c.id),c.name,"Couleur de héros")+sst+'<section class="card">'+kSwatches(themeName(c),'data-th="'+esc(c.id)+'|')+'</section>';
  var row=function(x,t,s){return goBtn("pline setrow",kPath("k/"+c.id+"/"+x),'<span class="al-t">'+t+'<small>'+esc(s)+'</small></span><span class="chev" aria-hidden="true">›</span>');},o=c.ed_same_as&&child(c.ed_same_as),last=children().length<2;
- h=kTop(kPath(),"Enfants",c.name)+row("prenom","Prénom",c.name)+row("classe","Classe",klass(c)||classOf(c)||"à choisir")+row("devoirs","Devoirs",kidSrc(c)==="aucun"?"Missions ajoutées à la main":"EcoleDirecte"+(o?", même classe que "+o.name:""))+row("coucher","Coucher, les soirs d’école",(c.bedtime||"21h15").replace("h"," h "))+row("couleur","Couleur de héros",themeName(c));
+ h=kTop(kPath(),"Enfants",c.name)+row("prenom","Prénom",c.name)+row("classe","Classe",klass(c)||classOf(c)||"à choisir")+(isPrim(c)?row("devoirs","École et devoirs",(function(v){return "fin à "+v.fin.replace("h"," h ")+", "+(v.max===60?"1 h":v.max+" min")+" au plus par soir";})(priOf(c))):row("devoirs","Devoirs",kidSrc(c)==="aucun"?"Missions ajoutées à la main":"EcoleDirecte"+(o?", même classe que "+o.name:"")))+row("coucher","Coucher, les soirs d’école",(c.bedtime||"21h15").replace("h"," h "))+(isPrim(c)?row("atelier","Son écran",isOri(c)?"Atelier d’origami, papier "+oriPaper(c):"Écran des grands, "+themeName(c)):row("couleur","Couleur de héros",themeName(c)));
  return h+(last?'<p class="karch">Il faut garder au moins un enfant.</p>':'<button type="button" class="linkbtn del karchb" data-kd="arch|'+esc(c.id)+'">Archiver '+esc(c.name)+'</button>');}
 function kidAdd(step){
  var d=kdGet(),n=kdName(d),h;if(step>1&&(!kdOk(d)||kdTaken(n)))step=1;
  var next=function(id,txt,off){return '<button type="button" class="btn kadd" id="'+id+'" data-kd="'+id+'"'+(off?" disabled":"")+'>'+esc(txt)+'</button>';};
  if(step===1)return kTop(kPath(),"Enfants","Ajouter un enfant",1,"qui ?")+'<section class="card f"><label for="kd-name">Son prénom<input id="kd-name" type="text" autocomplete="off" maxlength="40" placeholder="ex. Zoé" value="'+esc(d.name)+'"></label><p class="msg err" id="kd-err" role="alert"'+(S.kdErr?"":" hidden")+'>'+esc(S.kdErr||"")+'</p><h2>Sa classe</h2>'+kClasses(d.k)+'</section>'+next("next1","Suivant",!kdOk(d));
+ var pr=klLevel(d.k)==="primaire"?priOf(null,d):null;
+ if(step===2&&pr)return kTop(kPath("ajout"),"Étape 1","Ajouter "+n,2,"école et devoirs")+priSchool(pr)+next("next2","Suivant");
+ if(pr)return kTop(kPath("ajout/2"),"Étape 2","Ajouter "+n,3,"son univers")+(S.sst&&S.sst.k==="enfants"?sstHtml("enfants"):"")+priWorld(null,pr,n)+'<section class="card"><div class="f"><label for="kb">Coucher, les soirs d’école<select id="kb" data-kdf="bed">'+hourOpts(1200,1290,kdBed(d))+'</select></label></div></section><section class="card kok"><h2>'+esc(n)+', '+esc(d.k)+'</h2><p>École : jusqu’à '+esc(pr.fin.replace("h"," h "))+(pr.mer?", et le mercredi matin":"")+'<br>Devoirs : '+(pr.max===60?"1 h":pr.max+" min")+' au plus par soir<br>Coucher : '+esc(kdBed(d).replace("h"," h "))+'</p></section>'+next("add","Ajouter "+n);
  if(step===2)return kTop(kPath("ajout"),"Étape 1","Ajouter "+n,2,"ses devoirs")+kSource({id:"",k:d.k,src:d.src,same:d.same,hours:kdHours(d)})+(d.src==="ed"?kSrcNote(n):"")+next("next2","Suivant");
  var o=d.src==="ed"&&d.same&&child(d.same);
  h=kTop(kPath("ajout/2"),"Étape 2","Ajouter "+n,3,"ses soirées")+(S.sst&&S.sst.k==="enfants"?sstHtml("enfants"):"")+'<section class="card"><div class="f"><label for="kb">Coucher, les soirs d’école<select id="kb" data-kdf="bed">'+hourOpts(1200,1320,kdBed(d))+'</select></label></div><h2>Sa couleur de héros</h2>'+kSwatches(kdTheme(d),'data-kd="th|')+'</section>';
  return h+'<section class="card kok"><h2>'+esc(n)+', '+esc(d.k)+'</h2><p>Devoirs : '+(d.src==="aucun"?"ajoutés à la main":"EcoleDirecte"+(o?", même classe que "+esc(o.name):""))+'<br>Coucher : '+esc(kdBed(d).replace("h"," h "))+'<br>Couleur : '+esc(kdTheme(d))+'</p></section>'+next("add","Ajouter "+n);}
 function kidDone(id){
  var c=child(id);if(!c){var d=kdGet();return kTop(kPath(),"Enfants","Pas encore ajouté")+'<section class="card"><p>'+(kdName(d)?esc(kdName(d))+" n’a pas pu être enregistré. Vos réponses sont gardées : réessayez dans un moment.":"Ce profil n’existe pas.")+'</p></section>'+(kdOk(d)?goBtn("btn kadd",kPath("ajout/3"),"Réessayer",{rep:1}):"");}
- var o=offOf(TODAY),vac=o&&o.k==="vac",ed=kidSrc(c)==="ed",x=ed?(vac?"Pendant les vacances, EcoleDirecte est parfois fermé. La synchro essaie matin et soir : ses devoirs arrivent dès qu’il est ouvert, au plus tard à la rentrée.":"Sur le PC de la maison, double-cliquez sur « Synchro planning ». Ses devoirs arrivent juste après."):"Ajoutez ses missions dans Parents → Actions → Mission. Elles entrent dans son planning à la prochaine synchro.";
+ var o=offOf(TODAY),vac=o&&o.k==="vac",ed=kidSrc(c)==="ed",x=ed?(vac?"Pendant les vacances, EcoleDirecte est parfois fermé. La synchro essaie matin et soir : ses devoirs arrivent dès qu’il est ouvert, au plus tard à la rentrée.":"Sur le PC de la maison, double-cliquez sur « Synchro planning ». Ses devoirs arrivent juste après."):isPrim(c)?"Ajoutez sa première mission dans Parents → Actions → Mission. Elle apparaît tout de suite dans sa journée.":"Ajoutez ses missions dans Parents → Actions → Mission. Elles entrent dans son planning à la prochaine synchro.";
  return kTop(kPath(),"Enfants",c.name+" rejoint l’Académie")+sstHtml("enfants")+'<section class="card kok"><h2>✓ Son espace est prêt</h2><p>Il est déjà dans le menu, en haut de l’écran.</p></section><section class="card"><h2>'+(ed&&vac?"Bon à savoir":"Il reste une chose à faire")+'</h2><p>'+x+'</p>'+(currentChallenge()?'<p>'+esc(c.name)+' participera au prochain défi d’équipe, pas à celui en cours.</p>':'')+'</section><button type="button" class="btn kadd" data-view="'+esc(c.id)+'">Ouvrir l’espace de '+esc(c.name)+'</button>'+goBtn("btn sec",kPath("ajout"),"Ajouter un autre enfant",{rep:1});}
 function kidsHtml(){var r=kRoute(),c;
  if(r[0]==="ajout")return kidAdd(r[1]==="2"?2:r[1]==="3"?3:1);
@@ -1760,7 +1795,8 @@ function kidsHtml(){var r=kRoute(),c;
  if(r[0]==="k"&&(c=child(r[1]))&&!c.archived)return kidPage(c,r[2]);
  return kidList();}
 function kidMake(d){var k={id:kidId(kdName(d)),name:kdName(d),meta:"Élève · "+d.k,level:klLevel(d.k),bedtime:kdBed(d),bedtime_sport:bedSport(kdBed(d)),commute_min:30,theme:kdTheme(d),activities:[],added:new Date().toISOString()};
- if(d.src==="aucun"){k.source="aucun";k.school_fallback=jcopy(kdHours(d));}
+ if(k.level==="primaire"){var v=priOf(null,d);k.source="aucun";k.school_fallback=priHours(v.mer,v.fin);k.max_min=v.max;k.coche=v.coche;k.paper=v.paper;k.commute_min=15;if(v.uni==="grands")k.univers="grands";}
+ else if(d.src==="aucun"){k.source="aucun";k.school_fallback=jcopy(kdHours(d));}
  else{var o=d.same&&child(d.same);if(o)k.ed_same_as=o.ed_same_as||o.id;}
  return k;}
 /* un double toucher ne doit pas appuyer sur le bouton de l'étape suivante */
@@ -1769,7 +1805,11 @@ function kdClick(t){var x=t.getAttribute("data-kd"),p=x.split("|"),r=kRoute(),c=
  if(p[0]==="k"){
   if(!c){kdSet(function(z){z.k=p[1];if(z.same&&!kSame(z.k,"").some(function(s){return s.id===z.same;}))z.same="";delete z.hours;delete z.bed;});reFocus('[data-kd="'+x+'"]');return;}
   if(klass(c)===p[1])return;
-  kidSet(c.id,["meta","level"],function(z){var m=String(z.meta||"");z.meta=(/·\s*[^·]*$/.test(m)?m.replace(/\s*·\s*[^·]*$/,""):m||"Élève")+" · "+p[1];z.level=klLevel(p[1]);});reFocus('[data-kd="'+x+'"]');return;}
+  kidSet(c.id,["meta","level","source","ed_same_as","school_fallback","max_min","bedtime","bedtime_sport","commute_min","univers"],function(z){var a=klLevel(klass(z)),b=klLevel(p[1]);
+   if(b==="primaire"){if(a!==b){z.source="aucun";delete z.ed_same_as;z.school_fallback=priHours(false,"16h30");z.bedtime="20h30";z.bedtime_sport="20h45";z.commute_min=15;z.max_min=defMax(p[1]);}else if(!z.max_min||+z.max_min===defMax(klass(z)))z.max_min=defMax(p[1]);if(!/^CM/.test(p[1]))delete z.univers;}
+   else if(a==="primaire"){z.source="aucun";z.school_fallback=defHours(p[1]);z.bedtime=defBed(p[1]);z.bedtime_sport=bedSport(z.bedtime);z.commute_min=30;delete z.max_min;delete z.univers;}
+   var m=String(z.meta||"");z.meta=(/·\s*[^·]*$/.test(m)?m.replace(/\s*·\s*[^·]*$/,""):m||"Élève")+" · "+p[1];z.level=klLevel(p[1]);});reFocus('[data-kd="'+x+'"]');return;}
+ if(p[0]==="pri"){priSet(c,p[1],p[1]==="mer"?p[2]==="1":p[1]==="max"?+p[2]:p[2]);reFocus('[data-kd="'+x+'"]');return;}
  if(p[0]==="th"){kdSet(function(z){z.theme=p[1];});reFocus('[data-kd="'+x+'"]');return;}
  if(x==="next1"){d=kdGet();var o=kdTaken(kdName(d));
   if(o){S.kdErr=o.archived?o.name+" est dans les enfants archivés : utilisez « Remettre » dans la liste.":"Un enfant s’appelle déjà "+o.name+". Ajoutez une initiale pour les distinguer.";reFocus("#kd-name");return;}
@@ -1785,6 +1825,7 @@ function kdClick(t){var x=t.getAttribute("data-kd"),p=x.split("|"),r=kRoute(),c=
   if(kidSet(a.id,["archived","away"],function(z){if(z.archived&&z.archived.slice(0,10)!==now.slice(0,10))z.away=(z.away||[]).concat([[z.archived,now]]);delete z.archived;}))reFocus('[data-rgo="'+kPath("k/"+a.id)+'"]');else render();}
 }
 function kdChange(x){var f=x.getAttribute("data-kdf"),r=kRoute(),c=r[0]==="k"?child(r[1]):null,val=x.value;
+ if(f==="pri|fin"){priSet(c,"fin",val);reFocus("#pri-fin");return;}
  if(!c){kdSet(function(d){if(f==="bed")d.bed=val;else{var v=kSrcSet({src:d.src,same:d.same,hours:jcopy(kdHours(d))},f,val);d.src=v.src;d.same=v.same;if(v.src==="aucun")d.hours=v.hours;}});}
  else if(f==="bed")kidSet(c.id,["bedtime","bedtime_sport"],function(z){z.bedtime=val;if(mins(z.bedtime_sport||"21h15")<mins(val))z.bedtime_sport=val;});
  else if(f==="bedsport")kidSet(c.id,["bedtime_sport"],function(z){z.bedtime_sport=val;});
@@ -1798,6 +1839,138 @@ root.addEventListener("submit",function(e){if(e.target.id!=="knamef")return;e.pr
  if(!n)return;if(o){flash("kname","Un enfant s’appelle déjà "+o.name+(o.archived?" (archivé)":"")+".",true);return;}
  if(child(id).name===n){rBack(kPath("k/"+id));return;}
  if(kidSet(id,["name"],function(z){z.name=n;})){S.sstKeep=true;rBack(kPath("k/"+id));}else flash("kname","Pas de réseau : rien n’a été changé.",true);});
+/* ------------------------------------------------------------ primaire : l'atelier d'origami (0.36.0) */
+/* Une mission faite = un pli ; journée finie = un pliage gagné, gardé dans « checks » (ori|enfant|jour|modèle|papier) : aucun SQL.
+   Les dessins viennent de origami.js (window.ORI), écrit par scripts/origami.py. */
+var ORI=window.ORI||{y:[],n:{},m:{}},ORI_T={bg:"#0E5E6F",acc:"#FFC93C",txt:"#FFFFFF"};
+var ORI_P5=["Soleil","Cerise","Ciel","Menthe","Corail"];
+var ORI_PAP={"Soleil":["#FFC93C","#FFDF85","#E8A200","#FFF3D1","Éclair"],"Cerise":["#FF8FB1","#FFC1D3","#DE628B","#FFE9F0","Sakura"],"Ciel":["#7CC3E8","#B4DFF4","#4B9BC8","#E3F3FB","Lagon"],"Menthe":["#7FD0B5","#B5E6D5","#4BA98A","#E2F6EF","Jade"],"Corail":["#FF8A6E","#FFB9A6","#DD5A3C","#FFE8E1","Brasier"],"Doré":["#D9A93A","#F6DE93","#A87814","#FFF6DA","Éclair"]};
+var ORI_FX={k:"#0D3B45",n:"#FFFFFF",o:"#F2802E",v:"#5DB58F",u:"#3E9474",r:"#E8557F"};
+var ORI_SECS=[["jour","Aujourd’hui","Devoir","Aujourd’hui"],["semaine","Ma semaine","Avancement","Ma semaine"],["collection","Ma collection","Pliage","Ma collection"]];
+PICTOS.Pliage='<path d="M5 21l8-5 9 12-3-21 8 14 9-14-2 20 9-8-13 22H22Z" fill="#FFC93C" stroke="#0D3B45" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 28l5-7 7 6-5 14h-7Z" fill="#FF6B4A" stroke="#0D3B45" stroke-width="2.2" stroke-linejoin="round"/>';
+function isPrim(c){return !!c&&c.level==="primaire";}
+function isOri(c){return isPrim(c)&&c.univers!=="grands";}
+function oriPaper(c){return ORI_P5.indexOf(c.paper)>=0?c.paper:"Soleil";}
+function oriYear(m){return (ORI.y.filter(function(y){return y[1].indexOf(m)>=0;})[0]||["CP"])[0];}
+function oriDefs(){return '<svg class="ori-defs" width="0" height="0" aria-hidden="true"><defs><pattern id="oriCE1" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="#fff" stroke-width="3" opacity=".38"/></pattern><pattern id="oriCE2" width="12" height="12" patternUnits="userSpaceOnUse"><g fill="#fff" opacity=".55"><circle cx="4" cy="4" r="1.9"/><circle cx="10" cy="10" r="1.9"/></g></pattern><pattern id="oriCM1" width="18" height="18" patternUnits="userSpaceOnUse"><path fill="none" stroke="#fff" stroke-width="1.1" opacity=".6" d="M0 9a9 9 0 0 1 18 0M3 9a6 6 0 0 1 12 0M6 9a3 3 0 0 1 6 0M-9 18a9 9 0 0 1 18 0M-6 18a6 6 0 0 1 12 0M-3 18a3 3 0 0 1 6 0M9 18a9 9 0 0 1 18 0M12 18a6 6 0 0 1 12 0M15 18a3 3 0 0 1 6 0"/></pattern><pattern id="oriCM2" width="24" height="20.8" patternUnits="userSpaceOnUse"><path fill="none" stroke="#FFF6D6" stroke-width=".9" opacity=".75" d="M12 0V20.8M0 0L24 20.8M24 0L0 20.8M0 0L12 6.9L24 0M0 20.8L12 13.9L24 20.8M0 0V20.8M24 0V20.8"/></pattern></defs></svg>';}
+/* x : {m modèle, p papier} ; st : étape (9 = fini) ; o.crease : montrer le prochain pli ; o.grey : pas encore trouvé */
+function oriFig(x,st,o){o=o||{};var l=ORI.m[x.m];if(!l)return "";st=Math.min(st,l.length-1);var e=l[st],y=oriYear(x.m),c=o.grey?["#D3DFDE","#E6EEED","#BDCECC","#F2F6F5"]:(ORI_PAP[x.p]||ORI_PAP.Soleil),C={b:c[0],l:c[1],d:c[2],w:c[3]},h="";
+ e[0].forEach(function(f){var pap=C[f[0]],col=pap||(o.grey?"#B3C4C3":ORI_FX[f[0]]);h+='<polygon points="'+f[1].join(" ")+'" fill="'+col+'" stroke="'+(pap?c[2]:col)+'" stroke-width="'+(pap?1:.4)+'" stroke-linejoin="round"/>';
+  if(!o.grey&&y!=="CP"&&(f[0]==="b"||f[0]==="d"))h+='<polygon points="'+f[1].join(" ")+'" fill="url(#ori'+y+')"/>';});
+ if(o.crease&&e[1].length)h+='<path d="M'+e[1].slice(0,2).join(" ")+'L'+e[1].slice(2).join(" ")+'" stroke="#0D3B45" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" fill="none"/>';
+ return '<svg class="ofig" viewBox="-100 -100 200 200" aria-hidden="true">'+h+'</svg>';}
+/* d missions faites sur n : [étape, pli marqué ?]. Fini seulement à la dernière ; jusqu'à 8 missions, chacune change le dessin. */
+function oriState(m,d,n){var S0=(ORI.m[m]||[0]).length-1;if(d>=n)return [S0,false];var t=Math.min(2*S0-1,Math.round(d/n*2*S0));return [t>>1,t%2===1];}
+/* pliages gagnés, un par jour */
+function oriAll(cid){var pre="ori|"+cid+"|",by={};Object.keys(S.done).sort().forEach(function(i){if(i.indexOf(pre)===0){var p=i.split("|");if(!by[p[2]]&&ORI.m[p[3]])by[p[2]]={id:i,d:p[2],m:p[3],p:p[4]};}});return Object.keys(by).sort().map(function(d){return by[d];});}
+/* ordre des pliages : la classe de l'enfant d'abord, puis les classes d'avant ; un modèle dans son papier préféré, puis les autres, puis le doré */
+function oriPool(c){var k=klass(c),i=-1,o=[];ORI.y.forEach(function(y,j){if(y[0]===k)i=j;});if(i<0)i=ORI.y.length-1;for(;i>=0;i--)o.push(ORI.y[i]);return o;}
+function oriSeq(c,n,skip){
+ var got={},pap=[oriPaper(c)].concat(ORI_P5.filter(function(p){return p!==oriPaper(c);})),seq=[],out=[];
+ oriAll(c.id).forEach(function(x){if(x.d!==skip)got[x.m+x.p]=(got[x.m+x.p]||0)+1;});
+ oriPool(c).forEach(function(y){pap.concat(["Doré"]).forEach(function(p){y[1].forEach(function(m){seq.push({m:m,p:p});});});});
+ for(var tour=0;out.length<n&&seq.length&&tour<99;tour++)seq.forEach(function(x){if((got[x.m+x.p]||0)<=tour&&out.length<n)out.push(x);});
+ return out;}
+/* le pliage d'un jour : celui déjà gagné, sinon le prochain ; un autre jour pas fini prend le suivant, pour ne pas changer celui d'aujourd'hui */
+function oriWon(cid,date){return oriAll(cid).filter(function(x){return x.d===date;})[0]||null;}
+function oriModel(c,date){return oriWon(c.id,date)||oriSeq(c,date===TODAY||oriWon(c.id,TODAY)?1:2,date).slice(-1)[0]||{m:"chien",p:"Soleil"};}
+function oriSync(cid,date,undone){
+ var c=child(cid),w=oriWon(cid,date),p=mprog(cid,date);if(!c||date>TODAY)return;
+ if(!undone&&!w&&p.t&&p.n===p.t){var x=oriModel(c,date),i="ori|"+cid+"|"+date+"|"+x.m+"|"+x.p;S.done[i]=1;putDone(i,true);}
+ else if(undone&&w&&p.n<p.t){oriAllOf(cid,date).forEach(function(i){delete S.done[i];putDone(i,false);});}}
+function oriAllOf(cid,date){var pre="ori|"+cid+"|"+date+"|";return Object.keys(S.done).filter(function(i){return i.indexOf(pre)===0;});}
+function oriName(x){var n=ORI.n[x.m]||["",0];return (n[1]?"ta ":"ton ")+n[0].toLowerCase()+(x.p==="Doré"?(n[1]?" dorée":" doré"):"");}
+/* missions des parents : visibles tout de suite, avec l'identifiant que la synchro leur donnera (planner.make_tasks_primaire) */
+function oriExtras(cid,date,bl){if(!isPrim(child(cid)))return;
+ xFor(cid).forEach(function(e){if(e.kind==="rev"||xDoDay(e)!==date||bl.some(function(b){return b.x&&String(b.xid)===String(e.id);}))return;
+  var tx=String(e.text||"").trim().split("\n")[0],sj=e.subject||"",l=tx.charAt(0).toUpperCase()+tx.slice(1);if(sj&&xNorm(tx).indexOf(xNorm(sj))!==0)l=sj+" : "+tx;
+  var mn=/(\d{1,3})\s*min/i.exec(e.text||""),max=+child(cid).max_min||20,k=/^(app|lec)$/.test(e.kind)?e.kind:"dev";
+  bl.push({t:"17h15",k:k,l:l.length>80?l.slice(0,79)+"…":l,d:l.length>80||String(e.text||"").indexOf("\n")>0?e.text:"",min:mn?+mn[1]:Math.min(max,k==="dev"?15:10),id:cid+"|"+date+"|x|"+e.id,x:1,xid:e.id,xdue:e.due});});}
+
+var ORI_HELP={lec:"Installe-toi au calme et lis.",app:"Lis, cache, puis redis à voix haute.",dev:"Prends ton cahier et un crayon.",rev:"Prends ton cahier et un crayon.",org:"Tes cahiers, ta trousse, et tout ce qu’il faut pour demain.",cor:"Merci, tu aides toute la famille !",ran:"Chaque chose à sa place."};
+function oriSub(b){return b.min?b.min+" minutes":b.k==="loi"?b.t.replace("h"," h "):b.k==="org"?"Pour demain":b.d&&b.d.length<40?b.d:"";}
+function oriRow(c,b,now){var ok=isDoneB(b),k=keyOf(b);return '<li class="orow'+(ok?" done":"")+(now?" now":"")+(S.pop===k?" just":"")+'"><button type="button" class="oopen" data-focus="'+esc(k)+'">'+picto(pictoName(b)||"Devoir",48)+'<span><b>'+esc(b.l)+'</b>'+(oriSub(b)?'<small>'+esc(oriSub(b))+'</small>':'')+'</span></button><button type="button" class="ock" role="checkbox" aria-checked="'+ok+'" aria-label="'+esc(b.l)+' : c’est fait" data-ori="check|'+esc(k)+'"><i aria-hidden="true">'+(ok?"✓":"")+'</i></button></li>';}
+function oriTop(c,date){
+ var p=mprog(c.id,date),left=p.t-p.n,w=oriWon(c.id,date),x=oriModel(c,date),full=p.t&&!left,st=full?[9,false]:p.t?oriState(x.m,p.n,p.t):[0,false],fut=date>TODAY;
+ var ti=!p.t?"Rien à faire !":full?(fut?"Tout est prêt !":"Bravo "+c.name+" !"):"Encore "+left+(left>1?" plis !":" pli !");
+ var su=!p.t?"Profite bien de ta journée.":full?(fut?"Ton pliage t’attend ce jour-là.":oriName(x).charAt(0).toUpperCase()+oriName(x).slice(1)+" rejoint ta collection."):"Finis tes missions pour plier "+oriName(x)+".";
+ if(!full&&w)su="Tu as déjà gagné "+oriName(w)+". Il reste "+left+" mission"+(left>1?"s":"")+".";
+ var bar=p.t>10?'<span class="obar"><i style="width:'+Math.round(100*p.n/p.t)+'%"></i></span>':'<span class="opips">'+Array.apply(null,Array(p.t)).map(function(z,i){return '<i'+(i<p.n?' class="on"':'')+'></i>';}).join("")+'</span>';
+ return '<section class="ori-top'+(full?" full":"")+'"><div class="ofold'+(S.pop?" pop":"")+'" role="img" aria-label="'+esc(full?"Pliage fini : "+ORI.n[x.m][0]:"Pliage en cours, "+p.n+" sur "+p.t)+'">'+oriFig(x,st[0],{crease:st[1]})+'</div><h1>'+esc(ti)+'</h1><p>'+esc(su)+'</p>'+(p.t?'<div aria-hidden="true">'+bar+'</div>':'')+(full&&!fut?'<button type="button" class="cta" data-focus="ori:'+x.m+'">Montrer à mes parents</button>':'')+'</section>';}
+function renderOri(c,sec){
+ if(S.day<=TODAY&&!oriWon(c.id,S.day)){var q=mprog(c.id,S.day);if(q.t&&q.n===q.t)oriSync(c.id,S.day,false);}
+ if(sec==="semaine")return oriDefs()+renderOriWeek(c);
+ if(sec==="collection")return oriDefs()+renderOriCol(c);
+ var date=S.day,h=oriDefs()+'<div class="narrow ori-day">',tasks=tasksOf(c.id,date),nx=nextTask(c.id,date),o=offOf(date);
+ if(date!==TODAY)h+='<div class="oback"><button type="button" class="linkbtn" data-ori="today">← Aujourd’hui</button><b>'+esc(fmtDate(date,{weekday:"long",day:"numeric",month:"long"}))+'</b></div>';
+ var sm=mentorFor(c.id);
+ h+=oriTop(c,date);
+ if(tasks.length)h+='<ul class="olist" aria-label="Mes missions">'+tasks.map(function(b){return oriRow(c,b,b===nx||(nx&&keyOf(nx)===keyOf(b)));}).join("")+'</ul>';
+ if(msgUnread(c.id,sm)&&date===TODAY)h+='<section class="ocard"><h2>Un message pour toi</h2><p>'+esc(sm.text)+'</p><button type="button" class="cta sec" data-read="'+esc(sm.id)+'">J’ai lu</button></section>';
+ var ch=date===TODAY?currentChallenge():null;
+ if(ch&&inTeam(c,ch)){var tp=teamProgress(ch),me=teamDone(ch,c.id),ti="chal|"+ch.id+"|"+c.id;
+  h+='<section class="ocard ori-team"><div class="ftitle">'+stampHtml(44,"絆")+'<h2>Le défi de l’équipe</h2></div><p><b>'+esc(ch.title)+'</b></p><p>'+(me?"Bravo, ta part est faite !":"Fais ta petite part. Un grand peut t’aider.")+' ('+tp.n+' sur '+tp.t+')</p><button type="button" class="cta sec" data-ori="team|'+esc(ti)+'" aria-pressed="'+me+'">'+(me?"✓ Ma part est faite":"J’ai fait ma part")+'</button></section>';}
+ var info=[],ev=evalsFor(c.id).filter(function(e){var n=dDiff(e[0],date);return n>=0&&n<=7;});
+ if(o)info.push(o.k==="vac"?"C’est les vacances !":"C’est un jour férié.");
+ ev.forEach(function(e){var n=dDiff(e[0],date),q=e[1].split(" : "),l="Contrôle "+(n===0?"aujourd’hui":n===1?"demain":fmtDate(e[0],{weekday:"long"}))+" : "+(q[0]&&q[0]!=="None"?q[0]:q[1]||"");if(info.indexOf(l)<0&&info.length<4)info.push(l);});
+ blocksOf(c.id,date).forEach(function(b){if(b.k==="act"||b.l==="Coucher")info.push(b.k==="act"?b.l:"Au lit à "+b.t.replace("h00","h").replace("h"," h "));});
+ if(info.length)h+='<section class="ocard oinfo"><h2>Bon à savoir</h2><ul>'+info.map(function(t){return '<li>'+esc(t.trim())+'</li>';}).join("")+'</ul></section>';
+ return h+'</div>';}
+function renderOriWeek(c){
+ var wd=(new Date(S.day+"T12:00:00").getDay()+6)%7,mo=addDays(S.day,-wd),h='<div class="narrow ori-day"><h1 class="oh">Ma semaine</h1>'+(planOf(S.day)?weekStep():"")+'<ul class="ori-days">';
+ for(var i=0;i<7;i++){var d=addDays(mo,i),p=mprog(c.id,d),w=oriWon(c.id,d),o=offOf(d),full=p.t&&p.n===p.t,x=oriModel(c,d),st=full||w?[9,false]:p.t?oriState(x.m,p.n,p.t):[0,false];
+  var ev=evalsFor(c.id).filter(function(e){return e[0]===d;})[0],left=p.t-p.n;
+  var tx=(w&&!left)?"Fini : "+oriName(w):!p.t?(o?(o.k==="vac"?"Vacances":"Jour férié"):"Rien de prévu"):full?"Tout est prêt":d<TODAY?"Pas fini : "+p.n+" sur "+p.t:p.t+" mission"+(p.t>1?"s":"")+(p.n?", "+p.n+" faite"+(p.n>1?"s":""):"");
+  h+='<li><button type="button" class="oday'+(d===TODAY?" today":"")+'" data-ori="day|'+d+'"><span class="omini">'+(p.t||w?oriFig(w||x,st[0],{grey:!w&&d>TODAY}):"")+'</span><span><b>'+esc(fmtDate(d,{weekday:"long",day:"numeric"}))+(d===TODAY?" · aujourd’hui":"")+'</b><small>'+esc(tx)+(ev?' · contrôle : '+esc(ev[1].split(" : ")[0]):"")+'</small></span><span class="chev" aria-hidden="true">›</span></button></li>';}
+ return h+'</ul></div>';}
+function oriOwned(cid){var o={};oriAll(cid).forEach(function(x){(o[x.m]=o[x.m]||{})[x.p]=((o[x.m]||{})[x.p]||0)+1;o[x.m].last=x.p;});return o;}
+function oriCell(m,own){var o=own[m],n=ORI.n[m][0],lab=o?n+", "+ORI_P5.filter(function(p){return o[p];}).length+" couleurs sur 5"+(o["Doré"]?", et le doré":""):"Pliage à trouver";
+ var in_=oriFig({m:m,p:o?(o["Doré"]?"Doré":o.last):"Soleil"},9,{grey:!o})+'<b>'+(o?esc(n):"?")+'</b><span class="odots" aria-hidden="true">'+ORI_P5.map(function(p){return '<i'+(o&&o[p]?' style="background:'+ORI_PAP[p][0]+';border-color:'+ORI_PAP[p][2]+'"':'')+'></i>';}).join("")+'<i class="or'+(o&&o["Doré"]?" on":"")+'"></i></span>';
+ return '<li>'+(o?'<button type="button" class="ocell" data-focus="ori:'+m+'" aria-label="'+esc(lab)+'">'+in_+'</button>':'<div class="ocell off" role="img" aria-label="'+lab+'">'+in_+'</div>')+'</li>';}
+function oriShelf(c){var own=oriOwned(c.id);return oriDefs()+'<ul class="ocol">'+ORI.y.reduce(function(a,y){return a.concat(y[1]);},[]).filter(function(m){return own[m];}).map(function(m){return oriCell(m,own).replace('<button type="button" class="ocell" data-focus="ori:'+m+'"','<div class="ocell" role="img"').replace("</button>","</div>");}).join("")+'</ul>';}
+function renderOriCol(c){
+ var all=oriAll(c.id),own=oriOwned(c.id),pool=oriPool(c),tot=pool.reduce(function(n,y){return n+y[1].length*6;},0),dif=0,st=stampsFor(c.id);
+ Object.keys(own).forEach(function(m){if(pool.some(function(y){return y[1].indexOf(m)>=0;}))dif+=Object.keys(own[m]).length-1;});
+ var h='<div class="narrow ori-day"><h1 class="oh">Ma collection</h1><p class="osum">'+(dif?'<b>'+dif+'</b> pliage'+(dif>1?"s":"")+' trouvé'+(dif>1?"s":"")+' sur '+tot+'.':'Finis tes missions du jour pour gagner ton premier pliage.')+(all.length>dif?' Tu as plié '+all.length+' fois !':'')+'</p>';
+ pool.forEach(function(y,i){h+='<h2 class="oh2">'+(i?"Pliages de "+y[0]:"Mes pliages de "+y[0])+'</h2><ul class="ocol">'+y[1].map(function(m){return oriCell(m,own);}).join("")+'</ul>';});
+ if(st.length)h+='<h2 class="oh2">Mes sceaux</h2><section class="ocard">'+st.map(function(x){return '<div class="stamp-row">'+stampHtml(46,"努")+'<span><b>'+esc(x.title||"")+'</b>'+(x.message?'<small>« '+esc(x.message)+' »</small>':'')+'</span></div>';}).join("")+'</section>';
+ return h+'</div>';}
+/* une mission en grand (« C'est fait ! », minuteur) ou un pliage en grand (à montrer) */
+function renderOriFocus(c){
+ var close='<header><button type="button" class="linkbtn obk" data-fclose="1">← '+(S.focus.indexOf("ori:")===0?"Retour":"Mes missions")+'</button></header>',m;
+ if(S.focus.indexOf("ori:")===0){m=S.focus.slice(4);var o=oriOwned(c.id)[m];if(!o){S.focus=null;return "";}
+  var cur=S.oriP&&o[S.oriP]?S.oriP:o.last,nb=ORI_P5.filter(function(p){return o[p];}).length;
+  return '<div class="focus-bg" data-fclose="1"></div><div class="focus ofocus" role="dialog" aria-modal="true" aria-labelledby="f-title">'+close+'<div class="fbody"><div class="obig">'+oriFig({m:m,p:cur},9)+'</div><h2 id="f-title">'+esc(ORI.n[m][0])+'</h2><p>'+(o["Doré"]?"Les 5 couleurs, et le doré : bravo !":nb===5?"Tu as les 5 couleurs. Le doré arrive !":nb+" couleur"+(nb>1?"s":"")+" sur 5. Avec les 5, tu gagnes le doré.")+'</p><div class="opaps" role="group" aria-label="Mes couleurs">'+ORI_P5.concat(["Doré"]).map(function(p){return o[p]?'<button type="button" data-ori="pap|'+p+'" aria-pressed="'+(p===cur)+'" aria-label="'+p+'">'+oriFig({m:m,p:p},9)+'</button>':'<span>'+oriFig({m:m,p:p},9,{grey:true})+'</span>';}).join("")+'</div></div></div>';}
+ var b=tasksOf(c.id,S.day).filter(function(x){return keyOf(x)===S.focus;})[0];if(!b){S.focus=null;return "";}
+ var ok=isDoneB(b),dt=b.d&&b.k!=="cor"?b.d:ORI_HELP[b.k]||"",tm=S.tm&&S.tm.id===b.id?S.tm:null;
+ var h='<div class="focus-bg" data-fclose="1"></div><div class="focus ofocus" role="dialog" aria-modal="true" aria-labelledby="f-title">'+close+'<div class="fbody">'+picto(pictoName(b)||"Devoir",112)+'<h2 id="f-title">'+esc(b.l)+'</h2>'+(dt?'<p>'+esc(dt)+'</p>':'');
+ if(b.min&&!ok)h+='<div class="otm" id="otm">'+oriTimer(tm,b.min)+'</div><button type="button" class="cta sec" data-ori="'+(tm?"stop":"tm|"+b.min)+'">'+(tm?"Arrêter le minuteur":"Lancer "+b.min+" minutes")+'</button>';
+ if(c.coche==="parent"&&!ok)h+='<p class="opar"><b>Montre ton travail à un parent.</b> Touchez le bouton ensemble.</p>';
+ return h+'</div><footer>'+(ok?'<p class="odone">✓ C’est fait, bravo !</p><button type="button" class="cta sec" data-ori="undo|'+esc(b.id)+'">Pas encore fait</button>':'<button type="button" class="cta" data-fdone0 data-ori="done|'+esc(b.id)+'">C’est fait !</button>')+'</footer></div>';}
+function oriTimer(tm,min){var tot=min*60,left=tm?Math.max(0,Math.round((tm.end-Date.now())/1000)):tot,f=left/tot,c=2*Math.PI*54,mm=Math.ceil(left/60);
+ return '<svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="54" fill="none" stroke="#DCE7E6" stroke-width="12"/><circle cx="64" cy="64" r="54" fill="none" stroke="#FFC93C" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(c*f).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 64 64)"'+(left?'':' visibility="hidden"')+'/></svg><span role="timer"><b>'+(tm&&!left?"✓":left<60&&tm?left:mm)+'</b><small>'+(tm&&!left?"C’est fini !":left<60&&tm?"seconde"+(left>1?"s":""):"minute"+(mm>1?"s":""))+'</small></span>';}
+setInterval(function(){var e=S.tm&&document.getElementById("otm");if(!S.tm)return;if(e)e.innerHTML=oriTimer(S.tm,S.tm.min);if(!S.tm.rung&&Date.now()>=S.tm.end){S.tm.rung=1;try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(x){}}},1000);
+function oriClick(t){
+ var p=t.getAttribute("data-ori").split("|"),a=p[0],id=p.slice(1).join("|"),c=child(curView()),y=window.scrollY;if(!c)return;
+ if(a==="today"){S.day=TODAY;saveDay(TODAY);S.focus=null;hideUndo();render();window.scrollTo(0,0);return;}
+ if(a==="day"){S.day=id;saveDay(id);hideUndo();location.hash="#"+c.id;return;}
+ if(a==="team"){setDone(id,!S.done[id]);var tb=document.querySelector(".ori-team [data-ori]");if(tb)tb.focus({preventScroll:true});return;}
+ if(a==="pap"){S.oriP=id;render();return;}
+ if(a==="tm"){S.tm={id:S.focus,min:+id,end:Date.now()+id*60000};render();return;}
+ if(a==="stop"){S.tm=null;render();return;}
+ var done=!!S.done[id];
+ if(a==="check"&&!done&&c.coche==="parent"){S.focus=id;hideUndo();render();return;}
+ S.focus=null;if(S.tm&&S.tm.id===id)S.tm=null;
+ if(a==="check"){setDone(id,!done);var b=[].filter.call(document.querySelectorAll(".ock"),function(z){return z.getAttribute("data-ori")===t.getAttribute("data-ori");})[0];if(b)b.focus({preventScroll:true});if(mprog(c.id,S.day).n===mprog(c.id,S.day).t&&!done)window.scrollTo({top:0,behavior:"smooth"});else window.scrollTo(0,y);return;}
+ if(a==="done"||a==="undo"){setDone(id,a==="done");if(a==="done")window.scrollTo(0,0);var f=document.querySelector('.orow.now .oopen')||document.querySelector(".ori-top .cta");if(f)f.focus({preventScroll:true});}}
+/* démo : « ?demo&primaire » ajoute Malo (CE2 ; &classe=CM2 pour changer), et ramène les dates de la démo à la semaine en cours */
+function oriDemoOn(){return /[?&]primaire\b/.test(location.search);}
+function oriShift(d){if(!oriDemoOn()||!d.plans||!d.plans.length)return d;var l=d.plans.map(function(p){return p.week_start;}).sort(),n=Math.round(dDiff(weekKey(),l[Math.min(1,l.length-1)])/7)*7;if(!n)return d;
+ d=JSON.parse(JSON.stringify(d).replace(/\d{4}-\d{2}-\d{2}/g,function(x){return addDays(x,n);}));d.plans.forEach(function(p){p.data.days.forEach(function(q){q.num=+q.date.slice(8);var s=fmtDate(q.date,{weekday:"long",day:"numeric",month:"long"});q.long=s.charAt(0).toUpperCase()+s.slice(1);});});return d;}
+function oriDemo(d){var x=d.primaire;if(!x||!oriDemoOn())return;var k=(/[?&]classe=(CP|CE1|CE2|CM1|CM2)\b/i.exec(location.search)||[])[1];
+ var c=x.child;if(k){k=k.toUpperCase();c.meta="Élève · "+k;c.max_min=defMax(k);}if(!child(c.id))S.fam.children.push(c);
+ S.plans.forEach(function(p){if(x.weeks[p.week_start])p.data.children[c.id]=x.weeks[p.week_start];});S.extras=S.extras.concat(x.extras);S.stamps=S.stamps.concat(x.stamps||[]);
+ if(!lsGet("planning-demo-done"))oriSeq(c,x.won.length).forEach(function(o,i){S.done["ori|"+c.id+"|"+x.won[i]+"|"+o.m+"|"+o.p]=1;});}
 /* ---- défis d'équipe : qui en fait partie ? Un enfant ajouté après le lancement commence au suivant ; un défi passé garde son équipe. */
 function inTeam(c,x){var born=x.created_at?Date.parse(x.created_at):0;
  if(c.added&&born<Date.parse(c.added))return false;
@@ -1872,6 +2045,7 @@ function parseDateIn(line){
 // message après « Ajouter » : qui, quel jour, quand l'enfant la verra
 function addedMsg(cid,day,sem,kind){var c=child(cid),who=c?c.name:"Chaque enfant",d=fmtDate(day,{weekday:"long",day:"numeric",month:"long"});
  if(kind==="rev")return "Ajoutée. Épreuve de "+who+" le "+d+" : les révisions seront placées à la prochaine synchronisation.";
+ if(isPrim(c))return "Ajoutée. "+who+" la fera le "+fmtDate(sem==="rendre"?addDays(day,-1):day,{weekday:"long",day:"numeric",month:"long"})+" : elle est déjà dans sa journée.";
  return "Ajoutée. "+who+(sem==="rendre"?" doit la rendre le "+d+" ; elle sera placée avant, à la prochaine synchronisation.":" la fera le "+d+" ; elle apparaîtra après la prochaine synchronisation.");}
 // lignes que la saisie rapide n'a pas comprises (A10) : montrées, jamais oubliées
 function bulkBad(){var b=(S.bulk.items&&S.bulk.items.bad)||[];if(!b.length)return "";
@@ -2063,8 +2237,9 @@ function pickWeek(idx){var p=S.plans[idx];if(!p)return;var has=p.data.days.some(
 root.addEventListener("click",function(e){
  if(S.kdHold){e.preventDefault();return;}
  var hc=e.target.closest&&e.target.closest(".home-card");if(hc&&S.plans){S.day=defaultDay();saveDay(S.day);}
- var t=e.target.closest("[data-kd],[data-mtab],[data-brdel],[data-rgo],[data-rback],[data-rjump],[data-cpart],[data-radd],[data-carnetword],[data-rstart],[data-rdel],[data-rdrop],[data-rfinish],[data-tipf],[data-grade],[data-th],[data-zone],[data-sundo],[data-imp],[data-edittip],[data-deltip],[data-note2tip],[data-mopen],[data-mtog],[data-mmin],[data-msave],[data-mskip],[data-ideaok],[data-ideano],[data-ideaedit],[data-ideaeditno],[data-alertok],[data-alertundo],[data-editnote],[data-delnote],[data-editstamp],[data-delstamp],[data-wmode],[data-boost],[data-unboost],[data-editteam],[data-delteam],[data-editmsg],[data-delmsg],[data-rate],[data-rateopen],[data-point],[data-ptclose],[data-ptok],[data-wstep],[data-undo],[data-read],[data-msgopen],[data-askpick],[data-focus],[data-fclose],[data-fdone],[data-fundo],[data-fnext],[data-cancel],[data-uncancel],[data-delbook],[data-view],[data-day],[data-id],[data-go],[data-week],[data-act],[data-delidea],[data-editx],[data-delx],[data-xfilter]");if(!t)return;
+ var t=e.target.closest("[data-ori],[data-kd],[data-mtab],[data-brdel],[data-rgo],[data-rback],[data-rjump],[data-cpart],[data-radd],[data-carnetword],[data-rstart],[data-rdel],[data-rdrop],[data-rfinish],[data-tipf],[data-grade],[data-th],[data-zone],[data-sundo],[data-imp],[data-edittip],[data-deltip],[data-note2tip],[data-mopen],[data-mtog],[data-mmin],[data-msave],[data-mskip],[data-ideaok],[data-ideano],[data-ideaedit],[data-ideaeditno],[data-alertok],[data-alertundo],[data-editnote],[data-delnote],[data-editstamp],[data-delstamp],[data-wmode],[data-boost],[data-unboost],[data-editteam],[data-delteam],[data-editmsg],[data-delmsg],[data-rate],[data-rateopen],[data-point],[data-ptclose],[data-ptok],[data-wstep],[data-undo],[data-read],[data-msgopen],[data-askpick],[data-focus],[data-fclose],[data-fdone],[data-fundo],[data-fnext],[data-cancel],[data-uncancel],[data-delbook],[data-view],[data-day],[data-id],[data-go],[data-week],[data-act],[data-delidea],[data-editx],[data-delx],[data-xfilter]");if(!t)return;
  if(t&&t.hasAttribute("data-mtab")){S.mTab=t.getAttribute("data-mtab");render();var mb=document.querySelector('[data-mtab="'+S.mTab+'"]');if(mb)mb.focus();return;}
+ if(t.hasAttribute("data-ori")){oriClick(t);return;}
  if(t&&t.hasAttribute("data-kd")){kdClick(t);return;}
  if(t&&readingClick(t))return;
  if(t.hasAttribute("data-brdel")){brDel(t.getAttribute("data-brdel"));if(t.getAttribute("data-brdel")==="bulk")S.bulk={text:"",items:null,sem:S.bulk.sem};render();return;}
@@ -2197,7 +2372,7 @@ root.addEventListener("keydown",function(e){
  if(e.key==="Tab"&&(S.focus||S.point)){var dlg=document.querySelector(".focus");if(dlg){var fs=[].slice.call(dlg.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter(function(x){return !x.disabled&&x.offsetParent!==null;});
   if(fs.length){var f0=fs[0],fl=fs[fs.length-1];if(!dlg.contains(document.activeElement)){e.preventDefault();f0.focus();return;}if(e.shiftKey&&document.activeElement===f0){e.preventDefault();fl.focus();return;}if(!e.shiftKey&&document.activeElement===fl){e.preventDefault();f0.focus();return;}}}}
  if(e.key==="Escape"&&S.focus){var fk=S.focus;S.focus=null;render();var back=document.querySelector('[data-focus="'+(fk||"").replace(/"/g,'\\"')+'"]');if(back)back.focus();return;}if(e.key==="Escape"&&S.bookOpen&&e.target.closest&&e.target.closest("#bookf")){S.bookOpen=false;render();var ob=document.querySelector('[data-act="book-open"]');if(ob)ob.focus();}});
-window.addEventListener("hashchange",function(){S.pmenu=false;if(S.sstKeep)S.sstKeep=false;else{S.sst=null;S.sUndo=null;}S.kdErr=null;S.imp=null;S.gSel=null;S.tipFilter="jour";if(RHIST.length&&RHIST[RHIST.length-1]===location.hash)RHIST.pop();rFlush();S.confBack=null;closeDel();S.rstartOpen=false;S.ideaOpen=false;var hv=(location.hash||"").replace("#","").split("/")[0];if(hv&&hv!=="parametres"&&hv!=="conseils")lsSet("kizuna-view",hv);S.bookOpen=false;S.focus=null;S.point=null;S.ask=null;S.askFocus=null;S.methFocus=null;if(S.undoKeep)S.undoKeep=false;else hideUndo();render();var ar=S.afterRender&&document.getElementById(S.afterRender);S.afterRender=null;if(ar)(ar.closest("details")||ar).scrollIntoView({block:"start"});else window.scrollTo(0,0);});
+window.addEventListener("hashchange",function(){S.pmenu=false;if(S.sstKeep)S.sstKeep=false;else{S.sst=null;S.sUndo=null;}S.kdErr=null;S.imp=null;S.gSel=null;S.tipFilter="jour";if(RHIST.length&&RHIST[RHIST.length-1]===location.hash)RHIST.pop();rFlush();S.confBack=null;closeDel();S.rstartOpen=false;S.ideaOpen=false;var hv=(location.hash||"").replace("#","").split("/")[0];if(hv&&hv!=="parametres"&&hv!=="conseils")lsSet("kizuna-view",hv);S.bookOpen=false;S.focus=null;S.point=null;S.ask=null;S.askFocus=null;S.methFocus=null;S.oriP=null;if(S.undoKeep)S.undoKeep=false;else hideUndo();render();var ar=S.afterRender&&document.getElementById(S.afterRender);S.afterRender=null;if(ar)(ar.closest("details")||ar).scrollIntoView({block:"start"});else window.scrollTo(0,0);});
 document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute("data-more")){S.open=S.open||{};S.open[d.getAttribute("data-more")]=d.open;if(d.open)pcSeen(d.getAttribute("data-more"));}},true);
 
 /* ------------------------------------------------------------ démarrage */
@@ -2209,5 +2384,5 @@ else{
 }
 if("serviceWorker" in navigator&&!/localhost|127\.0\.0\.1/.test(location.hostname)||("serviceWorker" in navigator&&/[?&]sw=1/.test(location.search))){try{navigator.serviceWorker.register(location.pathname.indexOf("/preview/")>=0?"../sw.js":"sw.js").catch(function(){});}catch(e){}}
 // recette : accès au lecteur de la saisie rapide, en mode démo seulement (aucune donnée de la famille)
-if(DEMO)window.KZT={S:S,weekNeed:weekNeed,weekCalc:weekCalc,render:function(){render();},parseBulk:parseBulk,today:function(d){var o=TODAY;if(d)TODAY=d;return o;},inTeam:inTeam,teamWon:teamWon,clearMsg:function(){S.msg={};}};
+if(DEMO)window.KZT={S:S,ori:{next:oriSeq,all:oriAll,state:oriState,model:oriModel},weekNeed:weekNeed,weekCalc:weekCalc,render:function(){render();},parseBulk:parseBulk,today:function(d){var o=TODAY;if(d)TODAY=d;return o;},inTeam:inTeam,teamWon:teamWon,clearMsg:function(){S.msg={};}};
 })();

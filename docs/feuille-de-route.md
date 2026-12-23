@@ -3,7 +3,8 @@
 ## Plus tard : ajouter un enfant et choisir sa source (EcoleDirecte ou Pronote)
 
 Fait en 0.35.0 : ajouter, modifier et archiver un enfant depuis Paramètres (EcoleDirecte, ou aucune source), de la 6e à la terminale.
-Reste à faire : l'univers du primaire (CP à CM2), puis Pronote. Objectif : brancher un compte EcoleDirecte **ou** Pronote,
+Fait en 0.36.0 : le primaire (CP à CM2) et l'atelier d'origami.
+Reste à faire : Pronote. Objectif : brancher un compte EcoleDirecte **ou** Pronote,
 sans toucher au code.
 
 ### Principe : des « connecteurs » interchangeables

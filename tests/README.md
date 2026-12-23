@@ -13,6 +13,7 @@ python3 tests/recette_coches.py               # plus de 1 000 coches : une coche
 python3 tests/recette_saisie.py              # ne rien perdre, ne rien effacer : saisie gardée, réseau coupé, deux appareils (fausse base), double toucher, brouillons
 python3 tests/recette_secondaires.py         # Mon parcours (semaine tenue recalculée coche après coche), Conseils du jour, Paramètres gardés tout seuls, sauvegarde et remise (fausse base)
 python3 tests/recette_enfants.py            # Paramètres → Enfants : ajouter en 3 étapes, modifier, archiver, remettre, défis d’équipe acquis (3 largeurs, puis fausse base)
+python3 tests/recette_primaire.py           # primaire et atelier d’origami : 5 classes et 5 largeurs, plis, collection, minuteur, réglages, fausse base et hors ligne
 python3 tests/recette_carnet.py              # fiche du carnet de lecture : ordre des chapitres et des pages, impression sans boutons, fichier Word (téléphone et ordinateur)
 ```
 
@@ -23,5 +24,5 @@ Chrome est trouvé tout seul par `tests/navigateur.py` : `/usr/bin/google-chrome
 habituels sous Windows (`py -m pip install playwright`, puis `py` à la place de `python3`) ; un autre chemin se donne
 avec la variable `KIZUNA_CHROME`. Les fichiers produits (captures, PDF) vont dans le dossier temporaire du système (`/tmp` sous Linux).
 `recette_parcours.py` date les missions ajoutées de la démo par rapport au jour du test (`DECALE`), pour ne pas
-dépendre de la date à laquelle `site/demo.json` a été régénéré. Vacances et jours fériés : `python3 tests/simulation_vacances.py` (sans réseau). Enfants ajoutés, archivés ou sans EcoleDirecte : `python3 tests/simulation_enfants.py` (sans réseau). Synchro quand EcoleDirecte est fermé en vacances : `python3 tests/simulation_ent_ferme.py` (sans réseau). Les autres règles du planning se vérifient à part, en simulant
+dépendre de la date à laquelle `site/demo.json` a été régénéré. Vacances et jours fériés : `python3 tests/simulation_vacances.py` (sans réseau). Enfants ajoutés, archivés ou sans EcoleDirecte : `python3 tests/simulation_enfants.py` (sans réseau). Planning du primaire : `python3 tests/simulation_primaire.py [ancien_planner.py]` (sans réseau). Synchro quand EcoleDirecte est fermé en vacances : `python3 tests/simulation_ent_ferme.py` (sans réseau). Les autres règles du planning se vérifient à part, en simulant
 plusieurs semaines avec `scripts/demo_data.py` et `planner.build_week` (voir le skill du projet).
