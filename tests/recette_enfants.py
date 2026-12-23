@@ -29,7 +29,7 @@ async def demo(b, w):
     # ---- ajout, EcoleDirecte
     await pg.click(".kadd"); await pg.wait_for_timeout(250); await mes("étape 1")
     ok(W("Étape 1 : « Suivant » attend le prénom et la classe"), await pg.is_disabled("#next1"))
-    ok(W("Étape 1 : primaire « bientôt », pas touchable"), await pg.locator(".kl-row .btn:disabled").count() == 5 and "bientôt" in await T(".kl-g >> nth=0"))
+    ok(W("Étape 1 : douze classes, du CP à la terminale"), await pg.locator(".kl-row .btn:enabled").count() == 12 and "bientôt" not in await T(".kl-g >> nth=0"))
     await pg.fill("#kd-name", " léo "); await pg.click("[data-kd='k|2nde']"); await pg.click("#next1"); await pg.wait_for_timeout(200)
     ok(W("Étape 1 : prénom déjà pris refusé"), "s’appelle déjà Léo" in await T("#kd-err") and (await pg.evaluate("location.hash")).endswith("/ajout"))
     await pg.fill("#kd-name", "Zoé"); await pg.press("#kd-name", "Enter"); await pg.wait_for_timeout(500); await mes("étape 2, EcoleDirecte"); t = await T(".settings")

@@ -5617,5 +5617,1408 @@
    "text": "Belle semaine à tous ! Les évaluations se préparent sur 3 jours : on commence ce soir.",
    "created_at": "2026-12-14T07:30:00"
   }
- ]
+ ],
+ "primaire": {
+  "child": {
+   "id": "malo",
+   "name": "Malo",
+   "meta": "8 ans · CE2",
+   "level": "primaire",
+   "source": "aucun",
+   "max_min": 20,
+   "coche": "seul",
+   "paper": "Soleil",
+   "school_fallback": {
+    "1": [
+     "8h30",
+     "16h30"
+    ],
+    "2": [
+     "8h30",
+     "16h30"
+    ],
+    "4": [
+     "8h30",
+     "16h30"
+    ],
+    "5": [
+     "8h30",
+     "16h30"
+    ]
+   },
+   "commute_min": 15,
+   "bedtime": "20h30",
+   "bedtime_sport": "20h45",
+   "activities": [
+    {
+     "wd": 3,
+     "start": "14h00",
+     "end": "15h30",
+     "label": "Dessin"
+    }
+   ]
+  },
+  "weeks": {
+   "2026-12-07": {
+    "blocks": {
+     "2026-12-07": [
+      {
+       "t": "9h00",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h45",
+       "k": "app",
+       "l": "Mon petit travail de vacances",
+       "d": "Relire une leçon ou lire un livre. Le matin, c’est mieux.",
+       "min": 20,
+       "id": "malo|2026-12-07|app|mon-petit-travail-de-vacances"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-07|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-07|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "21h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-08": [
+      {
+       "t": "9h00",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h45",
+       "k": "app",
+       "l": "Mon petit travail de vacances",
+       "d": "Relire une leçon ou lire un livre. Le matin, c’est mieux.",
+       "min": 20,
+       "id": "malo|2026-12-08|app|mon-petit-travail-de-vacances"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-08|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-08|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "21h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-09": [
+      {
+       "t": "9h00",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h45",
+       "k": "app",
+       "l": "Mon petit travail de vacances",
+       "d": "Relire une leçon ou lire un livre. Le matin, c’est mieux.",
+       "min": 20,
+       "id": "malo|2026-12-09|app|mon-petit-travail-de-vacances"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-09|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-09|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "21h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-10": [
+      {
+       "t": "9h00",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h45",
+       "k": "app",
+       "l": "Mon petit travail de vacances",
+       "d": "Relire une leçon ou lire un livre. Le matin, c’est mieux.",
+       "min": 20,
+       "id": "malo|2026-12-10|app|mon-petit-travail-de-vacances"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-10|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-10|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "21h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-11": [
+      {
+       "t": "9h00",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h45",
+       "k": "app",
+       "l": "Mon petit travail de vacances",
+       "d": "Relire une leçon ou lire un livre. Le matin, c’est mieux.",
+       "min": 20,
+       "id": "malo|2026-12-11|app|mon-petit-travail-de-vacances"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-11|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-11|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "21h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-12": [
+      {
+       "t": "9h00",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h45",
+       "k": "dev",
+       "l": "Maths : Exercice 3 page 40",
+       "min": 15,
+       "id": "malo|2026-12-12|x|p4",
+       "x": 1,
+       "xid": "p4",
+       "xdue": "2026-12-16"
+      },
+      {
+       "t": "10h05",
+       "k": "app",
+       "l": "Maths : Réciter la table de 6 (5 min)",
+       "min": 5,
+       "id": "malo|2026-12-12|x|p2",
+       "x": 1,
+       "xid": "p2",
+       "xdue": "2026-12-15"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-12|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-12|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "21h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-13": [
+      {
+       "t": "9h00",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h45",
+       "k": "app",
+       "l": "Apprendre la poésie",
+       "min": 10,
+       "id": "malo|2026-12-13|x|p3",
+       "x": 1,
+       "xid": "p3",
+       "xdue": "2026-12-16"
+      },
+      {
+       "t": "10h00",
+       "k": "lec",
+       "l": "Français : Lire la page 12",
+       "min": 10,
+       "id": "malo|2026-12-13|x|p1",
+       "x": 1,
+       "xid": "p1",
+       "xdue": "2026-12-15"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "org",
+       "l": "Préparer mon sac",
+       "id": "malo|2026-12-13|org|preparer-mon-sac"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-13|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ]
+    },
+    "due": {
+     "2026-12-15": [
+      "Français : Lire la page 12",
+      "Maths : Réciter la table de 6 (5 min)"
+     ],
+     "2026-12-16": [
+      "Apprendre la poésie",
+      "Maths : Exercice 3 page 40"
+     ]
+    },
+    "evals": [],
+    "school": {
+     "2026-12-07": "Vacances (exemple)",
+     "2026-12-08": "Vacances (exemple)",
+     "2026-12-09": "Vacances (exemple)",
+     "2026-12-10": "Vacances (exemple)",
+     "2026-12-11": "Vacances (exemple)",
+     "2026-12-12": "Vacances (exemple)",
+     "2026-12-13": "Vacances (exemple)"
+    },
+    "lessons": {}
+   },
+   "2026-12-14": {
+    "blocks": {
+     "2026-12-14": [
+      {
+       "t": "16h45",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "17h15",
+       "k": "app",
+       "l": "Maths : Réciter la table de 6 (5 min)",
+       "min": 5,
+       "id": "malo|2026-12-14|x|p2",
+       "x": 1,
+       "xid": "p2",
+       "xdue": "2026-12-15"
+      },
+      {
+       "t": "17h25",
+       "k": "lec",
+       "l": "Français : Lire la page 12",
+       "min": 10,
+       "id": "malo|2026-12-14|x|p1",
+       "x": 1,
+       "xid": "p1",
+       "xdue": "2026-12-15"
+      },
+      {
+       "t": "17h40",
+       "k": "lec",
+       "l": "Lire mon livre",
+       "min": 10,
+       "id": "malo|2026-12-14|x|p12",
+       "x": 1,
+       "xid": "p12",
+       "xdue": "2026-12-23"
+      },
+      {
+       "t": "19h00",
+       "k": "org",
+       "l": "Préparer mon sac",
+       "id": "malo|2026-12-14|org|preparer-mon-sac"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-14|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-15": [
+      {
+       "t": "16h45",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "17h15",
+       "k": "dev",
+       "l": "Maths : Exercice 3 page 40",
+       "min": 15,
+       "id": "malo|2026-12-15|x|p4",
+       "x": 1,
+       "xid": "p4",
+       "xdue": "2026-12-16"
+      },
+      {
+       "t": "17h35",
+       "k": "app",
+       "l": "Apprendre la poésie",
+       "min": 10,
+       "id": "malo|2026-12-15|x|p3",
+       "x": 1,
+       "xid": "p3",
+       "xdue": "2026-12-16"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-15|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-15|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-16": [
+      {
+       "t": "8h30",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h15",
+       "k": "rev",
+       "l": "Dictée : je m’entraîne",
+       "d": "Contrôle vendredi 18. Les mots de la liste 4",
+       "min": 10,
+       "id": "malo|2026-12-16|rev|dictee-je-mentraine",
+       "x": 1,
+       "xid": "pd0",
+       "xdue": "2026-12-18"
+      },
+      {
+       "t": "9h30",
+       "k": "lec",
+       "l": "Lire mon livre",
+       "min": 10,
+       "id": "malo|2026-12-16|x|p5",
+       "x": 1,
+       "xid": "p5",
+       "xdue": "2026-12-17"
+      },
+      {
+       "t": "14h00",
+       "k": "act",
+       "l": "Dessin 14h00 – 15h30"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "org",
+       "l": "Préparer mon sac",
+       "id": "malo|2026-12-16|org|preparer-mon-sac"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-16|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-17": [
+      {
+       "t": "16h45",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "17h15",
+       "k": "rev",
+       "l": "Dictée : on m’interroge",
+       "d": "Contrôle vendredi 18. Un parent te pose quelques questions.",
+       "min": 10,
+       "id": "malo|2026-12-17|rev|dictee-on-minterroge",
+       "x": 1,
+       "xid": "pd0",
+       "xdue": "2026-12-18"
+      },
+      {
+       "t": "17h30",
+       "k": "dev",
+       "l": "Écrire 3 phrases sur mon week-end",
+       "min": 15,
+       "id": "malo|2026-12-17|x|p7",
+       "x": 1,
+       "xid": "p7",
+       "xdue": "2026-12-18"
+      },
+      {
+       "t": "17h50",
+       "k": "app",
+       "l": "Histoire : Relire la leçon",
+       "min": 10,
+       "id": "malo|2026-12-17|x|p6",
+       "x": 1,
+       "xid": "p6",
+       "xdue": "2026-12-18"
+      },
+      {
+       "t": "19h00",
+       "k": "org",
+       "l": "Préparer mon sac",
+       "id": "malo|2026-12-17|org|preparer-mon-sac"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-17|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-18": [
+      {
+       "t": "16h45",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "17h15",
+       "k": "app",
+       "l": "Histoire : Relire la leçon",
+       "min": 10,
+       "id": "malo|2026-12-18|x|p13",
+       "x": 1,
+       "xid": "p13",
+       "xdue": "2026-12-23"
+      },
+      {
+       "t": "17h30",
+       "k": "lec",
+       "l": "Français : Lire la page 12",
+       "min": 10,
+       "id": "malo|2026-12-18|x|p8",
+       "x": 1,
+       "xid": "p8",
+       "xdue": "2026-12-19"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-18|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-18|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-19": [
+      {
+       "t": "8h30",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h15",
+       "k": "dev",
+       "l": "Maths : Exercice 3 page 40",
+       "min": 15,
+       "id": "malo|2026-12-19|x|p11",
+       "x": 1,
+       "xid": "p11",
+       "xdue": "2026-12-22"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-19|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-19|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-20": [
+      {
+       "t": "8h30",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h15",
+       "k": "app",
+       "l": "Apprendre la poésie",
+       "min": 10,
+       "id": "malo|2026-12-20|x|p10",
+       "x": 1,
+       "xid": "p10",
+       "xdue": "2026-12-22"
+      },
+      {
+       "t": "9h30",
+       "k": "app",
+       "l": "Maths : Réciter la table de 6 (5 min)",
+       "min": 5,
+       "id": "malo|2026-12-20|x|p9",
+       "x": 1,
+       "xid": "p9",
+       "xdue": "2026-12-21"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "org",
+       "l": "Préparer mon sac",
+       "id": "malo|2026-12-20|org|preparer-mon-sac"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-20|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ]
+    },
+    "due": {
+     "2026-12-15": [
+      "Français : Lire la page 12",
+      "Maths : Réciter la table de 6 (5 min)"
+     ],
+     "2026-12-16": [
+      "Apprendre la poésie",
+      "Maths : Exercice 3 page 40"
+     ],
+     "2026-12-17": [
+      "Lire mon livre"
+     ],
+     "2026-12-18": [
+      "Histoire : Relire la leçon",
+      "Écrire 3 phrases sur mon week-end",
+      "Évaluation – Dictée : Les mots de la liste 4"
+     ],
+     "2026-12-19": [
+      "Français : Lire la page 12"
+     ],
+     "2026-12-21": [
+      "Maths : Réciter la table de 6 (5 min)"
+     ],
+     "2026-12-22": [
+      "Apprendre la poésie",
+      "Maths : Exercice 3 page 40"
+     ],
+     "2026-12-23": [
+      "Lire mon livre",
+      "Histoire : Relire la leçon"
+     ]
+    },
+    "evals": [
+     [
+      "2026-12-18",
+      "Dictée : Les mots de la liste 4"
+     ]
+    ],
+    "school": {
+     "2026-12-14": "École 8h30 – 16h30",
+     "2026-12-15": "École 8h30 – 16h30",
+     "2026-12-16": "Pas d’école",
+     "2026-12-17": "École 8h30 – 16h30",
+     "2026-12-18": "École 8h30 – 16h30",
+     "2026-12-19": "Pas d’école",
+     "2026-12-20": "Pas d’école"
+    },
+    "lessons": {}
+   },
+   "2026-12-21": {
+    "blocks": {
+     "2026-12-21": [
+      {
+       "t": "16h45",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "17h15",
+       "k": "dev",
+       "l": "Maths : Exercice 3 page 40",
+       "min": 15,
+       "id": "malo|2026-12-21|x|p11",
+       "x": 1,
+       "xid": "p11",
+       "xdue": "2026-12-22"
+      },
+      {
+       "t": "17h35",
+       "k": "app",
+       "l": "Apprendre la poésie",
+       "min": 10,
+       "id": "malo|2026-12-21|x|p10",
+       "x": 1,
+       "xid": "p10",
+       "xdue": "2026-12-22"
+      },
+      {
+       "t": "19h00",
+       "k": "org",
+       "l": "Préparer mon sac",
+       "id": "malo|2026-12-21|org|preparer-mon-sac"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-21|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-22": [
+      {
+       "t": "16h45",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "17h15",
+       "k": "app",
+       "l": "Histoire : Relire la leçon",
+       "min": 10,
+       "id": "malo|2026-12-22|x|p13",
+       "x": 1,
+       "xid": "p13",
+       "xdue": "2026-12-23"
+      },
+      {
+       "t": "17h30",
+       "k": "lec",
+       "l": "Lire mon livre",
+       "min": 10,
+       "id": "malo|2026-12-22|x|p12",
+       "x": 1,
+       "xid": "p12",
+       "xdue": "2026-12-23"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-22|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-22|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-23": [
+      {
+       "t": "8h30",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h15",
+       "k": "rev",
+       "l": "Dictée : je m’entraîne",
+       "d": "Contrôle vendredi 25. Les mots de la liste 4",
+       "min": 10,
+       "id": "malo|2026-12-23|rev|dictee-je-mentraine",
+       "x": 1,
+       "xid": "pd1",
+       "xdue": "2026-12-25"
+      },
+      {
+       "t": "9h30",
+       "k": "dev",
+       "l": "Écrire 3 phrases sur mon week-end",
+       "min": 15,
+       "id": "malo|2026-12-23|x|p14",
+       "x": 1,
+       "xid": "p14",
+       "xdue": "2026-12-24"
+      },
+      {
+       "t": "14h00",
+       "k": "act",
+       "l": "Dessin 14h00 – 15h30"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "org",
+       "l": "Préparer mon sac",
+       "id": "malo|2026-12-23|org|preparer-mon-sac"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-23|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-24": [
+      {
+       "t": "16h45",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "17h15",
+       "k": "rev",
+       "l": "Dictée : on m’interroge",
+       "d": "Contrôle vendredi 25. Un parent te pose quelques questions.",
+       "min": 10,
+       "id": "malo|2026-12-24|rev|dictee-on-minterroge",
+       "x": 1,
+       "xid": "pd1",
+       "xdue": "2026-12-25"
+      },
+      {
+       "t": "17h30",
+       "k": "app",
+       "l": "Maths : Réciter la table de 6 (5 min)",
+       "min": 5,
+       "id": "malo|2026-12-24|x|p16",
+       "x": 1,
+       "xid": "p16",
+       "xdue": "2026-12-25"
+      },
+      {
+       "t": "17h40",
+       "k": "lec",
+       "l": "Français : Lire la page 12",
+       "min": 10,
+       "id": "malo|2026-12-24|x|p15",
+       "x": 1,
+       "xid": "p15",
+       "xdue": "2026-12-25"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-24|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-24|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-25": [
+      {
+       "t": "8h30",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h15",
+       "k": "app",
+       "l": "Apprendre la poésie",
+       "min": 10,
+       "id": "malo|2026-12-25|x|p17",
+       "x": 1,
+       "xid": "p17",
+       "xdue": "2026-12-26"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-25|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-25|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-26": [
+      {
+       "t": "8h30",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "ran",
+       "l": "Ranger ma chambre",
+       "d": "Les jouets, les livres et les habits.",
+       "min": 10,
+       "id": "malo|2026-12-26|ran|ranger-ma-chambre"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-26|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ],
+     "2026-12-27": [
+      {
+       "t": "8h30",
+       "k": "repas",
+       "l": "Petit-déjeuner"
+      },
+      {
+       "t": "9h15",
+       "k": "dev",
+       "l": "Maths : Exercice 3 page 40",
+       "min": 15,
+       "id": "malo|2026-12-27|x|p18",
+       "x": 1,
+       "xid": "p18",
+       "xdue": "2026-12-28"
+      },
+      {
+       "t": "16h00",
+       "k": "rep",
+       "l": "Goûter"
+      },
+      {
+       "t": "19h00",
+       "k": "org",
+       "l": "Préparer mon sac",
+       "id": "malo|2026-12-27|org|preparer-mon-sac"
+      },
+      {
+       "t": "19h20",
+       "k": "cor",
+       "l": "Mettre la table",
+       "id": "malo|2026-12-27|cor|mettre-la-table"
+      },
+      {
+       "t": "19h30",
+       "k": "repas",
+       "l": "Dîner"
+      },
+      {
+       "t": "20h30",
+       "k": "dodo",
+       "l": "Coucher"
+      }
+     ]
+    },
+    "due": {
+     "2026-12-21": [
+      "Maths : Réciter la table de 6 (5 min)"
+     ],
+     "2026-12-22": [
+      "Apprendre la poésie",
+      "Maths : Exercice 3 page 40"
+     ],
+     "2026-12-23": [
+      "Lire mon livre",
+      "Histoire : Relire la leçon"
+     ],
+     "2026-12-24": [
+      "Écrire 3 phrases sur mon week-end"
+     ],
+     "2026-12-25": [
+      "Français : Lire la page 12",
+      "Maths : Réciter la table de 6 (5 min)",
+      "Évaluation – Dictée : Les mots de la liste 4"
+     ],
+     "2026-12-26": [
+      "Apprendre la poésie"
+     ],
+     "2026-12-28": [
+      "Maths : Exercice 3 page 40"
+     ]
+    },
+    "evals": [
+     [
+      "2026-12-25",
+      "Dictée : Les mots de la liste 4"
+     ]
+    ],
+    "school": {
+     "2026-12-21": "École 8h30 – 16h30",
+     "2026-12-22": "École 8h30 – 16h30",
+     "2026-12-23": "Pas d’école",
+     "2026-12-24": "École 8h30 – 16h30",
+     "2026-12-25": "Jour férié · Noël",
+     "2026-12-26": "Pas d’école",
+     "2026-12-27": "Pas d’école"
+    },
+    "lessons": {}
+   }
+  },
+  "extras": [
+   {
+    "id": "p1",
+    "child": "malo",
+    "due": "2026-12-15",
+    "subject": "Français",
+    "text": "Lire la page 12",
+    "kind": "lec"
+   },
+   {
+    "id": "p2",
+    "child": "malo",
+    "due": "2026-12-15",
+    "subject": "Maths",
+    "text": "Réciter la table de 6 (5 min)",
+    "kind": "app"
+   },
+   {
+    "id": "p3",
+    "child": "malo",
+    "due": "2026-12-16",
+    "subject": null,
+    "text": "Apprendre la poésie",
+    "kind": "app"
+   },
+   {
+    "id": "p4",
+    "child": "malo",
+    "due": "2026-12-16",
+    "subject": "Maths",
+    "text": "Exercice 3 page 40",
+    "kind": "dev"
+   },
+   {
+    "id": "p5",
+    "child": "malo",
+    "due": "2026-12-17",
+    "subject": null,
+    "text": "Lire mon livre",
+    "kind": "lec"
+   },
+   {
+    "id": "p6",
+    "child": "malo",
+    "due": "2026-12-18",
+    "subject": "Histoire",
+    "text": "Relire la leçon",
+    "kind": "app"
+   },
+   {
+    "id": "p7",
+    "child": "malo",
+    "due": "2026-12-18",
+    "subject": null,
+    "text": "Écrire 3 phrases sur mon week-end",
+    "kind": "dev"
+   },
+   {
+    "id": "p8",
+    "child": "malo",
+    "due": "2026-12-19",
+    "subject": "Français",
+    "text": "Lire la page 12",
+    "kind": "lec"
+   },
+   {
+    "id": "p9",
+    "child": "malo",
+    "due": "2026-12-21",
+    "subject": "Maths",
+    "text": "Réciter la table de 6 (5 min)",
+    "kind": "app"
+   },
+   {
+    "id": "pd0",
+    "child": "malo",
+    "due": "2026-12-18",
+    "subject": "Dictée",
+    "text": "Les mots de la liste 4",
+    "kind": "rev"
+   },
+   {
+    "id": "p10",
+    "child": "malo",
+    "due": "2026-12-22",
+    "subject": null,
+    "text": "Apprendre la poésie",
+    "kind": "app"
+   },
+   {
+    "id": "p11",
+    "child": "malo",
+    "due": "2026-12-22",
+    "subject": "Maths",
+    "text": "Exercice 3 page 40",
+    "kind": "dev"
+   },
+   {
+    "id": "p12",
+    "child": "malo",
+    "due": "2026-12-23",
+    "subject": null,
+    "text": "Lire mon livre",
+    "kind": "lec"
+   },
+   {
+    "id": "p13",
+    "child": "malo",
+    "due": "2026-12-23",
+    "subject": "Histoire",
+    "text": "Relire la leçon",
+    "kind": "app"
+   },
+   {
+    "id": "p14",
+    "child": "malo",
+    "due": "2026-12-24",
+    "subject": null,
+    "text": "Écrire 3 phrases sur mon week-end",
+    "kind": "dev"
+   },
+   {
+    "id": "p15",
+    "child": "malo",
+    "due": "2026-12-25",
+    "subject": "Français",
+    "text": "Lire la page 12",
+    "kind": "lec"
+   },
+   {
+    "id": "p16",
+    "child": "malo",
+    "due": "2026-12-25",
+    "subject": "Maths",
+    "text": "Réciter la table de 6 (5 min)",
+    "kind": "app"
+   },
+   {
+    "id": "p17",
+    "child": "malo",
+    "due": "2026-12-26",
+    "subject": null,
+    "text": "Apprendre la poésie",
+    "kind": "app"
+   },
+   {
+    "id": "p18",
+    "child": "malo",
+    "due": "2026-12-28",
+    "subject": "Maths",
+    "text": "Exercice 3 page 40",
+    "kind": "dev"
+   },
+   {
+    "id": "pd1",
+    "child": "malo",
+    "due": "2026-12-25",
+    "subject": "Dictée",
+    "text": "Les mots de la liste 4",
+    "kind": "rev"
+   }
+  ],
+  "won": [
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10"
+  ],
+  "stamps": [
+   {
+    "id": "sp",
+    "child": "malo",
+    "title": "Ta poésie, dite sans regarder",
+    "message": "Bravo Malo !",
+    "date": "2026-12-10",
+    "created_at": "2026-12-10T18:00:00"
+   }
+  ]
+ }
 }
