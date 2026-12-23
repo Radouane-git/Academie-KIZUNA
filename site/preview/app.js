@@ -508,16 +508,17 @@ function renderError(t){root.innerHTML='<div class="login"><div class="card"><h2
 /* 0.37.0 : une famille = un identifiant et un mot de passe. L'identifiant devient l'adresse du compte (identifiant@FAMILY_DOMAIN) ;
    une vraie adresse e-mail marche aussi. La base ne rend ensuite que les données de cette famille (règles d'accès de schema.sql). */
 var FKEY="kizuna-famille";
-function famMail(x){x=String(x||"").trim().toLowerCase().replace(/\s+/g,"-");return x.indexOf("@")>0?x:x+"@"+CFG.FAMILY_DOMAIN;}
+function famMail(x){x=String(x||"").trim().toLowerCase();return x.indexOf("@")>0?x:famId(x)+"@"+CFG.FAMILY_DOMAIN;}
 function renderLogin(err,typed){
  var id=typed!=null?typed:lsGet(FKEY)||"";
- root.innerHTML='<div class="login"><form class="card f login-card" id="login">'+logo(84)+'<div class="brand-big"><span>ACADÉMIE</span><b>KIZUNA</b></div><p class="tagline">Devoirs, missions et organisation</p><label for="fid">Quelle famille ?<input id="fid" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Identifiant de la famille" required value="'+esc(id)+'"></label><label for="pw">Mot de passe familial<input id="pw" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Entrer à l’Académie</button>'+(err?'<p class="msg err" role="alert">'+esc(err)+'</p>':'')+'</form></div>';
+ root.innerHTML='<div class="login"><form class="card f login-card" id="login">'+logo(84)+'<div class="brand-big"><span>ACADÉMIE</span><b>KIZUNA</b></div><p class="tagline">Devoirs, missions et organisation</p><label for="fid">Quelle famille ?<input id="fid" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Identifiant de la famille" required value="'+esc(id)+'"></label><label for="pw">Mot de passe familial<input id="pw" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Entrer à l’Académie</button>'+(err?'<p class="msg err" role="alert">'+esc(err)+'</p>':'')+'<p class="login-new">Première fois ? <button type="button" class="linkbtn" id="to-new">Créer mon identifiant</button></p></form></div>';
  if(err)document.getElementById("pw").focus();
+ document.getElementById("to-new").addEventListener("click",function(){renderSignup();});
  document.getElementById("login").addEventListener("submit",function(e){
   e.preventDefault();var b=e.target.querySelector("button"),v=document.getElementById("fid").value.trim();if(b.disabled)return;b.disabled=true;
   if(DEMO){demoVide();return;}
   sb.auth.signInWithPassword({email:famMail(v),password:document.getElementById("pw").value}).then(function(r){
-   if(!r.error){lsSet(FKEY,v);famOwn(r.data.user.id);loadAll();return;}
+   if(!r.error){famIn(v);return;}
    var m=String(r.error.message||"");
    /* un seul message : ne pas dire si l'identifiant existe */
    if(/invalid login credentials|invalid format|validate email/i.test(m))renderLogin("Identifiant ou mot de passe incorrect.",v);
@@ -525,9 +526,40 @@ function renderLogin(err,typed){
   });
  });
 }
+/* Créer son compte : un code d'invitation (une seule fois, 14 jours), un identifiant et un mot de passe choisis par la famille.
+   Le code est vérifié par la base au moment de créer le compte (new_account dans schema.sql), pas ici. Lien direct : #invitation=CODE */
+function famId(x){return fold(x).trim().replace(/[^a-z0-9.@]+/g,"-").replace(/^[-.]+|[-.]+$/g,"");}
+function renderSignup(err,v){
+ v=v||{code:(/^#invitation=([\w-]+)$/.exec(location.hash)||[])[1]||"",id:""};
+ var pwf=function(id,l,h){return '<label for="'+id+'">'+l+'<input id="'+id+'" type="password" autocomplete="new-password" minlength="8" required>'+(h?'<small>'+h+'</small>':'')+'</label>';};
+ root.innerHTML='<div class="login"><form class="card f login-card" id="signup">'+logo(64)+'<h1 class="login-h">Créer mon identifiant</h1><label for="sc">Code d’invitation<input id="sc" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-1234-EF56" required value="'+esc(v.code)+'"></label><label for="fid">Quelle famille ?<input id="fid" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Votre nom de famille" required value="'+esc(v.id)+'"><small>Ce sera votre identifiant, le même pour toute la famille.</small></label>'+pwf("np","Mot de passe familial","8 caractères au moins. Trois mots au hasard, c’est solide et facile à retenir.")+pwf("np2","Le même, encore une fois")+'<button class="btn" type="submit">Créer mon identifiant</button>'+(err?'<p class="msg err" role="alert">'+err+'</p>':'')+'<p class="login-new"><button type="button" class="linkbtn" id="to-old">J’ai déjà un identifiant</button></p></form></div>';
+ var el=function(i){return document.getElementById(i);};
+ if(err){el(v.f||"np").focus();if(v.f==="fid")el("fid").select();}
+ el("to-old").addEventListener("click",function(){renderLogin();});
+ el("signup").addEventListener("submit",function(e){
+  e.preventDefault();var b=e.target.querySelector("[type=submit]");if(b.disabled)return;
+  var d={code:el("sc").value.trim(),id:famId(el("fid").value)},p=el("np").value,no=function(t,f){d.f=f;renderSignup(t,d);};
+  if(d.id.length<3){no("Choisissez un identifiant d’au moins 3 lettres.","fid");return;}
+  if(p!==el("np2").value){no("Les deux mots de passe sont différents.","np");return;}
+  b.disabled=true;
+  if(DEMO){if(d.id==="martin")no(famTaken(d.id),"fid");else demoVide();return;}
+  sb.auth.signUp({email:famMail(d.id),password:p,options:{data:{invitation:d.code}}}).then(function(r){
+   if(!r.error&&r.data&&r.data.session){try{history.replaceState(null,"",location.pathname+location.search);}catch(x){}famIn(d.id);return;}
+   var m=r.error?String(r.error.message||""):"";
+   if(!r.error)no("Compte créé, mais Supabase attend une confirmation par e-mail : la personne qui gère l’Académie doit retirer ce réglage.","fid");
+   else if(/already (been )?registered|already exists/i.test(m))no(famTaken(d.id),"fid");
+   else if(/database error/i.test(m))no("Ce code d’invitation est faux, expiré ou déjà utilisé.","sc");
+   else if(/password/i.test(m))no("Ce mot de passe est trop simple : choisissez-en un plus long.","np");
+   else no(netErr(m)?"Pas de réseau : réessayez dans un moment.":"Création impossible : "+esc(m),"fid");
+  });
+ });
+}
+function famTaken(id){return "« "+esc(id)+" » est déjà pris. Ajoutez votre code postal, par exemple « "+esc(id.replace(/-\d{5}$/,""))+"-75001 »"+(/-\d{5}$/.test(id)?", puis un chiffre":"")+".";}
+/* Connecté : à quelle famille est ce compte ? Deux comptes de la même famille partagent ce que l'appareil garde. */
+function famIn(id){lsSet(FKEY,id);sb.rpc("current_family").then(function(q){if(!q.error&&q.data)famOwn(q.data);loadAll();});}
 /* Ce que l'appareil garde (copie hors ligne, coches en attente, brouillons, code parent) appartient à une famille.
-   Quand une autre famille se connecte ici, on le met de côté sous son compte, et on ressort ce qui était à elle. */
-var OWN="kizuna-compte",OWN_RE=/^kizuna-(snap$|queue$|unlock$|view$|brouillons$|meteo$|lecture-|msg-lu-|retours-lus-)/;
+   Quand une autre famille se connecte ici, on le met de côté à son nom, et on ressort ce qui était à elle. */
+var OWN="kizuna-chez",OWN_RE=/^kizuna-(snap$|queue$|unlock$|view$|brouillons$|meteo$|lecture-|msg-lu-|retours-lus-)/;
 function lsKeys(){var o=[];try{for(var i=0;i<localStorage.length;i++)o.push(localStorage.key(i));}catch(e){}return o;}
 function famMove(re,from,to){lsKeys().forEach(function(k){if(k.indexOf(from)!==0||!re.test(k.slice(from.length)))return;var v=lsGet(k),n=to+k.slice(from.length);lsSet(n,v);if(lsGet(n)===v)lsDel(k);});}
 function famOwn(uid){var o=lsGet(OWN);if(o===uid)return;
@@ -548,7 +580,7 @@ function syncLine(){
  var when=s.ran_at?new Date(s.ran_at).toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"}):"";
  var cls=s.status==="ok"?"ok":"bad";
  if(edFail())cls="";
- var txt=edFail()?"EcoleDirecte n’a pas répondu · "+when:s.status==="ok"&&s.details&&s.details.ed==="aucun"?"Planning à jour · "+when:s.status==="ok"?"EcoleDirecte à jour · "+when:s.status==="mfa"?"EcoleDirecte attend une réponse":"Synchro en échec · "+when;
+ var txt=edFail()?"EcoleDirecte n’a pas répondu · "+when:s.status==="ok"&&s.details&&s.details.ed==="aucun"?(s.details.demo?"Données fictives":"Planning à jour")+" · "+when:s.status==="ok"?"EcoleDirecte à jour · "+when:s.status==="mfa"?"EcoleDirecte attend une réponse":"Synchro en échec · "+when;
  return '<span class="status '+cls+'"><i></i>'+esc(txt)+(DEMO?' · <b>démo</b>':'')+(!DEMO?' · <button class="linkbtn" data-act="logout">Se déconnecter</button>':'')+'</span>';
 }
 function curSection(){var h=(location.hash||"").replace("#","").split("/");if(isOri(child(h[0])))return h[1]==="semaine"||h[1]==="collection"?h[1]:"jour";if(h[1]==="tampons"||h[1]==="dossier")return "parcours";if(h[1]==="edt"){S.weekMode="horaires";return "semaine";}return ["semaine","equipe","livres","parcours"].indexOf(h[1])>=0?h[1]:"jour";}
@@ -2409,7 +2441,7 @@ if(DEMO){if(/[?&]connexion\b/.test(location.search))renderLogin();else loadAll()
 else if(!window.supabase){if(!goOffline())renderError("La bibliothèque Supabase n’a pas pu se charger. Vérifiez la connexion internet.");}
 else{
  sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
- sb.auth.getSession().then(function(r){if(r.data&&r.data.session){famOwn(r.data.session.user.id);loadAll();}else if(!navigator.onLine&&goOffline())return;else renderLogin();}).catch(function(){if(!goOffline())renderLogin();});
+ sb.auth.getSession().then(function(r){if(r.data&&r.data.session){if(!lsGet(OWN)&&sb.rpc)sb.rpc("current_family").then(function(q){if(!q.error&&q.data)lsSet(OWN,q.data);});loadAll();}else if(!navigator.onLine&&goOffline())return;else if(/^#invitation=/.test(location.hash))renderSignup();else renderLogin();}).catch(function(){if(!goOffline())renderLogin();});
 }
 if("serviceWorker" in navigator&&!/localhost|127\.0\.0\.1/.test(location.hostname)||("serviceWorker" in navigator&&/[?&]sw=1/.test(location.search))){try{navigator.serviceWorker.register(location.pathname.indexOf("/preview/")>=0?"../sw.js":"sw.js").catch(function(){});}catch(e){}}
 // recette : accès au lecteur de la saisie rapide, en mode démo seulement (aucune donnée de la famille)
