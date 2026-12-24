@@ -1346,6 +1346,9 @@ function renderChild(c,plan){
  if(unread){var op=S.msgOpen===String(sm.id);h+='<section class="m-unread'+(op?" open":"")+'"><div><span class="mt-kick">Message de ton mentor'+(sm.child!=="tous"?" · pour toi":"")+'</span><p>'+esc(sm.text)+'</p></div><button type="button" class="btn sec mini" '+(op?'data-read="'+esc(sm.id)+'">J’ai lu':'data-msgopen="'+esc(sm.id)+'">Lire')+'</button></section>';}
  var nt=nextTask(c.id,S.day);var nk=nt?keyOf(nt):null;
  var all=blocksOf(c.id,S.day);var bl=all.filter(function(b){return !b.over;});var over=all.filter(function(b){return b.over;});
+ /* 0.38.0 : missions pas encore placées par la synchro, juste au-dessus du chemin */
+ var pend=pendingExtras(c.id,S.day),pn=pend.length>1;
+ if(pend.length)h+='<section class="card pending"><h2>'+(pn?"Nouvelles missions ("+pend.length+")":"Nouvelle mission")+'</h2><ul class="dots">'+pend.map(function(e){return '<li>'+esc((e.subject?e.subject+" : ":"")+e.text)+'</li>';}).join("")+'</ul><p class="det">'+(pn?"Elles apparaîtront":"Elle apparaîtra")+' dans ton chemin à la prochaine synchro (7h ou 18h). Tu pourras alors '+(pn?"les":"la")+' cocher.</p></section>';
  h+='<section class="card pathcard"><div class="pc-head"><h2>Le chemin du jour</h2><span>'+p.n+' sur '+p.t+'</span></div>'+(S.diffMissing&&!DEMO?'<p class="msg err">Les notes de difficulté ne sont pas encore enregistrées : un parent doit exécuter le bloc SQL « v0.9.0 » dans Supabase.</p>':'')+askBlock();
  if(full)h+='<div class="boom"><span>JOURNÉE BOUCLÉE</span><small>Une journée de plus pour tenir ta semaine.</small></div>';
  h+='<ol class="path">';
@@ -1355,8 +1358,6 @@ function renderChild(c,plan){
  if(tasks.length&&!lsGet("kizuna-hint-check"))h+='<p class="hint">Touche le <b>rond</b> quand une mission est faite. Touche son <b>nom</b> pour l’ouvrir en grand. <button class="linkbtn" data-act="hint-ok">Compris</button></p>';
  if(left.length>1&&S.day<=TODAY)h+='<button type="button" class="cta sec point-btn" data-point="1">Je fais le point</button>';
  h+='</section>';
- var pend=pendingExtras(c.id,S.day);
- if(pend.length)h+='<section class="card pending"><h2>Ajouté par les parents</h2><p class="det">Ces missions seront placées dans ta journée à la prochaine synchronisation (7h ou 18h).</p><ul class="dots">'+pend.map(function(e){return '<li>'+esc((e.subject?e.subject+" : ":"")+e.text)+'</li>';}).join("")+'</ul></section>';
  h+=renderForYou(c,sm,unread);
  h+=renderEdt(c,S.day);
  h+='</section>'+renderSide(c,plan)+'</div>';

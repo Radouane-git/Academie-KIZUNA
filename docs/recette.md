@@ -26,7 +26,7 @@ sans toucher aux vraies coches. Compter 10 minutes.
 - [ ] Une carte par enfant, chiffres cohérents avec l'écran de l'enfant.
 - [ ] Donner un tampon → visible sur la carte d'élève de l'enfant.
 - [ ] Mot du sensei → visible dans la journée de l'enfant.
-- [ ] Ajouter une mission → visible tout de suite dans « Ajouté par les parents », au jour choisi.
+- [ ] Ajouter une mission → visible tout de suite dans la carte corail « Nouvelle mission », au-dessus du chemin du jour, au jour choisi.
 - [ ] Parent → Enfants → Missions ajoutées : date « à faire », « En double ? » (seulement même enfant, même matière, même consigne, même jour) ; 6 lignes à venir puis « Voir les autres » ; ouvrir une ligne ; **Modifier** (date, consigne) et
   **Supprimer** (confirmation) changent tout de suite la journée de l'enfant ; les missions passées sont dans « Passées ».
 - [ ] Saisie rapide : l'aperçu reconnaît prénoms, dates et matières.

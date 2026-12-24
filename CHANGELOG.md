@@ -17,6 +17,8 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
   du dimanche disparaît aussi.
 - **Corrigé** : la carte « Pour demain » montrait les missions saisies à la main pour le jour même, et en double. Elle s'appelle
   « À rendre demain » et ne montre plus que les devoirs de l'ENT, les évaluations et les tâches régulières.
+- Une mission pas encore placée par la synchro s'affiche dans une **carte corail « Nouvelle mission »**, juste au-dessus du chemin du jour
+  (avant : tout en bas de la page).
 - Nouveaux tests : `tests/recette_missions_enfant.py`, `tests/recette_missions_jour.py`.
 
 ## [0.37.1] – 2026-12-23

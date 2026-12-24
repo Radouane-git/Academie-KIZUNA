@@ -34,6 +34,9 @@ async def main():
                 await pg.screenshot(path=f"{DOSSIER}/jour_{w}_{d}.png", full_page=True)
                 for m in dans: ok(n + f"J+{d} : {m} présent", m in t)
                 for m in hors: ok(n + f"J+{d} : {m} absent", m not in t)
+                if d == 1:
+                    o = await pg.evaluate("(()=>{const a=document.querySelector('.pending'),b=document.querySelector('.pathcard');return !!a&&a.getBoundingClientRect().bottom<=b.getBoundingClientRect().top&&document.querySelectorAll('.pending').length===1&&document.documentElement.scrollWidth<=innerWidth})()")
+                    ok(n + "carte « Nouvelle mission » au-dessus du chemin, sans débordement", o)
                 r = await pg.evaluate("[...document.querySelectorAll('.m-due,.side-card')].filter(e=>/rendre demain/i.test(e.innerText)).map(e=>e.innerText)")
                 ok(n + f"J+{d} : « À rendre demain » sans mission du jour, sans doublon", all(not any(m in y for m in ("alpha", "beta", "neuve")) and y.count("gamma") <= 1 for y in r), r)
             ok(n + "aucune erreur JavaScript", not er, er)

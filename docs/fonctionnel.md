@@ -49,7 +49,7 @@ La journée, et rien qu'elle (0.31). Dans l'ordre :
 - **Le chemin du jour** : toutes les étapes dans l'ordre ; la première mission non faite porte **Commencer**.
 - **Je fais le point** (à partir de 2 missions restantes, pas pour un jour à venir) : liste à cases, un seul
   « Valider », puis une seule question « C'était comment ? » (la mission la plus difficile est proposée, modifiable).
-- **Ajouté par les parents** (missions pas encore placées par la synchro).
+- **Nouvelle mission** (0.38.0 : carte corail au-dessus du chemin ; missions pas encore placées par la synchro, donc pas encore cochables).
 - **Pour toi aujourd'hui** (téléphone), replié : vacances, épreuve, pour demain, message lu, objectif, conseil.
 - **Annuler** : bandeau de quelques secondes après une coche.
 - **Écran « mission en cours »** : consigne en grand, barre de progression, **C'est fait** (coche et passe à la suivante),
