@@ -14,6 +14,8 @@ python3 tests/recette_saisie.py              # ne rien perdre, ne rien effacer :
 python3 tests/recette_secondaires.py         # Mon parcours (semaine tenue recalculée coche après coche), Conseils du jour, Paramètres gardés tout seuls, sauvegarde et remise (fausse base)
 python3 tests/recette_enfants.py            # Paramètres → Enfants : ajouter en 3 étapes, modifier, archiver, remettre, défis d’équipe acquis (3 largeurs, puis fausse base)
 python3 tests/recette_primaire.py           # primaire et atelier d’origami : 5 classes et 5 largeurs, plis, collection, minuteur, réglages, fausse base et hors ligne
+python3 tests/recette_missions_enfant.py    # un enfant propose une mission ou une liste, un parent valide (3 largeurs, fausse base, synchro)
+python3 tests/recette_missions_jour.py      # une mission saisie à la main n'apparaît que le jour choisi, une seule fois (fausse base, vraie synchro)
 python3 tests/recette_carnet.py              # fiche du carnet de lecture : ordre des chapitres et des pages, impression sans boutons, fichier Word (téléphone et ordinateur)
 ```
 

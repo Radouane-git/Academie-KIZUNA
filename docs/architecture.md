@@ -113,7 +113,7 @@ auth.users 1 ── 1 family_members * ── 1 families 1 ──< * toutes les 
 | `plans` | une ligne par semaine (`week_start`, `data` JSON, `source` : `auto` ou verrouillée) | synchro, import |
 | `checks` | une ligne par case cochée (`id` de la tâche, `difficulty` 1 à 5, `method` liste, `minutes` — facultatifs) | site |
 | `extras` | missions ajoutées à la main | site |
-| `ideas` | idées de loisirs (`status` : ok / proposee / non ; `proposed_by` : enfant qui propose ; 0.28.0 : `original`, l'idée telle que proposée quand le parent l'a modifiée, `{title, detail, date}` ; `mentor_note`, mot facultatif du parent) | site |
+| `ideas` | missions proposées par un enfant (0.38.0 : `kind` = `mission-dev`, `-app`, `-lec` ou `-rev` ; `title` consigne, `detail` matière, `date` jour ; copiées dans `extras` à l'acceptation) et idées de loisirs (`status` : ok / proposee / non ; `proposed_by` : enfant qui propose ; 0.28.0 : `original`, l'idée telle que proposée quand le parent l'a modifiée, `{title, detail, date}` ; `mentor_note`, mot facultatif du parent) | site |
 | `stamps` | tampons de l'Académie | site |
 | `sensei_messages` | mots du sensei | site |
 | `books` | livres lus | site |

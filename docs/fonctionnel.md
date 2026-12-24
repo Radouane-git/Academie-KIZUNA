@@ -62,7 +62,7 @@ La journée, et rien qu'elle (0.31). Dans l'ordre :
 - **Pas de place avant le coucher** : encadré des missions qui ne rentrent pas dans la journée (voir § 5.4).
 - Colonne de droite sur ordinateur (dans « Pour toi » sur téléphone) : **message du mentor** (« Pour toi » s'il vise l'enfant,
   « Pour toute la promotion » s'il vise tous ; le plus récent des 4 derniers jours, le message personnel d'abord),
-  objectif, **Pour demain** (ce qui est à rendre), **prochaine épreuve** (évaluation), **conseil du jour**
+  objectif, **À rendre demain** (devoirs de l’ENT et évaluations ; une mission saisie à la main n’y figure pas : elle est dans la journée choisie), **prochaine épreuve** (évaluation), **conseil du jour**
   (pendant une semaine sans cours : rappel pour garder le rythme).
 - **Journée bouclée** : bandeau quand toutes les missions du jour sont cochées.
 - **Difficulté ressentie** : en cochant un devoir, une leçon, une révision ou une lecture, l'enfant note de 1 (très facile)
@@ -80,6 +80,8 @@ de la semaine, § 4 quinquies) et **‹ ›** pour changer de semaine.
 - **Épreuves à venir** avec un compte à rebours (Auj., J-1, J-4…), les épreuves passées repliées.
 - **Idées pour toi** (loisirs proposés par les parents, cochables) ; **Mes propositions** repliées (ouvertes s'il y a
   une contre-proposition) ; l'enfant peut **proposer une idée**, qui attend l'accord d'un parent.
+- **Ajouter à mon planning** (0.38.0, sauf primaire) : l'enfant propose une mission ou colle une liste. Rien n'entre dans le planning avant
+  l'accord d'un parent (Parents → Enfants → « Missions proposées » : accepter, modifier, refuser, tout accepter).
 
 ### 3.2 bis Équipe (0.23)
 Le **défi d'équipe** en cours (lancé par un parent : titre, précisions, date limite, récompense), une **jauge** commune

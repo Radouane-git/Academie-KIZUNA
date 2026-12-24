@@ -5,6 +5,20 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.38.0] – préversion du 24/12/2026, à publier
+
+**Un enfant peut proposer une mission, un parent valide.** Aucun bloc SQL.
+- **Semaine → « Ajouter à mon planning »** (collège, lycée et après) : l'enfant propose une mission, ou colle toute une liste (même lecteur que
+  la saisie rapide des parents). Il suit ses demandes (« En attente », « Acceptée », « Pas cette fois ») et peut retirer une demande en attente.
+- **Parents → Enfants → « Missions proposées »** : Accepter, Modifier (matière, consigne, type, jour, petit mot), Refuser, ou « Tout accepter »
+  pour une liste entière. Rien n'entre dans le planning avant l'accord ; deux parents ne peuvent pas créer la même mission deux fois.
+- **Corrigé (synchro)** : une mission saisie à la main pour le lundi ou le mardi suivant était aussi placée dans la semaine en cours,
+  même un jour de fête. Elle n'est plus placée que le jour choisi. La fausse alerte « devoir découvert trop tard » pour une mission
+  du dimanche disparaît aussi.
+- **Corrigé** : la carte « Pour demain » montrait les missions saisies à la main pour le jour même, et en double. Elle s'appelle
+  « À rendre demain » et ne montre plus que les devoirs de l'ENT, les évaluations et les tâches régulières.
+- Nouveaux tests : `tests/recette_missions_enfant.py`, `tests/recette_missions_jour.py`.
+
 ## [0.37.1] – 2026-12-23
 
 Correctif de la synchro. **Un bloc SQL** (« v0.37.1 », fin de `supabase/schema.sql`). Rien ne change à l'écran.

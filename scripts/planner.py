@@ -244,6 +244,8 @@ def make_tasks_primaire(child: dict, homework: list[dict], week_days: list[date]
         if due < week_days[0] or due > horizon_end:
             continue
         kind, subj, short = classify(h), h.get("subject") or "", short_text(h["text"])
+        if h.get("extra") and kind != "eval" and not week_days[0] <= due - timedelta(days=1) <= week_days[-1]:
+            continue   # son jour est dans une autre semaine (0.38.0)
         core = short[:1].upper() + short[1:] if not subj or short.lower().startswith(subj.lower()) else f"{subj} : {short}"
         more = h["text"][:300] if len(h["text"]) > len(short) + 3 else ""
         mdur = re.search(r"(\d{1,3})\s*min", h["text"], re.I)
@@ -287,6 +289,9 @@ def make_tasks(child: dict, homework: list[dict], week_days: list[date], horizon
         mdur = re.search(r"(\d{1,3})\s*min", h["text"], re.I)   # durée indiquée, ex. « (15 mins) »
         # mission ajoutée à la main : à faire exactement le jour saisi (la veille de « due »), jamais plus tôt
         ex = bool(h.get("extra"))
+        # son jour est dans une autre semaine : elle y est placée, jamais en plus dans celle-ci (0.38.0)
+        if ex and kind != "eval" and not week_days[0] <= D(1) <= week_days[-1]:
+            continue
         pour = "À faire aujourd’hui (ajouté par les parents)." if ex else f"Pour {jd}."
         if kind == "eval":
             big = bool(BIG_EVAL_RE.search(h["text"]))
@@ -503,7 +508,9 @@ def build_week(cfg: dict, monday: date, data_by_child: dict, extras: list[dict],
                 continue
             kind = classify(h)
             lbl = ("Évaluation – " if kind == "eval" else "") + (h["text"] if h["text"].lower().startswith((h.get("subject") or "").lower()) else f"{h.get('subject')} : {h['text']}")
-            due.setdefault(h["due"], []).append(short_text(lbl, 140))
+            # mission ajoutée à la main : elle est placée son jour, rien n'est « à rendre » le lendemain (A13)
+            if not (h.get("extra") and kind != "eval"):
+                due.setdefault(h["due"], []).append(short_text(lbl, 140))
             if not h.get("recurring"):
                 fresh.append(short_text(lbl, 140))
             if kind == "eval":
