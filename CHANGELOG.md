@@ -5,7 +5,7 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
-## [0.38.0] – préversion du 24/12/2026, à publier
+## [0.38.0] – 2026-12-24
 
 **Un enfant peut proposer une mission, un parent valide.** Aucun bloc SQL.
 - **Semaine → « Ajouter à mon planning »** (collège, lycée et après) : l'enfant propose une mission, ou colle toute une liste (même lecteur que

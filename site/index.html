@@ -541,6 +541,16 @@ a{color:var(--childfg,var(--child))}
 .pi-form .pi-act .btn{display:inline-flex;align-items:center;justify-content:center}
 .ki-st.cp{background:#E3F1F3;color:#0D3B45}
 .ki-row.cp{padding-bottom:0}
+/* ===== 0.38.0 : missions proposées par un enfant ===== */
+.card.pending{background:#FF6B4A;border:0;color:#082A31}.card.pending h2,.card.pending li,.card.pending .det{color:#082A31}.card.pending li{font-weight:700;overflow-wrap:anywhere}.card.pending .det{margin:10px 0 0}
+.mis-row{align-items:flex-start}.mis-row span{min-width:0;overflow-wrap:anywhere}.mis-row small{display:block;color:var(--muted)}
+.mis-ret{align-self:flex-start;min-height:44px}
+.mis-prev{list-style:none;margin:var(--sp-3) 0;padding:0}.mis-prev li{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.mis-prev small{display:block;color:var(--muted)}
+.mis-par .pi-row>.pi-act{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}.mis-par .pi-row>.pi-act .btn{margin:0;padding:8px 6px;width:auto;font-size:.9rem}
+.mis-l>summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;list-style:none}.mis-l>summary::-webkit-details-marker,.mis-l>summary::marker{display:none;content:""}
+.mis-l>summary::before{content:none!important}
+.mis-all{width:100%;margin:6px 0}.mis-par .pi-row span{overflow-wrap:anywhere}.mis-old{color:#B83E25;font-weight:700}
+.pi-form textarea,.pi-form select{font:inherit;font-weight:400;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .ki-cp{display:flex;flex-direction:column;gap:2px;padding:0 0 6px 10px;border-left:3px solid var(--line);margin-bottom:4px}
 .ki-cp small{color:var(--muted)}
 .ki-cp small b{color:var(--ink)}
@@ -1399,6 +1409,6 @@ button.ocell{cursor:pointer}
 <script src="config.js?v=0.37.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js?sri=1" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="origami.js?v=0.36.0"></script>
-<script src="app.js?v=0.37.0"></script>
+<script src="app.js?v=0.38.0"></script>
 </body>
 </html>

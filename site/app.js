@@ -65,9 +65,17 @@ function planOf(date){for(var i=0;i<S.plans.length;i++){var p=S.plans[i].data;if
 function curWeekIndex(){var p=planOf(TODAY);if(p)return S.plans.indexOf(p);for(var i=0;i<S.plans.length;i++){if(S.plans[i].data.days[0].date>TODAY)return i;}return S.plans.length-1;}
 function weekIdx(){var p=planOf(S.day);return p?S.plans.indexOf(p):S.plans.length-1;}
 function dayInfo(date){var p=planOf(date);if(!p)return null;return p.data.days.filter(function(d){return d.date===date;})[0];}
-function ideaVue(x){return ideaOk(x)&&!isArch(x.child);}
+function ideaVue(x){return ideaOk(x)&&!isMis(x)&&!isArch(x.child);}
 function ideaOk(x){return !x.status||x.status==="ok";}
-function ideasFor(cid){return S.ideas.filter(function(x){return (x.child===cid||x.child==="tous")&&ideaOk(x);});}
+function ideasFor(cid){return S.ideas.filter(function(x){return (x.child===cid||x.child==="tous")&&ideaOk(x)&&!isMis(x);});}
+/* 0.38.0 : mission proposée par un enfant = une ligne « ideas » de type « mission-dev », « mission-app »… (title : consigne, detail : matière,
+   date : jour où la faire, ou jour de l'épreuve). Elle n'entre dans « extras », donc dans le planning, qu'une fois acceptée par un parent. */
+function isMis(x){return /^mission-/.test(x.kind||"");}
+function misK(x){return String(x.kind).slice(8);}
+var MIS_T=[["dev","Devoir à faire"],["app","Leçon à apprendre"],["lec","Lecture"],["rev","Évaluation"]];
+function misOpts(k){return MIS_T.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===k?" selected":"")+'>'+t[1]+'</option>';}).join("");}
+function misLab(k){return (MIS_T.filter(function(t){return t[0]===k;})[0]||MIS_T[0])[1];}
+function misPend(){return S.ideas.filter(function(x){return isMis(x)&&x.status==="proposee"&&!isArch(x.child);}).sort(function(a,b){return (a.date||"")<(b.date||"")?-1:(a.date||"")>(b.date||"")?1:0;});}
 /* missions ajoutées à la main (0.22.4) : un bloc « x » du planning est relié à sa mission ;
    mission supprimée, déplacée ou modifiée => le bloc disparaît tout de suite, sans attendre la synchro */
 function xNorm(t){return fold(t).replace(/[^a-z0-9]+/g," ").trim();}
@@ -113,7 +121,7 @@ function dueFor(cid,date){
  if(p){var ch=p.data.children[cid]||{};
   ((ch.due||{})[date]||[]).forEach(function(x){out.push(x);});
   ((ch.due_ed||{})[date]||[]).forEach(function(x){if(out.indexOf(x)<0)out.push(x);});}
- S.extras.forEach(function(e){if((e.child===cid||e.child==="tous")&&e.due===date)out.push((e.subject?e.subject+" : ":"")+e.text+" (ajouté)");});
+ S.extras.forEach(function(e){if((e.child===cid||e.child==="tous")&&e.due===date&&e.kind==="rev"){var l=(e.subject?e.subject+" : ":"")+e.text;if(!out.some(function(x){return xNorm(x).indexOf(xNorm(l).slice(0,40))>=0;}))out.push("Évaluation – "+l);}});
  return out;
 }
 function evalsFor(cid){
@@ -720,7 +728,7 @@ function ideaCpForm(x,c){var nm=c?c.name:"l’enfant";
 function ideaSum(t,d,dt){return [t,d,dt?fmtDate(dt):""].filter(Boolean).join(" · ");}
 function kidIdeaBlock(c){
  var h='<div class="kid-idea">';
- var mine=S.ideas.filter(function(x){return x.proposed_by===c.id;}).slice(-4).reverse();
+ var mine=S.ideas.filter(function(x){return x.proposed_by===c.id&&!isMis(x);}).slice(-4).reverse();
  var cp=mine.some(function(x){return ideaOk(x)&&x.original;});
  if(mine.length)h+='<details class="ki-mine"'+((S.kiOpen===undefined?cp:S.kiOpen)?" open":"")+'><summary class="ki-title">Mes propositions ('+mine.length+')</summary>'+mine.map(function(x){var st=ideaOk(x)?["ok","Acceptée"+(x.date?" pour le "+fmtDate(x.date):"")]:x.status==="non"?["non","Pas cette fois"]:["wait","En attente de réponse"];
   var o=ideaOk(x)&&x.original;if(o)st=["cp","Contre-proposition du mentor"];
@@ -733,6 +741,61 @@ function kidIdeaBlock(c){
   h+='<div class="btnrow"><button class="btn" type="submit">Envoyer à mes parents</button><button class="btn sec" type="button" data-act="kidea-close">Annuler</button></div>'+msgHtml("kidea")+'</form>';
  } else h+='<button class="btn sec" type="button" data-act="kidea-open">Proposer une idée</button>';
  return h+'</div>';}
+/* --- 0.38.0 : l'enfant propose une mission (ou une liste), un parent valide --- */
+function misKid(c){
+ var mine=S.ideas.filter(function(x){return isMis(x)&&x.proposed_by===c.id;}),wait=mine.filter(function(x){return x.status==="proposee";}).sort(function(a,b){return (a.date||"")<(b.date||"")?-1:1;}),
+  rep=mine.filter(function(x){return x.status!=="proposee"&&(!x.date||x.date>=addDays(TODAY,-3));}).slice(-8).reverse(),M=S.mis||{};
+ var row=function(x){var ok=ideaOk(x),o=ok&&x.original,st=o?["cp","Acceptée, modifiée"]:ok?["ok","Acceptée"]:x.status==="non"?["non","Pas cette fois"]:["wait","En attente"];
+  return '<div class="ki-row mis-row"><span><b>'+esc(x.detail||misLab(misK(x)))+'</b><small>'+esc(x.date?fmtDate(x.date):"")+' · '+esc(x.title)+'</small></span><b class="ki-st '+st[0]+'">'+st[1]+'</b></div>'+(x.status==="proposee"?'<button type="button" class="linkbtn mis-ret" data-misdel="'+esc(x.id)+'" aria-label="Retirer : '+esc(x.title)+'">Retirer</button>':'')+(o?'<div class="ki-cp"><small><b>Ta proposition :</b> '+esc(ideaSum(o.title,o.detail,o.date))+'</small></div>':'')+(x.mentor_note?'<p class="ki-note">« '+esc(x.mentor_note)+' »</p>':'');};
+ var h='<section class="card side-card mis-card" id="mis"><h2>Ajouter à mon planning</h2>';
+ if(!M.open)h+='<p class="det">Un devoir ou une révision qui n’est pas dans ton planning ? Propose-le : un parent valide, puis il apparaît dans ta journée.</p><button class="btn" type="button" data-act="mis-open">Proposer une mission</button>';
+ else{
+  h+='<div class="mtabs" role="tablist" aria-label="Façon de proposer">'+[["one","Une mission"],["list","Coller une liste"]].map(function(t){var on=(M.tab||"one")===t[0];return '<button type="button" role="tab" class="btn mtab'+(on?"":" sec")+'" aria-selected="'+on+'" data-mistab="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div>';
+  if((M.tab||"one")==="one")h+='<form class="f" id="misf" data-child="'+esc(c.id)+'"><label for="mi-kind">Type<select id="mi-kind">'+misOpts("dev")+'</select></label><label for="mi-date">Jour où je la fais (évaluation : jour de l’épreuve)<input id="mi-date" type="date" required min="'+TODAY+'" value="'+addDays(TODAY,1)+'"></label><label for="mi-subj">Matière<input id="mi-subj" type="text" maxlength="80" placeholder="ex. Droit"></label><label for="mi-text">Ce que je dois faire<textarea id="mi-text" required maxlength="600" placeholder="ex. Fiche du chapitre 2 (60 min)"></textarea></label><div class="btnrow"><button class="btn" type="submit">Envoyer à mes parents</button><button class="btn sec" type="button" data-act="mis-close">Annuler</button></div></form>';
+  else{h+='<form class="f" id="misl" data-child="'+esc(c.id)+'"><p class="det">Une ligne par mission : la date, la matière, puis la consigne. La date est le jour où tu la fais.</p><label for="ml-text">Ma liste<textarea id="ml-text" style="min-height:160px" placeholder="samedi 26/12 ; Maths : Chapitre 2, exercices (60 min)&#10;dimanche 27/12 ; Droit : Fiche du chapitre 1 (90 min)">'+esc(M.text||"")+'</textarea></label><div class="btnrow"><button class="btn'+(M.items&&M.items.length?" sec":"")+'" type="submit">Voir l’aperçu</button><button class="btn sec" type="button" data-act="mis-close">Annuler</button></div>';
+   if(M.items){h+=M.items.length?'<ul class="mis-prev">'+M.items.map(function(it){return '<li><b>'+esc(fmtDate(it.due))+' · '+esc(it.subject||misLab(it.kind))+'</b><small>'+esc(misLab(it.kind))+' · '+esc(it.text)+'</small></li>';}).join("")+'</ul>':'<p class="msg err">Aucune mission reconnue : commence chaque ligne par une date (ex. « lundi 04/01 »).</p>';
+    if(M.bad.length)h+='<div class="bulk-bad" role="status"><b>'+(M.bad.length>1?M.bad.length+" lignes ne seront pas envoyées":"Une ligne ne sera pas envoyée")+'</b><ul>'+M.bad.map(function(b){return '<li>« '+esc(b.l)+' » : '+esc(b.why)+'</li>';}).join("")+'</ul></div>';
+    if(M.items.length)h+='<button class="btn" type="button" data-act="mis-send"'+(M.busy?" disabled":"")+'>Envoyer '+M.items.length+' mission'+(M.items.length>1?"s":"")+' à mes parents</button>';}
+   h+='</form>';}
+ }
+ h+=msgHtml("mis");
+ if(wait.length)h+=moreBox("mis-w-"+c.id,"ki-mine mis-l","En attente ("+wait.length+")",wait.map(row).join(""));
+ if(rep.length)h+=moreBox("mis-r-"+c.id,"ki-mine mis-l","Réponses de tes parents ("+rep.length+")",rep.map(row).join(""));
+ return h+'</section>';}
+function misSend(cid,items,bk){
+ if(S.mis.busy||!items.length)return;var err=function(t){S.mis.busy=false;flash("mis",t,true);};
+ var rows=items.map(function(it){return {child:cid,proposed_by:cid,status:"proposee",kind:"mission-"+it.kind,title:it.text,detail:it.subject||null,date:it.due};});
+ var ok=function(l){S.ideas=S.ideas.concat(l);brDel(bk);S.mis=null;flash("mis",(l.length>1?l.length+" missions envoyées":"Mission envoyée")+" à tes parents. "+(l.length>1?"Elles apparaîtront":"Elle apparaîtra")+" dans ton planning quand un parent aura accepté.");};
+ if(DEMO){ok(rows.map(function(r,i){r.id="demo-m"+Date.now()+i;return r;}));return;}
+ if(S.offline||!navigator.onLine){err("Pas de réseau : ton texte est gardé. Réessaie quand le réseau sera revenu.");return;}
+ S.mis.busy=true;
+ sb.from("ideas").insert(rows).select().then(function(r){if(r.error)err("Pas envoyé : "+(netErr(r.error.message)?"pas de réseau, réessaie dans un moment.":r.error.message));else ok(r.data);},function(){err("Pas envoyé : pas de réseau, réessaie dans un moment.");});}
+function misParents(){
+ var p=misPend();if(!p.length&&!S.msg.misp)return "";
+ var h='<section class="card mis-par"><div class="ftitle">'+picto("Devoir",36)+'<h2>Missions proposées</h2></div>'+(p.length?'<p class="det">Rien n’entre dans le planning avant votre accord.</p>':'')+msgHtml("misp");
+ children().forEach(function(c){var l=p.filter(function(x){return x.child===c.id;});if(!l.length)return;
+  h+='<div class="pend-ideas" data-misk="'+esc(c.id)+'"><p class="ki-title">'+esc(c.name)+' : '+l.length+' à valider</p>'+(l.length>1?'<button type="button" class="btn mis-all" data-misall="'+esc(c.id)+'">Tout accepter ('+l.length+')</button>':'')+l.map(function(x){var k=misK(x),old=x.date<TODAY;
+   return '<div class="pi-row"><span><b>'+esc((x.detail?x.detail+" : ":"")+x.title)+'</b><small>'+esc(misLab(k))+' · '+(k==="rev"?"épreuve le ":"à faire le ")+esc(fmtDate(x.date,{weekday:"long",day:"numeric",month:"long"}))+'</small>'+(old?'<small class="mis-old">Jour déjà passé : touchez « Modifier » pour choisir une autre date.</small>':'')+'</span>'
+    +(String(S.misEdit)===String(x.id)?'<form class="pi-form" data-misform="'+esc(x.id)+'"><label>Matière<input name="detail" type="text" maxlength="80" value="'+esc(x.detail||"")+'"></label><label>Consigne<textarea name="title" required maxlength="600" rows="3">'+esc(x.title)+'</textarea></label><label>Type<select name="kind">'+misOpts(k)+'</select></label><label>Jour où la faire (évaluation : jour de l’épreuve)<input name="date" type="date" required min="'+TODAY+'" value="'+esc(x.date)+'"></label><label>Un mot pour '+esc(c.name)+' (facultatif)<input name="note" type="text" maxlength="200"></label><div class="pi-act"><button class="btn mini" type="submit">Accepter ma version</button><button class="btn sec mini" type="button" data-misedit="">Annuler</button></div></form>'
+     :'<div class="pi-act">'+(old?'':'<button type="button" class="btn mini coral" data-misok="'+esc(x.id)+'">Accepter</button>')+'<button type="button" class="btn sec mini" data-misedit="'+esc(x.id)+'">Modifier</button><button type="button" class="btn sec mini" data-misno="'+esc(x.id)+'">Refuser</button></div>')+'</div>';}).join("")+'</div>';});
+ return h+'</section>';}
+/* Accepter : la base ne rend que les lignes encore « proposee », donc deux parents (ou deux touchers) ne créent jamais la mission deux fois. */
+function misAccept(ids,upd){
+ if(S.misBusy||!ids.length)return;var err=function(t){S.misBusy=false;flash("misp",t,true);};
+ var set={status:"ok"},k;for(k in upd||{})set[k]=upd[k];
+ var toX=function(x){var r=misK(x)==="rev";return {child:x.child,due:r?x.date:addDays(x.date,1),subject:x.detail||null,text:x.title,kind:misK(x)};};
+ var fin=function(rows,xs){S.misBusy=false;S.misEdit=null;ids.forEach(function(i){brDel("m:"+i);});var by={};rows.forEach(function(x){by[x.id]=x;});S.ideas=S.ideas.map(function(x){return by[x.id]||x;});S.extras=S.extras.concat(xs);
+  flash("misp",(rows.length>1?rows.length+" missions acceptées. Elles seront placées":"Mission acceptée. Elle sera placée")+" dans le planning à la prochaine synchronisation.");};
+ if(DEMO){var rs=S.ideas.filter(function(x){return ids.indexOf(String(x.id))>=0&&x.status==="proposee";}).map(function(x){var n=jcopy(x);for(var j in set)n[j]=set[j];return n;});fin(rs,rs.map(function(x,i){var e=toX(x);e.id="demo-x"+Date.now()+i;return e;}));return;}
+ if(S.offline||!navigator.onLine){err("Pas de réseau : réessayez quand il sera revenu.");return;}
+ S.misBusy=true;
+ var back=function(e){var old=ids.map(function(i){return S.ideas.filter(function(x){return String(x.id)===i;})[0];}).filter(Boolean),n=old.length,ko=0,done=function(r){if(!r||r.error)ko++;if(--n)return;err("Mission non ajoutée : "+(netErr(e)?"pas de réseau, réessayez dans un moment.":e)+(ko?" Vérifiez la liste « Missions ajoutées » avant de recommencer.":""));};
+  old.forEach(function(x){sb.from("ideas").update({status:"proposee",kind:x.kind,title:x.title,detail:x.detail,date:x.date,original:x.original||null,mentor_note:x.mentor_note||null}).eq("id",x.id).then(done,function(){done(null);});});};
+ sb.from("ideas").update(set).in("id",ids).eq("status","proposee").select().then(function(r){
+  if(r.error){err("Erreur : "+(netErr(r.error.message)?"pas de réseau, réessayez dans un moment.":r.error.message));return;}
+  if(!r.data.length){S.misBusy=false;S.misEdit=null;flash("misp","Déjà traitée sur un autre appareil.");loadAll();return;}
+  sb.from("extras").insert(r.data.map(toX)).select().then(function(q){if(q.error)back(q.error.message);else fin(r.data,q.data);},function(){back("Failed to fetch");});
+ },function(){err("Pas de réseau : réessayez dans un moment.");});}
 var METHODS=[["relu","Relu le cours"],["fiche","Fait une fiche"],["exos","Refait des exercices"],["interro","Me suis fait interroger"],["cartes","Cartes mémoire"],["explique","Expliqué à quelqu’un"],["schema","Fait un schéma"]];
 var METH_KINDS={rev:1,app:1};
 var MINS=[10,20,30,45,60];
@@ -768,7 +831,7 @@ function renderParentTips(){var l=parentTips();var w=weekNum();var cur=l[w%l.len
 /* ------------------------------------------------------------ bilan du dimanche (0.15) */
 var BCAT=[["ecole","Devoirs et leçons"],["rev","Révisions"],["lec","Lecture"],["maison","Maison"]];
 var BKIND={dev:"ecole",app:"ecole",rel:"ecole",rev:"rev",lec:"lec",cor:"maison",ran:"maison",org:"maison"};
-var SUNDAY=[["sync","Lancer « Synchro planning » et vérifier la semaine prochaine"],["evals","Regarder les évaluations à venir avec chaque enfant"],["ideas","Valider les idées proposées par les enfants"],["goal","Choisir avec chaque enfant un objectif pour la semaine"],["sacs","Préparer les sacs, l’agenda et le matériel"]];
+var SUNDAY=[["sync","Lancer « Synchro planning » et vérifier la semaine prochaine"],["evals","Regarder les évaluations à venir avec chaque enfant"],["ideas","Valider les idées et les missions proposées par les enfants"],["goal","Choisir avec chaque enfant un objectif pour la semaine"],["sacs","Préparer les sacs, l’agenda et le matériel"]];
 function bilanKid(c,plan){
  var lastD=plan.data.days[plan.data.days.length-1].date;var lim=lastD<=TODAY?lastD:addDays(TODAY,-1);
  var days=plan.data.days.filter(function(d){return d.date<=lim;});
@@ -1105,9 +1168,9 @@ function brAll(){if(S.br)return S.br;try{S.br=JSON.parse(lsGet(BRK)||"{}")||{};}
 function brSave(){var b=brAll();if(Object.keys(b).length)lsSet(BRK,JSON.stringify(b));else lsDel(BRK);}
 function brDel(k){var b=brAll();if(b[k]){delete b[k];brSave();}}
 function brKey(f){if(!f||!f.getAttribute)return null;var x;
- if((x=f.getAttribute("data-xform")))return "x:"+x;if((x=f.getAttribute("data-ideaform")))return "i:"+x;
+ if((x=f.getAttribute("data-xform")))return "x:"+x;if((x=f.getAttribute("data-ideaform")))return "i:"+x;if((x=f.getAttribute("data-misform")))return "m:"+x;
  switch(f.id){case "addhw":case "idea":case "bulk":return f.id;case "stampf":return "stampf:"+(S.editStamp||"");case "senseif":return "senseif:"+(S.editSensei||"");case "teamf":return "teamf:"+(S.editTeam||"");
-  case "notef":return "notef:"+(S.editNote||"");case "tipf":return "tipf:"+(S.editTip||(S.tipDraft?"r":""));case "bookf":case "rstartf":case "kidideaf":return f.id+":"+(f.getAttribute("data-child")||"");}return null;}
+  case "notef":return "notef:"+(S.editNote||"");case "tipf":return "tipf:"+(S.editTip||(S.tipDraft?"r":""));case "bookf":case "rstartf":case "kidideaf":case "misf":case "misl":return f.id+":"+(f.getAttribute("data-child")||"");}return null;}
 function brField(el){if(!el.tagName||!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||/^(password|file|submit|button)$/.test(el.type)||/bulk-(keep|kind)/.test(el.className))return null;
  if(el.type==="radio")return "r:"+el.name;if(el.type==="checkbox")return "c:"+(el.id||el.className+"|"+el.value);return el.id||el.name||null;}
 function brInput(el){var f=el.closest("form"),k=brKey(f),n=k&&brField(el);if(!n)return;var b=brAll(),d=b[k]||(b[k]={v:{}});d.at=Date.now();d.v[n]=el.type==="checkbox"?el.checked:el.value;brSave();}
@@ -1121,13 +1184,13 @@ var BULB='<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><pa
 var TOURS={
  accueil:[["#tour-btn","Bienvenue à l’Académie !","Cette petite visite montre l’essentiel. Le bouton Aide (l’ampoule) la relance quand tu veux, sur chaque écran."],[".home-grid","Choisis ton profil","Chaque enfant a sa carte, avec son grade et ses missions du jour. Touche la tienne pour ouvrir ta journée."],[".tow","Le conseil de la semaine","Une astuce pour mieux apprendre ou mieux s’organiser. Tous les conseils sont dans « Conseils »."],[".home-more","Pour les parents","L’espace Parents suit la semaine de toute la famille."]],
  jour:[[".kid-hero","Ta carte d’élève","La date, ton grade et ce qui te reste à faire. Une semaine tenue (80 % des missions faites) te rapproche du grade suivant."],[".dstrip","Les 7 jours","C’est ici qu’on change de jour. ✓ : journée bouclée. Point : aujourd’hui. Rond : un jour passé pas terminé."],[".wstep","Changer de semaine","Les flèches ‹ › passent à la semaine d’avant ou d’après."],[".pathcard","Le chemin du jour","Toutes les missions de la journée, dans l’ordre. Coche le rond quand c’est fait ; « Annuler » reste affiché quelques secondes si tu t’es trompé."],[".step-go","Commencer","La mission à faire maintenant s’ouvre en grand, avec un conseil adapté."],[".point-btn","Je fais le point","Tu coches après coup ? Coche tout d’un coup, puis « Valider »."],[".pourtoi","Pour toi","Épreuve, devoirs à rendre demain, message, objectif et conseil : touche pour déplier."],[".secnav","Tes sections","Ta semaine et tes horaires, l’équipe, ta bibliothèque et ton parcours."],[".pmenu","Changer de profil","Ce bouton ouvre le menu : autres profils, Conseils, Parents."]],
- semaine:[[".wtoggle","Vue d’ensemble ou horaires","La semaine en résumé, ou ton emploi du temps : cours, cours du soir et sport."],[".wstep","Choisir la semaine","Les flèches ‹ › passent à la semaine d’avant ou d’après."],[".glance","En un coup d’œil","Les journées bouclées et le nombre de missions faites. Pour voir un jour en détail, va dans « Aujourd’hui »."],[".ep-list","Tes épreuves","Les évaluations à venir, avec le nombre de jours qu’il reste pour les préparer."],[".ideas-card","Idées pour toi","Des idées de loisir, et tes propres propositions à tes parents."]],
+ semaine:[[".wtoggle","Vue d’ensemble ou horaires","La semaine en résumé, ou ton emploi du temps : cours, cours du soir et sport."],[".wstep","Choisir la semaine","Les flèches ‹ › passent à la semaine d’avant ou d’après."],[".glance","En un coup d’œil","Les journées bouclées et le nombre de missions faites. Pour voir un jour en détail, va dans « Aujourd’hui »."],[".ep-list","Tes épreuves","Les évaluations à venir, avec le nombre de jours qu’il reste pour les préparer."],[".mis-card","Ajouter à mon planning","Propose un devoir ou une révision, ou colle toute une liste. Un parent valide, puis la mission arrive dans ton planning."],[".ideas-card","Idées pour toi","Des idées de loisir, et tes propres propositions à tes parents."]],
  equipe:[[".team-now","Le défi de l’équipe","Une mission commune à tous les élèves. Coche « J’ai fait ma part » quand c’est fait."],[".team-gauge","La jauge de l’équipe","Elle se remplit quand chacun a fait sa part. Défi réussi : sceau 絆 pour toute l’équipe."]],
  livres:[[".rsave","Tout se garde tout seul","Pas de bouton « Enregistrer » : ce que tu écris est gardé au fur et à mesure. Tu peux sortir quand tu veux."],[".rnums","Une partie à la fois","Touche un numéro pour aller à cette partie. ✓ : partie remplie."],[".read-card","Ton livre en cours","« Mon carnet » pour noter les personnages, les lieux et les chapitres. « Ma fiche » se remplit en partie toute seule avec ton carnet."],[".bk-tabs","Carnet ou fiche","Passe de ton carnet à ta fiche de lecture d’un toucher."],[".cparts","Les parties du carnet","Va directement aux personnages, aux lieux, aux chapitres ou aux passages clés."],[".carnet-out","Imprimer","Ton carnet entier, rangé dans l’ordre des chapitres : sur papier, en PDF ou en Word."],[".lus","Tes livres lus","Touche un livre pour retrouver son carnet et sa fiche. Chaque livre fini compte pour tes badges."],["[data-rstart]","Commencer un livre","Un nouveau livre ? Ouvre son carnet de lecture."]],
  parcours:[[".dossier-hero","Ta carte d’élève","Ton grade, et le nombre de semaines tenues pour atteindre le suivant."],[".wkcard","Ta semaine","Les missions faites, en nombre et en pourcentage. À 80 %, la semaine est tenue. Touche la carte pour voir le calcul."],[".grow","Les six grades","De Recrue à Maître. Touche un grade pour savoir ce qu’il demande. Tu ne perds jamais un grade."],[".goals","Ton objectif","Donné par tes professeurs ou tes parents. Coche-le quand tu l’as tenu cette semaine."],[".pc-line","Le reste, à ouvrir","Messages de ton mentor, retours de tes professeurs, sceaux, promotions : touche une ligne pour la lire. « Nouveau » signale ce que tu n’as pas encore ouvert."]],
  conseils:[[".tipfilter","Choisir un thème","« Du jour » propose les conseils du moment : devoirs en semaine, révisions le samedi, organisation le dimanche, lecture en vacances. Les autres boutons montrent tous les conseils d’un thème."],[".tips-list","Les conseils","Tout se lit en faisant défiler. Un professeur ou un livre est cité quand le conseil vient de lui."]],
  parents:[[".weekbar","La semaine","Les flèches ‹ › passent à la semaine d’avant ou d’après. Dessous : la part des missions faites et les épreuves à 7 jours."],[".alerts-card:not(.syncbox)","À vérifier","Ce que le planning n’a pas pu placer ou trouve anormal : à régler avec l’enfant, ou à signaler au professeur. Les enfants ne voient pas ces alertes. Touchez une ligne pour lire le détail, puis « Traitée » : elle passe dans l’historique et ne revient que si son contenu change. « Synchro trop ancienne » s’affiche tout en haut et disparaît seule à la synchro suivante."],[".kidcards","Les enfants aujourd’hui","Ce qui reste à faire et la prochaine épreuve. Touchez une carte pour ouvrir sa journée."],[".ptabs","Quatre onglets","L’espace Parents est rangé en quatre onglets : Semaine, Enfants, Retours et conseils, Actions. Un chiffre signale ce qui attend votre réponse."],[".bilan-cta","Le bilan de la semaine","Le dimanche, faites le point en famille. Le week-end, il remonte juste sous les enfants."],[".ovcard","Avancement de la semaine","Le pourcentage de missions faites, jour par jour et pour chaque enfant."],[".hardcard","Points difficiles","Les missions que les enfants ont notées difficiles, avec un conseil pour vous. Touchez pour déplier."],[".methcard","Méthodes de travail","Comment les enfants ont révisé. Une méthode trop passive est signalée."],["#tour-btn","Revoir la visite","Le bouton Aide (l’ampoule) relance la visite de chaque écran."]],
- "parents-enfants":[[".pend-ideas","Idées à valider","Les idées proposées par les enfants : choisissez une date, puis acceptez ou refusez. « Modifier » permet une contre-proposition : changez le titre, les précisions ou la date, ajoutez un mot si vous voulez, et votre version vaut directement. L’enfant voit son idée et la vôtre."],["h2=Bibliothèque","La bibliothèque","Les livres lus et la lecture en cours de chaque enfant."],["h2=Missions ajoutées","Missions ajoutées à la main","Les missions que vous avez saisies vous-même : touchez une ligne pour l’ouvrir. Modifier ou supprimer change tout de suite la journée de l’enfant. Les passées sont repliées en bas."],[".seals-card","Sceaux et messages du mentor","Touchez une ligne pour corriger ou supprimer un sceau ou un message déjà donné."]],
+ "parents-enfants":[[".mis-par","Missions proposées","Les missions que les enfants veulent ajouter à leur planning. « Tout accepter » valide toute la liste d’un enfant ; « Modifier » change la date ou la consigne avant d’accepter."],[".pend-ideas:not([data-misk])","Idées à valider","Les idées proposées par les enfants : choisissez une date, puis acceptez ou refusez. « Modifier » permet une contre-proposition : changez le titre, les précisions ou la date, ajoutez un mot si vous voulez, et votre version vaut directement. L’enfant voit son idée et la vôtre."],["h2=Bibliothèque","La bibliothèque","Les livres lus et la lecture en cours de chaque enfant."],["h2=Missions ajoutées","Missions ajoutées à la main","Les missions que vous avez saisies vous-même : touchez une ligne pour l’ouvrir. Modifier ou supprimer change tout de suite la journée de l’enfant. Les passées sont repliées en bas."],[".seals-card","Sceaux et messages du mentor","Touchez une ligne pour corriger ou supprimer un sceau ou un message déjà donné."]],
  "parents-retours":[[".notes-card","Retours des professeurs","Les trois plus récents par enfant ; touchez une ligne pour le détail, « Voir les autres » pour la suite."],[".ptips-card","Conseils pour les parents","Un conseil par semaine, et tous les autres dépliables. Les enfants ne les voient pas."],[".tips-card","Conseils de la famille","Ceux que vous avez ajoutés : professeurs, livres de méthode."]],
  "parents-actions":[["[data-fold=missionf]","Ajouter une mission","Une mission à la fois, ou toute une liste collée (onglet « Coller une liste ») : l’aperçu montre aussi les lignes qu’il n’a pas comprises."],[".acts-group[data-g=enc]","Encourager","Message du mentor, sceau de l’effort, défi d’équipe et coup de pouce."],[".acts-group[data-g=tr]","Transmettre","Retour de professeur, conseil et idée de loisir. Touchez une tuile pour l’ouvrir, « ← Retour » pour revenir."]],
  "ori-jour":[[".ori-top","Ton pliage du jour","Chaque mission finie, c’est un pli de plus. Quand tout est fait, le pliage est à toi !"],[".orow","Tes missions","Touche une mission pour l’ouvrir en grand."],[".ock","C’est fait !","Touche le rond quand tu as fini. Si tu t’es trompé, touche encore."],[".ori-team","Le défi de l’équipe","Toute la famille joue ensemble. Fais ta petite part."],[".secnav","Trois boutons","Aujourd’hui, ta semaine et ta collection."]],
@@ -1253,7 +1316,7 @@ function renderForYou(c,m,unread){
  var bits=[],body="";
  if(vc){bits.push(vc.k==="vac"?"Vacances":"Jour férié");body+=vacCard(vc,S.day);}
  if(ev){var dd=dDiff(ev[0],S.day),lab=dd===0?"Épreuve aujourd’hui":dd===1?"Épreuve demain":"Épreuve dans "+dd+" jours";bits.push(dd<=1?"<b>"+lab+"</b>":"Épreuve");body+='<div class="m-ev"><b>'+lab+'</b><span>'+esc(ev[1])+'</span></div>';}
- if(due.length){bits.push("Pour demain ("+due.length+")");body+='<div class="m-due"><b>Pour demain : à rendre</b><ul class="dots">'+due.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul></div>';}
+ if(due.length){bits.push("Pour demain ("+due.length+")");body+='<div class="m-due"><b>À rendre demain</b><ul class="dots">'+due.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul></div>';}
  if(m&&!unread){bits.push("Message");body+=mentorCard(m,true);}
  if(gl.length){bits.push("Objectif");body+=goalHtml(gl[0],true);}
  if(td){bits.push("Conseil");body+=tipDayCard(td,true);}
@@ -1283,6 +1346,9 @@ function renderChild(c,plan){
  if(unread){var op=S.msgOpen===String(sm.id);h+='<section class="m-unread'+(op?" open":"")+'"><div><span class="mt-kick">Message de ton mentor'+(sm.child!=="tous"?" · pour toi":"")+'</span><p>'+esc(sm.text)+'</p></div><button type="button" class="btn sec mini" '+(op?'data-read="'+esc(sm.id)+'">J’ai lu':'data-msgopen="'+esc(sm.id)+'">Lire')+'</button></section>';}
  var nt=nextTask(c.id,S.day);var nk=nt?keyOf(nt):null;
  var all=blocksOf(c.id,S.day);var bl=all.filter(function(b){return !b.over;});var over=all.filter(function(b){return b.over;});
+ /* 0.38.0 : missions pas encore placées par la synchro, juste au-dessus du chemin */
+ var pend=pendingExtras(c.id,S.day),pn=pend.length>1;
+ if(pend.length)h+='<section class="card pending"><h2>'+(pn?"Nouvelles missions ("+pend.length+")":"Nouvelle mission")+'</h2><ul class="dots">'+pend.map(function(e){return '<li>'+esc((e.subject?e.subject+" : ":"")+e.text)+'</li>';}).join("")+'</ul><p class="det">'+(pn?"Elles apparaîtront":"Elle apparaîtra")+' dans ton chemin à la prochaine synchro (7h ou 18h). Tu pourras alors '+(pn?"les":"la")+' cocher.</p></section>';
  h+='<section class="card pathcard"><div class="pc-head"><h2>Le chemin du jour</h2><span>'+p.n+' sur '+p.t+'</span></div>'+(S.diffMissing&&!DEMO?'<p class="msg err">Les notes de difficulté ne sont pas encore enregistrées : un parent doit exécuter le bloc SQL « v0.9.0 » dans Supabase.</p>':'')+askBlock();
  if(full)h+='<div class="boom"><span>JOURNÉE BOUCLÉE</span><small>Une journée de plus pour tenir ta semaine.</small></div>';
  h+='<ol class="path">';
@@ -1292,8 +1358,6 @@ function renderChild(c,plan){
  if(tasks.length&&!lsGet("kizuna-hint-check"))h+='<p class="hint">Touche le <b>rond</b> quand une mission est faite. Touche son <b>nom</b> pour l’ouvrir en grand. <button class="linkbtn" data-act="hint-ok">Compris</button></p>';
  if(left.length>1&&S.day<=TODAY)h+='<button type="button" class="cta sec point-btn" data-point="1">Je fais le point</button>';
  h+='</section>';
- var pend=pendingExtras(c.id,S.day);
- if(pend.length)h+='<section class="card pending"><h2>Ajouté par les parents</h2><p class="det">Ces missions seront placées dans ta journée à la prochaine synchronisation (7h ou 18h).</p><ul class="dots">'+pend.map(function(e){return '<li>'+esc((e.subject?e.subject+" : ":"")+e.text)+'</li>';}).join("")+'</ul></section>';
  h+=renderForYou(c,sm,unread);
  h+=renderEdt(c,S.day);
  h+='</section>'+renderSide(c,plan)+'</div>';
@@ -1333,7 +1397,7 @@ function renderSide(c,plan){
  var ag=activeGoals(c.id);
  if(ag.length)h+=side("Mon objectif",ag.slice(0,2).map(function(n){return goalHtml(n,true);}).join(""));
  var nd=addDays(S.day,1);var due=dueFor(c.id,nd);
- h+=side("Pour demain, "+esc(fmtDate(nd,{weekday:"long",day:"numeric"})),due.length?'<ul class="dots">'+due.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul>':'<p class="none">Rien de noté pour demain.</p>');
+ h+=side("À rendre demain, "+esc(fmtDate(nd,{weekday:"long",day:"numeric"})),due.length?'<ul class="dots">'+due.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul>':'<p class="none">Rien à rendre demain.</p>');
  var ev=evalsFor(c.id).filter(function(e){return e[0]>=S.day;});
  if(ev.length){var e=ev[0],d=dDiff(e[0],S.day);
   h+='<section class="card evalcard"><span class="kicker acc">'+esc(fmtDate(e[0],{weekday:"long",day:"numeric"}))+'</span><h2>'+(d===0?"Épreuve aujourd’hui":d===1?"Épreuve demain":"Épreuve dans "+d+" jours")+'</h2><p>'+esc(e[1])+'</p>'+(ev.length>1?'<a class="more" href="#'+esc(c.id)+'/semaine">'+(ev.length-1)+' autre'+(ev.length>2?"s":"")+' à venir</a>':'')+'</section>';}
@@ -1353,6 +1417,7 @@ function renderWeek(c,plan){
  var evf=ev.filter(function(e){return dDiff(e[0],TODAY)>=0;}),evp=ev.filter(function(e){return dDiff(e[0],TODAY)<0;});
  h+=side("Épreuves à venir",(evf.length?'<ul class="ep-list">'+evf.map(function(e){var d=dDiff(e[0],TODAY);return '<li class="ep'+(d<=1?" hot":"")+'"><span class="ep-cd"><b>'+(d===0?"Auj.":d===1?"J-1":"J-"+d)+'</b><small>'+(d===0?"c’est aujourd’hui":d===1?"demain":"dans "+d+" jours")+'</small></span><span class="ep-t"><b>'+esc(e[1])+'</b><small>'+esc(fmtDate(e[0],{weekday:"long",day:"numeric",month:"long"}))+'</small></span></li>';}).join("")+'</ul>':'<p class="none">Aucune épreuve annoncée.</p>')+(evp.length?'<details class="more-notes"><summary>Passées ('+evp.length+')</summary>'+evp.map(function(e){return '<div class="ev past"><span>'+esc(e[1])+'<small>'+esc(fmtDate(e[0]))+'</small></span><b>passée</b></div>';}).join("")+'</details>':''));
  var ids=ideasFor(c.id).filter(function(x){return !x.date||x.date>=addDays(TODAY,-1);});
+ if(!isPrim(c))h+=misKid(c);
  h+=side("Idées pour toi",(ids.length?ids.map(function(x){var id="idea|"+x.id;var k=(IDEA_KINDS.filter(function(z){return z[0]===x.kind;})[0]||["","Idée"])[1];
    return '<div class="xl">'+picto("Loisir",38)+'<span><small class="loi-t">'+esc(k)+(x.date?' · '+esc(fmtDate(x.date))+(x.time?' '+esc(x.time):''):'')+'</small><b>'+esc(x.title)+'</b>'+(x.detail?'<small>'+esc(x.detail)+'</small>':'')+(x.link?'<a href="'+esc(x.link)+'" rel="noopener" target="_blank">Lien</a>':'')+'</span><input type="checkbox" class="chk" data-id="'+esc(id)+'" aria-label="Fait : '+esc(x.title)+'"'+(S.done[id]?" checked":"")+'></div>';}).join(""):'<p class="none">Pas d’idée pour le moment.</p>')+kidIdeaBlock(c),"ideas-card");
  return h+'</div>';
@@ -1506,7 +1571,7 @@ function renderParents(noFam){
   h+='<div class="kidcards">'+children().map(kidLine).join("")+'</div>';
   if(bkLate())h+='<a class="pline bk-late" href="#parametres/sauvegarde"><span class="al-t">'+(S.lastBk?"Sauvegarde à refaire : plus de 3 mois":"Pensez à faire une sauvegarde")+'</span><span class="chev" aria-hidden="true">›</span></a>';
   var pendN=S.ideas.filter(function(x){return x.status==="proposee"&&!isArch(x.child);}).length;
-  if(pendN)h+='<a class="palert" href="#parents/enfants">'+picto("Loisir",28)+'<span><b>'+pendN+' idée'+(pendN>1?"s":"")+'</b> des enfants attend'+(pendN>1?"ent":"")+' votre réponse</span><span class="chev" aria-hidden="true">›</span></a>';
+  if(pendN)h+='<a class="palert" href="#parents/enfants">'+picto("Loisir",28)+'<span><b>'+pendN+' proposition'+(pendN>1?"s":"")+'</b> des enfants attend'+(pendN>1?"ent":"")+' votre réponse</span><span class="chev" aria-hidden="true">›</span></a>';
   // Le bilan monte sur le premier écran le week-end seulement ; en semaine, il est avec les lignes repliées.
   var wdn=new Date(TODAY+"T12:00:00").getDay(),wkend=wdn===0||wdn===6;
   var bilan='<a class="pline bilan-cta'+(wkend?" hot":"")+'" href="#parents/bilan"><span class="al-t">'+(wdn===0?"C’est dimanche : bilan de la semaine":wdn===6?"Demain, le bilan de la semaine":"Bilan de la semaine")+'</span><span class="chev" aria-hidden="true">›</span></a>';
@@ -1535,7 +1600,8 @@ function renderParents(noFam){
  }
  h+='<div class="cols">';
  if(!noFam&&tab==="enfants"){
-  var pendI=S.ideas.filter(function(x){return x.status==="proposee"&&!isArch(x.child);});
+  h+=misParents();
+  var pendI=S.ideas.filter(function(x){return x.status==="proposee"&&!isMis(x)&&!isArch(x.child);});
   h+='<section class="card"><div class="ftitle">'+picto("Loisir",36)+'<h2>Idées proposées</h2></div>'+(pendI.length?'<div class="pend-ideas"><p class="ki-title">À valider ('+pendI.length+')</p>'+pendI.map(function(x){var c=child(x.proposed_by||x.child);var k=(IDEA_KINDS.filter(function(z){return z[0]===x.kind;})[0]||["","Idée"])[1];
    return '<div class="pi-row"><span><b>'+esc(x.title)+'</b><small>Proposée par '+esc(c?c.name:"un enfant")+' · '+esc(k)+(x.detail?' · '+esc(x.detail):'')+(x.date?' · souhaitée le '+esc(fmtDate(x.date)):'')+'</small></span>'+(String(S.ideaEdit)===String(x.id)?ideaCpForm(x,c):'<div class="pi-act"><label class="pi-date">Date<input type="date" data-idate="'+esc(x.id)+'" value="'+esc(x.date||"")+'"></label><button class="btn mini coral" data-ideaok="'+esc(x.id)+'">Accepter</button><button class="btn sec mini" data-ideaedit="'+esc(x.id)+'">Modifier</button><button class="btn sec mini" data-ideano="'+esc(x.id)+'">Refuser</button></div>')+'</div>';}).join("")+'</div>':'')+(S.ideas.filter(ideaVue).length?firstN(S.ideas.filter(ideaVue),3,"ido",function(x){var c=child(x.child);return openLine("i"+x.id,'<b>'+esc(c?c.name:"Tous")+'</b> · '+esc(x.title),'<p>'+esc(x.title)+(x.detail?' : '+esc(x.detail):'')+'</p><small>'+(x.date?esc(fmtDate(x.date,{weekday:"long",day:"numeric",month:"long"})):'Sans date')+(S.done["idea|"+x.id]?' · fait':'')+(x.original?' · <em class="xtag cp">contre-proposition</em>':'')+'</small>',"",'<button class="linkbtn del" data-delidea="'+esc(x.id)+'">Supprimer cette idée</button>');}):'<p class="none">Aucune idée pour le moment.</p>')+'</section>';
   h+='<section class="card"><div class="ftitle">'+picto("Lecture",44)+'<h2>Bibliothèque des enfants</h2></div>'+children().map(function(c){var bk=booksFor(c.id);var sum='<b>'+esc(c.name)+'</b><small>'+bk.length+' livre'+(bk.length>1?"s":"")+' · '+fmtN(pagesOf(bk))+' pages</small>';
@@ -2116,8 +2182,8 @@ function bulkBad(){var b=(S.bulk.items&&S.bulk.items.bad)||[];if(!b.length)retur
  return '<div class="bulk-bad" role="status"><b>'+(b.length>1?b.length+" lignes non comprises":"Ligne non comprise")+'</b> (pas enregistrée'+(b.length>1?"s":"")+')<ul>'+b.map(function(x){return '<li>« '+esc(x.l)+' » : '+esc(x.why)+'</li>';}).join("")+'</ul></div>';}
 // mots d'une matière, sans compter les initiales (« M. X. ») ni les tirets : « M. X. - Français » = 1 mot
 function subjWords(s){return s.trim().split(/\s+/).filter(function(w){return !/^([A-ZÀ-Ý]\.)+$/.test(w)&&!/^[\-–—]$/.test(w);}).length;}
-function parseBulk(text,defChild,defSubj){
- var kids=children(),items=[],bad=[],cur=defChild?[defChild]:[],due=null,subj=null,subjIndent=-1;items.bad=bad;
+function parseBulk(text,defChild,defSubj,only){
+ var kids=only?[child(only)]:children(),items=[],bad=[],cur=defChild?[defChild]:[],due=null,subj=null,subjIndent=-1;items.bad=bad;
  text.split(/\r?\n/).forEach(function(raw){
   if(!raw.trim())return;
   var indent=raw.match(/^\s*/)[0].replace(/\t/g,"    ").length;
@@ -2207,6 +2273,18 @@ function bindForms(){
   sb.from("ideas").update(all).eq("id",iid).then(function(r){if(!r.error){aft(true);return;}
    if(/original|mentor_note|column|PGRST204/i.test(r.error.message+" "+(r.error.code||""))){S.ideasCpMissing=true;sb.from("ideas").update(upd).eq("id",iid).then(function(r2){if(r2.error)flash("global","Erreur : "+r2.error.message,true);else aft(false);});}
    else flash("global","Erreur : "+r.error.message,true);});});
+ if((f=document.getElementById("misf")))f.addEventListener("submit",function(e){e.preventDefault();var cid=e.currentTarget.getAttribute("data-child"),tx=val("mi-text").trim();if(!tx)return;
+  if(val("mi-date")<TODAY){flash("mis","Ce jour est déjà passé : choisis une autre date.",true);return;}
+  misSend(cid,[{kind:val("mi-kind"),due:val("mi-date"),subject:val("mi-subj").trim(),text:tx}],"misf:"+cid);});
+ if((f=document.getElementById("misl"))){var mt=document.getElementById("ml-text");S.mis.text=mt.value;mt.addEventListener("input",function(){S.mis.text=mt.value;});
+  f.addEventListener("submit",function(e){e.preventDefault();var cid=e.currentTarget.getAttribute("data-child"),l=parseBulk(mt.value,cid,"",cid),M=S.mis;M.text=mt.value;M.bad=l.bad.map(function(b){return {l:b.l,why:"pas de date. Commence la ligne par une date (ex. « lundi 04/01 »)."};});
+   M.items=l.filter(function(it){if(it.due>=TODAY)return true;M.bad.push({l:(it.subject?it.subject+" : ":"")+it.text,why:"le "+fmtDate(it.due)+" est déjà passé."});return false;});
+   render();var p=document.getElementById("mis");if(p)p.scrollIntoView({block:"start"});});}
+ document.querySelectorAll("[data-misform]").forEach(function(fm){fm.addEventListener("submit",function(e){e.preventDefault();var id=fm.getAttribute("data-misform"),x=S.ideas.filter(function(z){return String(z.id)===id;})[0];if(!x)return;var g=function(n){return (fm.elements[n].value||"").trim();};
+  if(!g("title")||!g("date"))return;if(g("date")<TODAY){flash("misp","Ce jour est déjà passé : choisissez une autre date.",true);return;}
+  var u={title:g("title"),detail:g("detail")||null,date:g("date"),kind:"mission-"+g("kind")},note=g("note");
+  if(u.title!==x.title||u.detail!==(x.detail||null)||u.date!==x.date||u.kind!==x.kind)u.original={title:x.title,detail:x.detail,date:x.date};
+  if(note)u.mentor_note=note;misAccept([id],u);});});
  if((f=document.getElementById("kidideaf")))f.addEventListener("submit",function(e){
   e.preventDefault();var cid=e.currentTarget.getAttribute("data-child");
   var row={child:cid,proposed_by:cid,status:"proposee",kind:val("ki-kind"),title:val("ki-title"),detail:val("ki-detail")||null,date:val("ki-date")||null};
@@ -2301,7 +2379,7 @@ function pickWeek(idx){var p=S.plans[idx];if(!p)return;var has=p.data.days.some(
 root.addEventListener("click",function(e){
  if(S.kdHold){e.preventDefault();return;}
  var hc=e.target.closest&&e.target.closest(".home-card");if(hc&&S.plans){S.day=defaultDay();saveDay(S.day);}
- var t=e.target.closest("[data-ori],[data-kd],[data-mtab],[data-brdel],[data-rgo],[data-rback],[data-rjump],[data-cpart],[data-radd],[data-carnetword],[data-rstart],[data-rdel],[data-rdrop],[data-rfinish],[data-tipf],[data-grade],[data-th],[data-zone],[data-sundo],[data-imp],[data-edittip],[data-deltip],[data-note2tip],[data-mopen],[data-mtog],[data-mmin],[data-msave],[data-mskip],[data-ideaok],[data-ideano],[data-ideaedit],[data-ideaeditno],[data-alertok],[data-alertundo],[data-editnote],[data-delnote],[data-editstamp],[data-delstamp],[data-wmode],[data-boost],[data-unboost],[data-editteam],[data-delteam],[data-editmsg],[data-delmsg],[data-rate],[data-rateopen],[data-point],[data-ptclose],[data-ptok],[data-wstep],[data-undo],[data-read],[data-msgopen],[data-askpick],[data-focus],[data-fclose],[data-fdone],[data-fundo],[data-fnext],[data-cancel],[data-uncancel],[data-delbook],[data-view],[data-day],[data-id],[data-go],[data-week],[data-act],[data-delidea],[data-editx],[data-delx],[data-xfilter]");if(!t)return;
+ var t=e.target.closest("[data-mistab],[data-misok],[data-misall],[data-misedit],[data-misno],[data-misdel],[data-ori],[data-kd],[data-mtab],[data-brdel],[data-rgo],[data-rback],[data-rjump],[data-cpart],[data-radd],[data-carnetword],[data-rstart],[data-rdel],[data-rdrop],[data-rfinish],[data-tipf],[data-grade],[data-th],[data-zone],[data-sundo],[data-imp],[data-edittip],[data-deltip],[data-note2tip],[data-mopen],[data-mtog],[data-mmin],[data-msave],[data-mskip],[data-ideaok],[data-ideano],[data-ideaedit],[data-ideaeditno],[data-alertok],[data-alertundo],[data-editnote],[data-delnote],[data-editstamp],[data-delstamp],[data-wmode],[data-boost],[data-unboost],[data-editteam],[data-delteam],[data-editmsg],[data-delmsg],[data-rate],[data-rateopen],[data-point],[data-ptclose],[data-ptok],[data-wstep],[data-undo],[data-read],[data-msgopen],[data-askpick],[data-focus],[data-fclose],[data-fdone],[data-fundo],[data-fnext],[data-cancel],[data-uncancel],[data-delbook],[data-view],[data-day],[data-id],[data-go],[data-week],[data-act],[data-delidea],[data-editx],[data-delx],[data-xfilter]");if(!t)return;
  if(t&&t.hasAttribute("data-mtab")){S.mTab=t.getAttribute("data-mtab");render();var mb=document.querySelector('[data-mtab="'+S.mTab+'"]');if(mb)mb.focus();return;}
  if(t.hasAttribute("data-ori")){oriClick(t);return;}
  if(t&&t.hasAttribute("data-kd")){kdClick(t);return;}
@@ -2397,6 +2475,17 @@ root.addEventListener("click",function(e){
  if(t.getAttribute("data-act")==="lock-now"){relock();location.hash="#accueil";return;}
  if(t.getAttribute("data-act")==="lock-off"){askDel({t:"Retirer le code parent ?",x:"L’espace Parents et les Paramètres seront ouverts à tous.",yes:"Oui, retirer"},t,function(){saveLock(null,function(){relock();flash("lock","Code retiré : l’espace Parents est de nouveau ouvert à tous.");});});return;}
  if(t.getAttribute("data-act")==="install"){var ev=S.installEvt;if(ev){ev.prompt();ev.userChoice.then(function(){S.installEvt=null;render();});}return;}
+ if(t.getAttribute("data-act")==="mis-open"){S.mis={open:true,tab:"one"};render();reFocus("#mi-kind");return;}
+ if(t.getAttribute("data-act")==="mis-close"){brDel("misf:"+curView());brDel("misl:"+curView());S.mis=null;render();return;}
+ if(t.getAttribute("data-act")==="mis-send"){if(S.mis)misSend(curView(),S.mis.items||[],"misl:"+curView());return;}
+ if(t.hasAttribute("data-mistab")){S.mis.tab=t.getAttribute("data-mistab");render();reFocus('[data-mistab="'+S.mis.tab+'"]');return;}
+ if(t.hasAttribute("data-misok")){misAccept([t.getAttribute("data-misok")]);return;}
+ if(t.hasAttribute("data-misall")){var ma=t.getAttribute("data-misall"),ml=misPend().filter(function(x){return x.child===ma&&x.date>=TODAY;}).map(function(x){return String(x.id);});if(ml.length)misAccept(ml);else flash("misp","Tous les jours sont passés : touchez « Modifier » pour choisir une date.",true);return;}
+ if(t.hasAttribute("data-misedit")){if(S.misEdit)brDel("m:"+S.misEdit);S.misEdit=t.getAttribute("data-misedit")||null;render();return;}
+ if(t.hasAttribute("data-misno")||t.hasAttribute("data-misdel")){var mno=t.hasAttribute("data-misno"),mid=t.getAttribute(mno?"data-misno":"data-misdel"),mx=S.ideas.filter(function(x){return String(x.id)===mid;})[0];if(!mx)return;
+  if(!mno){askDel({t:"Retirer cette mission ?",w:mx.title,x:"Tes parents ne la verront plus.",yes:"Oui, retirer"},t,function(){var af=function(){S.ideas=S.ideas.filter(function(x){return String(x.id)!==mid;});render();};if(DEMO)af();else delRow("ideas",mid,af);});return;}
+  var an=function(){S.ideas=S.ideas.map(function(x){if(String(x.id)===mid)x.status="non";return x;});flash("misp","Mission refusée : elle n’entre pas dans le planning.");};
+  if(DEMO)an();else sb.from("ideas").update({status:"non"}).eq("id",mid).eq("status","proposee").then(function(r){if(r.error)flash("misp","Erreur : "+(netErr(r.error.message)?"pas de réseau, réessayez dans un moment.":r.error.message),true);else an();},function(){flash("misp","Pas de réseau : réessayez dans un moment.",true);});return;}
  if(t.getAttribute("data-act")==="kidea-open"){S.ideaOpen=true;render();var kt=document.getElementById("ki-title");if(kt)kt.focus();return;}
  if(t.getAttribute("data-act")==="kidea-close"){brDel("kidideaf:"+curView());S.ideaOpen=false;render();return;}
  if(t.getAttribute("data-act")==="tip-cancel"){brDel("tipf:"+(S.editTip||(S.tipDraft?"r":"")));S.editTip=null;S.tipDraft=null;S.open=S.open||{};S.open.tipf=false;render();return;}
@@ -2436,7 +2525,7 @@ root.addEventListener("keydown",function(e){
  if(e.key==="Tab"&&(S.focus||S.point)){var dlg=document.querySelector(".focus");if(dlg){var fs=[].slice.call(dlg.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter(function(x){return !x.disabled&&x.offsetParent!==null;});
   if(fs.length){var f0=fs[0],fl=fs[fs.length-1];if(!dlg.contains(document.activeElement)){e.preventDefault();f0.focus();return;}if(e.shiftKey&&document.activeElement===f0){e.preventDefault();fl.focus();return;}if(!e.shiftKey&&document.activeElement===fl){e.preventDefault();f0.focus();return;}}}}
  if(e.key==="Escape"&&S.focus){var fk=S.focus;S.focus=null;render();var back=document.querySelector('[data-focus="'+(fk||"").replace(/"/g,'\\"')+'"]');if(back)back.focus();return;}if(e.key==="Escape"&&S.bookOpen&&e.target.closest&&e.target.closest("#bookf")){S.bookOpen=false;render();var ob=document.querySelector('[data-act="book-open"]');if(ob)ob.focus();}});
-window.addEventListener("hashchange",function(){S.pmenu=false;if(S.sstKeep)S.sstKeep=false;else{S.sst=null;S.sUndo=null;}S.kdErr=null;S.imp=null;S.gSel=null;S.tipFilter="jour";if(RHIST.length&&RHIST[RHIST.length-1]===location.hash)RHIST.pop();rFlush();S.confBack=null;closeDel();S.rstartOpen=false;S.ideaOpen=false;var hv=(location.hash||"").replace("#","").split("/")[0];if(hv&&hv!=="parametres"&&hv!=="conseils")lsSet("kizuna-view",hv);S.bookOpen=false;S.focus=null;S.point=null;S.ask=null;S.askFocus=null;S.methFocus=null;S.oriP=null;if(S.undoKeep)S.undoKeep=false;else hideUndo();render();var ar=S.afterRender&&document.getElementById(S.afterRender);S.afterRender=null;if(ar)(ar.closest("details")||ar).scrollIntoView({block:"start"});else window.scrollTo(0,0);});
+window.addEventListener("hashchange",function(){S.pmenu=false;if(S.sstKeep)S.sstKeep=false;else{S.sst=null;S.sUndo=null;}S.kdErr=null;S.imp=null;S.gSel=null;S.tipFilter="jour";if(RHIST.length&&RHIST[RHIST.length-1]===location.hash)RHIST.pop();rFlush();S.confBack=null;closeDel();S.rstartOpen=false;S.ideaOpen=false;S.mis=null;S.misEdit=null;var hv=(location.hash||"").replace("#","").split("/")[0];if(hv&&hv!=="parametres"&&hv!=="conseils")lsSet("kizuna-view",hv);S.bookOpen=false;S.focus=null;S.point=null;S.ask=null;S.askFocus=null;S.methFocus=null;S.oriP=null;if(S.undoKeep)S.undoKeep=false;else hideUndo();render();var ar=S.afterRender&&document.getElementById(S.afterRender);S.afterRender=null;if(ar)(ar.closest("details")||ar).scrollIntoView({block:"start"});else window.scrollTo(0,0);});
 document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute("data-more")){S.open=S.open||{};S.open[d.getAttribute("data-more")]=d.open;if(d.open)pcSeen(d.getAttribute("data-more"));}},true);
 
 /* ------------------------------------------------------------ démarrage */
