@@ -5,7 +5,7 @@
 Un planning du soir pour les enfants (collège, lycée), qui se remplit tout seul à partir des devoirs de l'ENT
 (EcoleDirecte), que chaque enfant coche sur son téléphone, et que les parents suivent en direct.
 
-- **Site** : https://radouane-git.github.io/Academie-KIZUNA/ (installable comme une appli) — démo : ajouter `?demo`.
+- **Site** : https://radouane-git.github.io/Academie-KOTSU/ (installable comme une appli) — démo : ajouter `?demo`.
 - **Données** : Supabase. **Aucune donnée personnelle ni aucun secret dans ce dépôt public.**
 - **Synchronisation** : sur le PC Windows de la maison, à 7h et 18h.
 
@@ -47,7 +47,7 @@ coucher) se modifient ensuite dans **Paramètres** → **Réglages (avancé)**.
 L'ENT bloque les connexions venant des serveurs : la synchro tourne donc sur le PC familial.
 Dans **PowerShell** :
 ```powershell
-irm https://raw.githubusercontent.com/Radouane-git/Academie-KIZUNA/main/windows/installer.ps1 | iex
+irm https://raw.githubusercontent.com/Radouane-git/Academie-KOTSU/main/windows/installer.ps1 | iex
 ```
 Répondre aux questions (identifiants ENT, clé Secret Supabase ; rien ne s'affiche quand on tape un mot de passe).
 L'installateur installe Python si besoin, chiffre les identifiants (Windows), crée la tâche planifiée
