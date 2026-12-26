@@ -336,9 +336,9 @@ var DEFAULT_THEMES=["Lagon","Sakura","Améthyste","Émeraude","Brasier","Éclair
 function themeName(c){if(isOri(c))return ORI_PAP[oriPaper(c)][4];if(!c)return (S.fam&&S.fam.parents_theme)||"Graphite";var i=allKids().indexOf(c);return (c.theme&&THEMES[c.theme])?c.theme:DEFAULT_THEMES[i%DEFAULT_THEMES.length];}
 function theme(c){return THEMES[themeName(c)];}
 var SH="clip-path:polygon(50% 0,100% 14%,100% 58%,50% 100%,0 58%,0 14%)";
-/* Logo : carré Lagon à rayons, bord corail, コツ blanc (choix du 26/12). */
-function logo(size){size=size||44;var k=function(x){return Math.round(size*x*10)/10;};
- return '<span class="logo" aria-hidden="true" style="width:'+size+'px;height:'+size+'px;border-radius:'+k(.235)+'px;border-width:'+Math.max(2.5,k(.07))+'px"><span style="font-size:'+k(size>44?.33:.37)+'px">コツ</span></span>';}
+/* Logo (choix du 26/12) : carré corail, cadre blanc, コツ blanc à ombre Lagon nette. En petit (44 px et moins), sans le cadre. */
+function logo(size){size=size||44;var g=size>44,k=function(x){return Math.round(size*x*10)/10;},o=k(g?.018:.03);
+ return '<span class="logo" aria-hidden="true" style="width:'+size+'px;height:'+size+'px;border-radius:'+k(.235)+'px"><span style="font-size:'+k(g?.27:.4)+'px;text-shadow:'+o+'px '+o+'px 0 #0E5E6F'+(g?';width:'+k(.695)+'px;height:'+k(.695)+'px;border:'+Math.max(2,k(.043))+'px solid #fff;border-radius:'+k(.14)+'px':'')+'">コツ</span></span>';}
 function stampHtml(size,kj){size=size||52;return '<span class="stamp" style="width:'+size+'px;height:'+size+'px"><span style="font-size:'+Math.round(size*.48)+'px">'+(kj||"絆")+'</span></span>';}
 var PICTO_OF={dev:"Devoir",rev:"Réviser",lec:"Lecture",app:"Apprendre",rel:"Relire",org:"Sac",cor:"Corvée",ran:"Rangement",repas:"Repas",dodo:"Coucher",loi:"Loisir"};
 function pictoName(b){
