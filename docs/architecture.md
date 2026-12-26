@@ -45,8 +45,11 @@ Principes :
 - Bibliothèque : `supabase-js` (UMD depuis jsDelivr). Aucun outil de build.
 - Connexion (0.37) : l'identifiant tapé devient l'adresse du compte (`identifiant@FAMILY_DOMAIN`, voir `famMail`) ; `signInWithPassword` ;
   session gardée dans le navigateur. Création de compte : `signUp` avec le code d'invitation, vérifié par la base.
-- Stockage de l'appareil (0.37) : `kizuna-chez` = la famille à qui appartiennent la copie hors ligne, les coches en attente, les
+- Stockage de l'appareil (0.37) : `kotsu-chez` = la famille à qui appartiennent la copie hors ligne, les coches en attente, les
   brouillons… Une autre famille se connecte : `famOwn()` met ces clés de côté (`@<famille>|<clé>`) et ressort les siennes.
+- **Renommage (0.39)** : au premier lancement, `renomme()` recopie les anciennes clés `kizuna-…` de l'appareil sous `kotsu-…`, les relit, puis
+  les efface (coches en attente réunies ; en préversion, simple copie). Les sauvegardes `kizuna-sauvegarde-*.json` se remettent toujours.
+  `sw.js` renvoie une appli installée à l'ancienne adresse vers la nouvelle quand l'ancienne n'existe plus.
 - Démo : `?demo&connexion` montre la connexion, puis une famille vide, sans aucune base.
 - Temps réel : abonnement aux changements de la table `checks` ; relecture toutes les 60 s et au retour sur l'onglet.
   Seuls les ajouts et modifications sont diffusés (0.37) : Supabase n'applique pas la RLS aux effacements, qui iraient à toutes les familles.
@@ -55,12 +58,12 @@ Principes :
 
 - **Hors ligne (0.17)** : `site/sw.js` (service worker) garde une copie des pages, scripts, icônes, de la bibliothèque
   Supabase et des polices ; réseau d'abord pour le site (les mises à jour passent toujours), jamais pour les données.
-  L'appli enregistre une copie des données après chaque chargement (`localStorage`, clé `kizuna-snap`) et l'utilise
-  si Supabase est injoignable ; les coches hors ligne vont dans `kizuna-queue`, envoyées à l'événement `online`.
-  Depuis la 0.33.0 : saisie du carnet et de la fiche pas encore envoyée dans `kizuna-lecture-<id>` (avec la dernière version
+  L'appli enregistre une copie des données après chaque chargement (`localStorage`, clé `kotsu-snap`) et l'utilise
+  si Supabase est injoignable ; les coches hors ligne vont dans `kotsu-queue`, envoyées à l'événement `online`.
+  Depuis la 0.33.0 : saisie du carnet et de la fiche pas encore envoyée dans `kotsu-lecture-<id>` (avec la dernière version
   connue de la base, pour réunir les deux ; chaque note du carnet porte un repère `k`), et brouillons des formulaires dans
-  `kizuna-brouillons` (14 jours, effacés à la déconnexion).
-- **Sauvegarde (0.17)** : fichier `kizuna-sauvegarde-<date>.json` = `{format, version, at, settings, plans, checks,
+  `kotsu-brouillons` (14 jours, effacés à la déconnexion).
+- **Sauvegarde (0.17)** : fichier `kotsu-sauvegarde-<date>.json` = `{format, version, at, settings, plans, checks,
   tables:{checks, extras, ideas, stamps, sensei_messages, books, cancellations, teacher_notes, tips}}` ; l'import
   accepte ce format et l'ancien format d'historique.
 
@@ -197,7 +200,7 @@ Primaire : `min` (durée en minutes) sur les missions. Marqueurs : `x` (mission 
   les ajouts à la main aussi).
 - La synchro dépend du PC de la maison (allumé au moins une fois par jour ; la tâche est rattrapée au démarrage).
 - Supabase gratuit met en pause un projet inactif 7 jours : la synchro quotidienne l'en empêche.
-- Hors ligne (0.17) : lecture des données de la dernière ouverture (copie `kizuna-snap` dans le navigateur) et coches mises en file (`kizuna-queue`) ; les formulaires demandent le réseau.
+- Hors ligne (0.17) : lecture des données de la dernière ouverture (copie `kotsu-snap` dans le navigateur) et coches mises en file (`kotsu-queue`) ; les formulaires demandent le réseau.
 - Bibliothèque Supabase (0.27.1) : chargée depuis jsDelivr avec une empreinte `integrity` (SHA-384) et
   `crossorigin="anonymous"`. Changer de version de Supabase = recalculer l'empreinte
   (`curl -s <adresse> | openssl dgst -sha384 -binary | openssl base64 -A`), sinon le script est refusé et l'appli

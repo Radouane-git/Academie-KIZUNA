@@ -11,9 +11,9 @@ try {
     $cfg = Get-Content (Join-Path $Dir "config.json") -Raw | ConvertFrom-Json
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $zip = Join-Path $Dir "code.zip"
-    # Nom du depot : nouveau nom d'abord, ancien nom en secours (renommage Academie-KIZUNA).
+    # Nom du depot : nouveau nom d'abord, anciens noms en secours (GitHub renvoie aussi l'ancien vers le nouveau).
     $ok = $false
-    foreach ($repo in @("Academie-KIZUNA", "Kidz-Homeworks")) {
+    foreach ($repo in @("Academie-KOTSU", "Academie-KIZUNA", "Kidz-Homeworks")) {
         try {
             Invoke-WebRequest "https://github.com/Radouane-git/$repo/archive/refs/heads/main.zip" -OutFile $zip -UseBasicParsing
             $ok = $true; break

@@ -1,4 +1,4 @@
-# DESIGN.md — Académie Kizuna
+# DESIGN.md — Académie KOTSU
 
 La charte de l'appli en un seul fichier, lisible par une personne comme par une IA. Elle résume `docs/charte-graphique.md`
 (la référence détaillée : logo, sceaux, grades) et fixe les règles de mise en page. Les variables correspondantes sont

@@ -1,6 +1,6 @@
 {
-  "name": "Académie Kizuna",
-  "short_name": "Kizuna",
+  "name": "Académie KOTSU",
+  "short_name": "KOTSU",
   "description": "Devoirs, missions et organisation",
   "lang": "fr",
   "start_url": "./",
@@ -10,9 +10,9 @@
   "background_color": "#F6F8F8",
   "theme_color": "#0E5E6F",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "icons/kotsu-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/kotsu-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/kotsu-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/kotsu-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }

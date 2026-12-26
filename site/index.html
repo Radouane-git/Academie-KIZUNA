@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <meta name="theme-color" content="#0E5E6F">
-<meta name="application-name" content="Académie Kizuna">
+<meta name="application-name" content="Académie KOTSU">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/kotsu-32.png">
+<link rel="apple-touch-icon" href="icons/kotsu-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kizuna">
+<meta name="apple-mobile-web-app-title" content="KOTSU">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Académie Kizuna</title>
+<title>Académie KOTSU</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=Dela+Gothic+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;800;900&family=Dela+Gothic+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-/* Académie Kizuna : carte d'élève, missions par rang, pictos autocollants. Couleur du profil dans --child / --acc. */
+/* Académie KOTSU : carte d'élève, missions par rang, pictos autocollants. Couleur du profil dans --child / --acc. */
 :root{
   --paper:#F3F6F5; --card:#FFFFFF; --ink:#0D3B45; --muted:#4F6B70; --line:#D5E2E0; --soft:#E9F0EF;
   --child:#0E5E6F; --acc:#FF6B4A; --ctxt:#FFFFFF;
@@ -47,8 +47,8 @@ a{color:var(--childfg,var(--child))}
 .wrap{max-width:1240px;margin:0 auto;padding:16px 20px 64px}
 
 /* logo, tampon, pictos, rangs */
-.logo{border-radius:50%;background-color:#0E5E6F;background-image:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.16) 0deg 5deg,transparent 5deg 13deg);border:3px solid #FF6B4A;display:inline-flex;align-items:center;justify-content:center;flex:none}
-.logo span{font-family:var(--kanji);color:#fff;line-height:1}
+.logo{background:#FF6B4A;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.logo span{font-family:var(--kanji);color:#fff;line-height:1;letter-spacing:-.04em;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 .stamp{border-radius:12px;background:var(--stamp);transform:rotate(-8deg);box-shadow:inset 0 0 0 4px var(--stamp),inset 0 0 0 6px #fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .stamp span{font-family:var(--kanji);color:#fff;line-height:1}
 .pic{border-radius:12px;background:#fff;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;flex:none}
@@ -60,8 +60,8 @@ a{color:var(--childfg,var(--child))}
 .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:16px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-right:auto}
 .wordmark{display:flex;flex-direction:column;line-height:1}
-.wordmark span{font-family:var(--display);font-weight:500;font-size:.62rem;letter-spacing:.32em}
-.wordmark b{font-family:var(--display);font-weight:900;font-size:1.25rem;letter-spacing:.04em}
+.wordmark span{font-family:var(--display);font-weight:600;font-size:.62rem;letter-spacing:.32em;color:#B83E25}
+.wordmark b{font-family:var(--kanji);font-weight:400;font-synthesis:none;font-size:1.5rem;color:#0D3B45}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
 .tab{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;min-height:44px}
 .tab .dot{width:10px;height:10px;border-radius:50%;background:var(--tc)}
@@ -236,8 +236,8 @@ a{color:var(--childfg,var(--child))}
 .login-card label{width:100%;text-align:left}
 .login-card .btn{width:100%}
 .brand-big{display:flex;flex-direction:column;line-height:1;margin-top:14px}
-.brand-big span{font-family:var(--display);font-weight:500;font-size:.8rem;letter-spacing:.34em}
-.brand-big b{font-family:var(--display);font-weight:900;font-size:2rem}
+.brand-big span{font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.34em;margin-right:-.34em;color:#B83E25}
+.brand-big b{font-family:var(--kanji);font-weight:400;font-synthesis:none;font-size:2.6rem;color:#0D3B45}
 .tagline{color:var(--muted)}
 .login-new{margin:4px 0 0;color:var(--muted)}.login-new .linkbtn{min-height:44px}
 .login-h{font-family:var(--display);font-size:1.25rem;margin:12px 0 4px}
@@ -1409,6 +1409,6 @@ button.ocell{cursor:pointer}
 <script src="config.js?v=0.37.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js?sri=1" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="origami.js?v=0.36.0"></script>
-<script src="app.js?v=0.38.0"></script>
+<script src="app.js?v=0.39.0"></script>
 </body>
 </html>

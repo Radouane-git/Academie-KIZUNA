@@ -11,7 +11,7 @@ RACINE = U.split("?")[0]
 R = []
 def ok(n, c, i=""): R.append(("OK " if c else "ÉCHEC ") + n + ("" if c or i == "" else " — " + str(i)))
 KEYS = ["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres","enfants"]
-INIT = "for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');" % json.dumps(KEYS)
+INIT = "for (const k of %s) localStorage.setItem('kotsu-tour-'+k,'1');" % json.dumps(KEYS)
 J = lambda n: date.today() + timedelta(days=n)
 LISTE = f"{J(2):%d/%m/%Y} ; Droit : Fiche du chapitre 1 (90 min)\n{J(3):%d/%m/%Y} ; Maths : Exercices 1 et 2\n{J(-5):%d/%m/%Y} ; Maths : Jour passé\nligne sans date"
 

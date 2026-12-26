@@ -5,6 +5,16 @@ Numérotation : `MAJEUR.MINEUR.CORRECTIF` (ex. 0.2.1).
 - **mineur** (0.**2**.0) : une nouveauté (un réglage, un écran, une règle de planning) ;
 - **majeur** (**1**.0.0) : la version jugée stable après plusieurs semaines d'usage réel.
 
+## [0.39.0] – 2026-12-26
+
+**L'Académie Kizuna devient l'Académie KOTSU.** Aucun bloc SQL.
+- Nouveau nom et nouveau logo (コツ sur carré corail, avec une ombre bleu Lagon) partout : bandeau, accueil, connexion, onglet du navigateur, icône de l'appli installée.
+  Le sceau 絆, le défi d'équipe et la « Promotion Kizuna » restent.
+- Rien à refaire sur l'appareil : code parent, visites déjà vues, brouillons, copie hors ligne et coches en attente sont repris sous le nouveau
+  nom. Une ancienne sauvegarde se remet toujours ; les nouvelles s'appellent `kotsu-sauvegarde-<date>.json`.
+- Préparation de la nouvelle adresse : une appli installée à l'ancienne adresse sera envoyée vers la nouvelle. La synchro du PC suit toute seule.
+- Nouveau test : `tests/recette_renommage.py`.
+
 ## [0.38.0] – 2026-12-24
 
 **Un enfant peut proposer une mission, un parent valide.** Aucun bloc SQL.

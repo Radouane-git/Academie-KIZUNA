@@ -12,7 +12,7 @@ async def run():
   b=await p.chromium.launch(executable_path=CHROME,args=["--no-sandbox"])
   for W,H,tag in [(390,844,"tel"),(1366,900,"pc")]:
    ctx=await b.new_context(viewport={"width":W,"height":H},accept_downloads=True)
-   await ctx.add_init_script("if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');localStorage.clear();for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');}"%json.dumps(KEYS))
+   await ctx.add_init_script("if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');localStorage.clear();for (const k of %s) localStorage.setItem('kotsu-tour-'+k,'1');}"%json.dumps(KEYS))
    pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
    await pg.goto(U+"#ines/livres"); await pg.wait_for_timeout(1500)
    btn=pg.locator("[data-rgo$='/r1/carnet']")

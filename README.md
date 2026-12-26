@@ -1,4 +1,4 @@
-# Académie Kizuna
+# Académie KOTSU
 
 *Devoirs, missions et organisation.*
 

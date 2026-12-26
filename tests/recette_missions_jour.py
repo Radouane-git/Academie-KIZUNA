@@ -24,7 +24,7 @@ async def main():
         b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
         for w, h in ((390, 844), (1366, 900)):
             c = await b.new_context(viewport={"width": w, "height": h}); n = f"[{w}] "
-            await c.add_init_script("for(const k of %s)localStorage.setItem('kizuna-tour-'+k,'1');" % json.dumps(KEYS)); await c.add_init_script(FAKE)
+            await c.add_init_script("for(const k of %s)localStorage.setItem('kotsu-tour-'+k,'1');" % json.dumps(KEYS)); await c.add_init_script(FAKE)
             await c.route("**/supabase*", lambda r: r.abort())
             pg = await c.new_page(); er = []; pg.on("pageerror", lambda e: er.append(str(e)))
             for d, dans, hors in ((1, ["alpha", "delta", "gamma", "toute neuve"], ["beta"]), (2, ["beta"], ["alpha", "toute neuve"])):

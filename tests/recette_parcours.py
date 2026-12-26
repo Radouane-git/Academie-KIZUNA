@@ -4,8 +4,8 @@ from navigateur import CHROME
 KEYS=["accueil","jour","semaine","edt","livres","parcours","equipe","parents","parents-enfants","parents-retours","parents-actions","bilan","conseils","parametres","enfants"]
 # Missions ajoutées de la démo datées par rapport au jour du test (sinon elles vieillissent avec demo.json) :
 # x1 demain, x2 et x3 (le doublon d'exemple) après-demain. Le navigateur reçoit cette démo à la place de site/demo.json.
-# Pendant les vacances la démo n'a presque pas de missions : KIZUNA_JOUR=2026-12-15 rejoue un jour d'école.
-JOUR=os.environ.get("KIZUNA_JOUR","")
+# Pendant les vacances la démo n'a presque pas de missions : KOTSU_JOUR=2026-12-15 rejoue un jour d'école.
+JOUR=os.environ.get("KOTSU_JOUR","")
 AUJ=datetime.date.fromisoformat(JOUR) if JOUR else datetime.date.today()
 DECALE={"x1":1,"x2":2,"x3":2}
 def demo_du_jour():
@@ -20,7 +20,7 @@ async def run():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=CHROME,args=["--no-sandbox"])
     ctx=await b.new_context(viewport={"width":390,"height":844})
-    await ctx.add_init_script("if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');localStorage.clear();for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');}"%json.dumps(KEYS))
+    await ctx.add_init_script("if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');localStorage.clear();for (const k of %s) localStorage.setItem('kotsu-tour-'+k,'1');}"%json.dumps(KEYS))
     if JOUR: await ctx.clock.set_fixed_time(datetime.datetime.fromisoformat(JOUR+"T17:00:00"))
     async def demo_route(route): await route.fulfill(status=200,content_type="application/json",body=DEMO_JSON)
     await ctx.route("**/demo.json*",demo_route)

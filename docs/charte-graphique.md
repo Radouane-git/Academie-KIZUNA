@@ -1,13 +1,14 @@
-# Charte graphique — Académie Kizuna
+# Charte graphique — Académie KOTSU
 
 Planches de référence (maquettes validées) : canevas « Identité visuelle du planning familial », planches 8 à 15.
 
 ## 1. Nom et ton
 
-- **Nom** : Académie Kizuna. *Kizuna* (絆) = le lien, ce qui unit une équipe.
+- **Nom** (0.39) : Académie KOTSU, toujours en capitales. *Kotsu* (コツ) = le coup de main ; *kotsukotsu* (こつこつ) = pas à pas, chaque jour.
+  « KOTSU² » seulement dans le logo et les visuels. *Kizuna* (絆, le lien) reste dans l'appli : promotion, défi d'équipe, sceau.
 - **Accroche** : « Devoirs, missions et organisation ».
-- **Affichage** : « ACADÉMIE KIZUNA » sur ordinateur (deux lignes : ACADÉMIE en petit, KIZUNA en grand) ;
-  « KIZUNA » seul sur téléphone.
+- **Affichage** : « ACADÉMIE KOTSU » sur ordinateur (deux lignes : ACADÉMIE en petit, KOTSU en grand) ;
+  « KOTSU » seul sur téléphone.
 - **Vocabulaire** (0.22, direction « L'Académie, plus assumée ») : l'enfant est un **élève** ; un devoir est une
   **mission** ; une évaluation est une **épreuve** ; le parent est le **mentor** (entraîneur en retrait, peu de mots
   mais qui comptent) ; la progression se fait par **grades** (Recrue, Apprenti, Aspirant, Confirmé, Élite, Maître) ;
@@ -21,16 +22,20 @@ Planches de référence (maquettes validées) : canevas « Identité visuelle du
 
 ## 2. Logo
 
-- Kanji **絆** en **Dela Gothic One**, blanc, dans un cercle Lagon `#0E5E6F` à lignes de vitesse
-  (rayons blancs à 16 % d'opacité), bordure corail `#FF6B4A` (épaisseur ≈ 1/14 du diamètre).
-- Tailles : 40 px (bandeau), 72 px (accueil), 84 px (connexion).
-- Icône d'appli : même dessin, fond Lagon plein (version « maskable », logo à 72 % du carré).
-- Ne pas : changer la police du kanji, le déformer, l'utiliser sur un fond qui le fait disparaître.
+Version « ombre bleue » (choisie le 26/12, dans l'appli depuis la 0.39 ; c'est le logo du 06/12 avec une ombre) :
+- Carré corail `#FF6B4A` aux coins arrondis (24 % du côté), cadre blanc arrondi (70 % du côté), **コツ** en **Dela Gothic One** blanc avec une
+  ombre nette Lagon `#0E5E6F`, en bas à droite (décalage : 1,8 % du côté, jamais floue).
+  En petit (44 px et moins) : sans le cadre, décalage de 3 %.
+- Nom : « ACADÉMIE » en Unbounded 600 espacé, corail foncé `#B83E25` sur fond clair ; « KOTSU » en Dela Gothic One, bleu nuit `#0D3B45`.
+- Tailles : 40 px (bandeau), 64 px (création du compte), 72 px (accueil), 84 px (connexion).
+- Icônes `site/icons/kotsu-*.png` : même dessin ; iPhone et « maskable » (Android) : corail jusqu'au bord, cadre réduit à 56 %
+  sur « maskable » pour rester entier dans toutes les formes ; 32 px : sans cadre.
+- Ne pas : changer la police, déformer コツ, l'utiliser sur un fond qui le fait disparaître.
 
 ## 3. Sceaux de l'Académie (ancien tampon)
 
 - Carré arrondi rouge `#C62E3A`, double filet intérieur (rouge puis blanc), légèrement tourné (−8°),
-  kanji blanc en **Dela Gothic One** : **努** (l'effort) pour le sceau individuel ; **絆** (le lien) réservé au logo et au
+  kanji blanc en **Dela Gothic One** : **努** (l'effort) pour le sceau individuel ; **絆** (le lien) réservé au
   défi d'équipe réussi ; **継** (la persévérance) possible plus tard. Sens vérifiés par le père le 26/11.
 - **道** (le chemin) : en filigrane sur la carte de Mon parcours (blanc à 14 %), jamais seul comme libellé.
 - Sur les cartes colorées : **contour blanc de 3 px et petite ombre** pour rester visible sur toutes les couleurs.
@@ -41,7 +46,7 @@ Planches de référence (maquettes validées) : canevas « Identité visuelle du
 |---|---|---|
 | Titres, chiffres, noms sur les cartes | **Unbounded** | 800–900 (très gras sur les cartes) |
 | Texte courant, formulaires | **Atkinson Hyperlegible** | 400 / 700 |
-| Kanji 絆 | **Dela Gothic One** | 400 (police naturellement très grasse) |
+| Logo, kanji des sceaux et des insignes | **Dela Gothic One** | 400 (police naturellement très grasse) |
 
 **Ces trois polices ne doivent pas être changées.** Atkinson Hyperlegible a été choisie pour la lisibilité
 (caractères bien distincts, zéro barré). Chargement : Google Fonts.
@@ -52,8 +57,8 @@ Planches de référence (maquettes validées) : canevas « Identité visuelle du
 | Nom | Code | Usage |
 |---|---|---|
 | Bleu nuit | `#0D3B45` | texte principal, cartes sombres |
-| Lagon | `#0E5E6F` | couleur de marque, logo |
-| Corail | `#FF6B4A` | accent, bordure du logo, rangs |
+| Lagon | `#0E5E6F` | couleur de marque, ombre du logo |
+| Corail | `#FF6B4A` | logo, accent, rangs |
 | Corail foncé | `#B83E25` | texte corail **sur fond clair** (contraste suffisant) |
 | Corail clair | `#FF8A6E` | texte corail **sur fond sombre** |
 | Menthe grise | `#9CC9C2` | bordures de cases à cocher |

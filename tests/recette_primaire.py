@@ -6,7 +6,7 @@ from navigateur import CHROME
 from recette_saisie import FAKE, INIT, RACINE, U
 R = []
 def ok(n, c, i=""): R.append(("OK " if c else "ÉCHEC ") + n + ("" if c or i == "" else " — " + str(i)))
-TOURS = "for (const k of ['ori-jour','ori-semaine','ori-collection']) localStorage.setItem('kizuna-tour-'+k,'1');"
+TOURS = "for (const k of ['ori-jour','ori-semaine','ori-collection']) localStorage.setItem('kotsu-tour-'+k,'1');"
 J = "2026-12-15"   # un mardi d'école : les dates de la démo primaire se ramènent à cette semaine
 MES = """()=>{const W=document.documentElement;const v=e=>e.offsetParent&&!e.closest('.topbar');const r=[...document.querySelectorAll('#root button,#root select')].filter(v);
  return {debord:W.scrollWidth-W.clientWidth,petits:r.filter(e=>e.getBoundingClientRect().height<43.5).map(e=>e.textContent.slice(0,20)),coupes:r.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent.slice(0,24)),
@@ -138,7 +138,7 @@ async def base(b):
     await pg.click(".ock"); await pg.wait_for_timeout(300)
     ok("Base : la mission et le pliage sont enregistrés", await ck() == ["malo|2026-12-15|x|e1", "ori|malo|2026-12-15|lapin|Ciel"], await ck())
     await pg.click("[data-undo]"); await pg.wait_for_timeout(300); ok("Base : « Annuler » retire les deux", await ck() == [], await ck())
-    await pg.evaluate("window.__net=false"); await pg.click(".ock"); await pg.wait_for_timeout(300); q = await pg.evaluate("JSON.parse(localStorage.getItem('kizuna-queue')||'[]').map(x=>x.id)")
+    await pg.evaluate("window.__net=false"); await pg.click(".ock"); await pg.wait_for_timeout(300); q = await pg.evaluate("JSON.parse(localStorage.getItem('kotsu-queue')||'[]').map(x=>x.id)")
     ok("Sans réseau : les deux attendent", len(q) == 2, q); ok("Base : aucune erreur", not errs, errs); await ctx.close()
 
 async def main():

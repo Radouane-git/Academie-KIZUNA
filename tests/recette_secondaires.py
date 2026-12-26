@@ -119,7 +119,7 @@ async def base(b):
     # sauvegarde
     await go("parametres/sauvegarde")
     async with pg.expect_download() as d: await pg.locator("[data-act=backup]").click()
-    fich = pathlib.Path(tempfile.gettempdir()) / "kizuna-recette-sauvegarde.json"; await (await d.value).save_as(fich); await pg.wait_for_timeout(300)
+    fich = pathlib.Path(tempfile.gettempdir()) / "kotsu-recette-sauvegarde.json"; await (await d.value).save_as(fich); await pg.wait_for_timeout(300)
     ok("Sauvegarde : la date est notée dans les réglages", (await pg.evaluate("(__db.settings.find(x=>x.key==='derniere_sauvegarde')||{value:{}}).value.at||''")).startswith("2026-12-15") and "15 décembre 2026" in await T(".settings"))
     ok("Sauvegarde : une sauvegarde complète", json.loads(fich.read_text())["settings"]["famille"]["zone_vacances"] == "B")
     d = {"format": "kizuna-sauvegarde", "version": 1, "at": "2026-11-25T18:00:00Z", "settings": {"famille": {**f, "zone_vacances": "A"}, "parent_lock": {"h": "vieux", "s": "x"}, "derniere_sauvegarde": {"at": "2026-01-01"}}, "plans": [], "checks": {"a": 1, "b": 1}, "tables": {"extras": [{"id": "e1", "child": "leo", "due": "2026-12-20", "text": "x", "kind": "dev"}]}}

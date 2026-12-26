@@ -44,7 +44,7 @@ sans toucher aux vraies coches. Compter 10 minutes.
 - [ ] Le pied de page du site affiche l'heure de la dernière synchro avec un point vert.
 
 ## Lisibilité
-- [ ] Polices : titres en Unbounded, texte en Atkinson Hyperlegible, 絆 en Dela Gothic One.
+- [ ] Polices : titres en Unbounded, texte en Atkinson Hyperlegible, logo コツ, « KOTSU » et 絆 en Dela Gothic One.
 - [ ] Bandeau du haut sur une seule ligne sur ordinateur, quel que soit le profil.
 - [ ] Rien de coupé ni de superposé sur un petit téléphone (largeur 360 px), bandeau compris, dans Paramètres aussi.
 

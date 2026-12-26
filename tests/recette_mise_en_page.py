@@ -20,7 +20,7 @@ async def run():
     b=await p.chromium.launch(executable_path=CHROME,args=["--no-sandbox"])
     for vp in [(360,740),(390,844),(768,1024),(1366,900)]:
       ctx=await b.new_context(viewport={"width":vp[0],"height":vp[1]})
-      await ctx.add_init_script("for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');"%json.dumps(KEYS))
+      await ctx.add_init_script("for (const k of %s) localStorage.setItem('kotsu-tour-'+k,'1');"%json.dumps(KEYS))
       pg=await ctx.new_page(); errs=[]
       pg.on("pageerror",lambda e:errs.append(str(e)))
       pg.on("console",lambda m:errs.append("console:"+m.text) if m.type=="error" and "fonts" not in m.text and "Failed to load" not in m.text else None)

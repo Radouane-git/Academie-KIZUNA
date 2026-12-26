@@ -103,7 +103,7 @@ async def vacances(b):
     k = await pg.evaluate("KZT.S.fam.children[3]"); ok("Un prénom réservé (« Parents ») ne casse pas les adresses", k["id"] == "parents2" and k["ed_same_as"] == "leo", k)
     ok("En vacances : devoirs annoncés dès qu’EcoleDirecte est ouvert", "dès qu’il est ouvert" in await pg.inner_text(".settings"))
     # visite guidée
-    await pg.evaluate("localStorage.removeItem('kizuna-tour-enfants')"); await go("parametres/enfants"); await pg.wait_for_timeout(900); ok("Visite guidée : s'ouvre une fois sur la liste", "Vos enfants" in await pg.inner_text("#tour")); await ctx.close()
+    await pg.evaluate("localStorage.removeItem('kotsu-tour-enfants')"); await go("parametres/enfants"); await pg.wait_for_timeout(900); ok("Visite guidée : s'ouvre une fois sur la liste", "Vos enfants" in await pg.inner_text("#tour")); await ctx.close()
 
 async def base(b):
     faux = FAKE.replace("const n=Object.assign({id:'n'+(++v)},j(r));DB[t].push(n);return j(n)", "const o=r.key&&DB[t].find(x=>x.key===r.key);if(o){Object.assign(o,j(r));return j(o)}const n=Object.assign({id:'n'+(++v)},j(r));DB[t].push(n);return j(n)")

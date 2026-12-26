@@ -1,6 +1,6 @@
 # Spécifications fonctionnelles
 
-Ce document décrit **ce que fait** l'Académie Kizuna : les écrans, les règles du planning, la progression.
+Ce document décrit **ce que fait** l'Académie KOTSU : les écrans, les règles du planning, la progression.
 Pour **comment** c'est construit, voir [architecture.md](architecture.md).
 
 > Aucune donnée réelle de la famille ici : les exemples utilisent des prénoms fictifs (Léo, Inès, Sarah),
@@ -33,7 +33,7 @@ de l'ENT, et qu'il coche lui-même. Les parents suivent l'avancement, ajoutent c
   l'ancienne adresse `#<enfant>/edt` ouvre Ma semaine sur les horaires.
 - Ordinateur : sections en haut, profils en pastilles à droite. Téléphone : sections en barre du bas,
   profils derrière l'avatar en haut à droite.
-- Installable comme une appli (« Kizuna », icône 絆) sur iPhone, Android et ordinateur.
+- Installable comme une appli (« KOTSU », icône コツ) sur iPhone, Android et ordinateur.
 
 ## 3. Écrans de l'enfant
 
@@ -257,7 +257,7 @@ Depuis la 0.21, quatre onglets (adresses `#parents`, `#parents/enfants`, `#paren
 
 - Une visite par écran (table `TOURS` dans `site/app.js` : sélecteur, titre, texte). Les étapes dont l'élément est
   absent (par exemple pas de livre en cours) sont sautées.
-- Lancement automatique à la première ouverture de l'écran sur l'appareil (`localStorage` `kizuna-tour-<écran>`),
+- Lancement automatique à la première ouverture de l'écran sur l'appareil (`localStorage` `kotsu-tour-<écran>`),
   jamais sur l'écran du code parent ; relance par le bouton « Aide » (ampoule) du bandeau.
 - Quand un écran change, mettre à jour ses étapes dans `TOURS`.
 

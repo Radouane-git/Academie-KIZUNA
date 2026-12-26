@@ -1,10 +1,10 @@
-/* Académie Kizuna : copie hors ligne de l'appli (0.17).
+/* Académie KOTSU : copie hors ligne de l'appli (0.17).
    - Pages, scripts et icônes du site : réseau d'abord, copie en cache si pas de réseau.
    - Bibliothèque Supabase et polices : cache d'abord (adresses versionnées) ; la bibliothèque est vérifiée
      par son empreinte (integrity), donc jamais servie depuis une copie opaque.
    - Données Supabase : jamais mises en cache ici (l'appli garde sa propre copie). */
-var CACHE = "kizuna-v1";
-var CORE = ["./", "index.html", "manifest.webmanifest", "icons/favicon-32.png", "icons/apple-touch-icon.png"];
+var CACHE = "kotsu-v1";
+var CORE = ["./", "index.html", "manifest.webmanifest", "icons/kotsu-32.png", "icons/kotsu-180.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
@@ -18,8 +18,15 @@ self.addEventListener("activate", function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+/* Renommage du dépôt (0.39) : une appli installée à l'ancienne adresse reçoit « introuvable » ; elle est envoyée à la nouvelle. */
+var ANCIEN = /^\/Academie-KIZUNA\//i, NOUVEAU = "/Academie-KOTSU/";
+
 function networkFirst(req) {
   return fetch(req).then(function (res) {
+    if (res.status === 404 && req.mode === "navigate") {
+      var u = new URL(req.url);
+      if (ANCIEN.test(u.pathname)) return Response.redirect(u.origin + NOUVEAU + u.search, 302);
+    }
     if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
     return res;
   }).catch(function () {

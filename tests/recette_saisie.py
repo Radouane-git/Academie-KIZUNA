@@ -29,7 +29,7 @@ function q(t){let op='sel',arg=null,eqs=[],after=null,lim=1000;const b={select()
   res({data:out,error:null})},30)).then(ok,ko)}};return b}
 window.supabase={createClient:()=>({from:q,channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:()=>Promise.resolve({data:{session:{user:{}}}}),onAuthStateChange(){},mfa:{}}})};})();
 """
-INIT = "for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');" % json.dumps(KEYS)
+INIT = "for (const k of %s) localStorage.setItem('kotsu-tour-'+k,'1');" % json.dumps(KEYS)
 
 async def demo(b):
     ctx = await b.new_context(viewport={"width": 390, "height": 844}); await ctx.add_init_script(INIT)
@@ -108,7 +108,7 @@ async def demo(b):
         await pg.locator("[data-fold=missionf]>summary").click()
     if not await pg.locator("#x-text").is_visible(): await pg.locator("[data-mtab=one]").click()
     await pg.locator("#addhw button[type=submit]").click(); await pg.wait_for_timeout(400)
-    ok("Mission envoyée : brouillon effacé", await pg.input_value("#x-text") == "" and "addhw" not in (await pg.evaluate("localStorage.getItem('kizuna-brouillons')||''")))
+    ok("Mission envoyée : brouillon effacé", await pg.input_value("#x-text") == "" and "addhw" not in (await pg.evaluate("localStorage.getItem('kotsu-brouillons')||''")))
     await pg.evaluate("document.querySelectorAll('.fold[open]').forEach(d=>d.open=false)"); await pg.locator("[data-fold=notef]>summary").click()
     await pg.fill("#n-orig", "Message en cours"); await redraw()
     ok("Retour de professeur : un écran redessiné garde la saisie", await pg.input_value("#n-orig") == "Message en cours")
@@ -128,7 +128,7 @@ async def base(b):
     ep = "[data-rk='note|epoque']"; row = "__db.reading[0]"
     await pg.fill(ep, "1815"); await pg.wait_for_timeout(1500)
     ok("Base : la saisie part toute seule", await pg.evaluate(row + ".notes.epoque") == "1815" and "Tout est gardé" in await pg.inner_text("#rsave"))
-    ok("Base : une fois parti, rien ne reste en attente sur l'appareil", await pg.evaluate("localStorage.getItem('kizuna-lecture-r1')") is None)
+    ok("Base : une fois parti, rien ne reste en attente sur l'appareil", await pg.evaluate("localStorage.getItem('kotsu-lecture-r1')") is None)
     # un autre appareil écrit en même temps
     await pg.evaluate("()=>{const r=__db.reading[0];r.updated_at='autre';r.notes.lieux.push({c:'Marseille',t:'port',k:'z1'});r.notes.persos=r.notes.persos.filter(x=>x.c!=='Fernand');r.sheet.a_r1='écrit ailleurs';}")
     await pg.locator("[data-rl$='persos']>summary").click(); await pg.locator("[data-rk^='persos|t|']").first.fill("capitaine"); await pg.wait_for_timeout(1600)
@@ -140,7 +140,7 @@ async def base(b):
     ok("Deux appareils au même instant : rien d'écrasé", d["notes"]["epoque"] == "Hiver 1815" and d["sheet"].get("a_r2") == "au dernier moment", d)
     # réseau coupé
     await pg.evaluate("__net=false"); await pg.fill(ep, "Sans réseau"); await pg.wait_for_timeout(1500)
-    ok("Réseau coupé : gardé sur l'appareil, et c'est dit", "Gardé sur cet appareil" in await pg.inner_text("#rsave") and "Sans réseau" in (await pg.evaluate("localStorage.getItem('kizuna-lecture-r1')||''")))
+    ok("Réseau coupé : gardé sur l'appareil, et c'est dit", "Gardé sur cet appareil" in await pg.inner_text("#rsave") and "Sans réseau" in (await pg.evaluate("localStorage.getItem('kotsu-lecture-r1')||''")))
     await pg.evaluate("__net=true;rRetry()"); await pg.wait_for_timeout(500)
     ok("Réseau revenu : envoyé", await pg.evaluate(row + ".notes.epoque") == "Sans réseau" and "Tout est gardé" in await pg.inner_text("#rsave"))
     # appli fermée avant l'envoi

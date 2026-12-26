@@ -43,7 +43,7 @@ async def run():
     for ts in THEME_SETS:
      for vp in [(390,844),(1366,900)]:
       ctx=await b.new_context(viewport={"width":vp[0],"height":vp[1]})
-      await ctx.add_init_script("for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');"%json.dumps(KEYS))
+      await ctx.add_init_script("for (const k of %s) localStorage.setItem('kotsu-tour-'+k,'1');"%json.dumps(KEYS))
       routes=ROUTES
       if ts:
         demo=json.loads(json.dumps(DEMO))

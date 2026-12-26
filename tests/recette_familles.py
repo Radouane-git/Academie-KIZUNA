@@ -52,7 +52,7 @@ async def site():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME)
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
-        await ctx.add_init_script(mini_base.FAUX_CLIENT.replace("__URL__", f"http://127.0.0.1:{P_BASE}") + "const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return String(k).indexOf('kizuna-tour-')===0?'1':g.call(this,k);};")
+        await ctx.add_init_script(mini_base.FAUX_CLIENT.replace("__URL__", f"http://127.0.0.1:{P_BASE}") + "const g=Storage.prototype.getItem;Storage.prototype.getItem=function(k){return String(k).indexOf('kotsu-tour-')===0?'1':g.call(this,k);};")
         await ctx.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
         await ctx.clock.install(time="2026-12-23T18:00:00")
         pg = await ctx.new_page()
@@ -86,11 +86,11 @@ async def site():
         ok("L'identifiant tapé reste affiché", await pg.input_value("#fid") == "inconnue")
         await entrer(" Famille-Un ", "mdp-un")
         ok("Famille 1 : ses enfants", "Léo" in await txt() and "Sarah" in await txt(), (await txt())[:200])
-        ok("Famille 1 : ses 2 500 coches", await pg.evaluate("JSON.parse(localStorage.getItem('kizuna-snap')).checks.length") >= 2500)
-        await pg.evaluate("localStorage.setItem('kizuna-queue',JSON.stringify([{id:'leo|attente',v:1}]));localStorage.setItem('kizuna-brouillons','{\"x\":1}')")
+        ok("Famille 1 : ses 2 500 coches", await pg.evaluate("JSON.parse(localStorage.getItem('kotsu-snap')).checks.length") >= 2500)
+        await pg.evaluate("localStorage.setItem('kotsu-queue',JSON.stringify([{id:'leo|attente',v:1}]));localStorage.setItem('kotsu-brouillons','{\"x\":1}')")
         await pg.locator("[data-act=logout]").first.click()
         await att(900)
-        ok("Déconnexion : plus de copie du planning sur l'appareil", await pg.evaluate("localStorage.getItem('kizuna-snap')") is None)
+        ok("Déconnexion : plus de copie du planning sur l'appareil", await pg.evaluate("localStorage.getItem('kotsu-snap')") is None)
         ok("Identifiant proposé à la reconnexion", (await pg.input_value("#fid")).strip().lower() == "famille-un")
 
         # la famille 2 crée elle-même son compte, avec son code
@@ -116,7 +116,7 @@ async def site():
         t = await txt()
         ok("Famille 2 : accueil d'une famille neuve", "Ajouter mon premier enfant" in t, t[:200])
         ok("Famille 2 : aucun prénom de la famille 1", not any(x in t for x in ("Léo", "Inès", "Sarah")), t)
-        ok("Coches en attente de la famille 1 : mises de côté, pas envoyées", await pg.evaluate("localStorage.getItem('kizuna-queue')") is None and sql("select count(*) from checks where id='leo|attente'") == "0")
+        ok("Coches en attente de la famille 1 : mises de côté, pas envoyées", await pg.evaluate("localStorage.getItem('kotsu-queue')") is None and sql("select count(*) from checks where id='leo|attente'") == "0")
         await photo("bienvenue")
         for h in ("parents", "conseils", "parametres", "accueil"):
             await aller(h)
@@ -181,7 +181,7 @@ async def site():
         await pg.locator("[data-act=logout]").first.click()
         await att(900)
         # le père crée un deuxième compte pour SA famille : il retrouve ses données, et ce que l'appareil gardait
-        await pg.evaluate("localStorage.setItem('kizuna-queue',JSON.stringify([{id:'leo|attente2',v:1}]))")
+        await pg.evaluate("localStorage.setItem('kotsu-queue',JSON.stringify([{id:'leo|attente2',v:1}]))")
         await pg.goto("about:blank")
         await pg.goto(U + "#invitation=" + sql("select public.invite('Famille 1')"))
         await att()

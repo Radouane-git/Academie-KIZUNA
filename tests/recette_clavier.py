@@ -7,7 +7,7 @@ async def run():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=CHROME,args=["--no-sandbox"])
     ctx=await b.new_context(viewport={"width":1366,"height":900})
-    await ctx.add_init_script("for (const k of %s) localStorage.setItem('kizuna-tour-'+k,'1');"%json.dumps(KEYS))
+    await ctx.add_init_script("for (const k of %s) localStorage.setItem('kotsu-tour-'+k,'1');"%json.dumps(KEYS))
     pg=await ctx.new_page()
     for r in ["accueil","leo","leo/livres","parents","parents/actions","conseils","parametres","parametres/enfants","parametres/enfants/ajout","parametres/enfants/k/leo","parametres/enfants/k/ines/devoirs","parametres/enfants/k/leo/coucher","parametres/code","parametres/couleurs","parametres/vacances","parametres/meteo","parametres/appareil","parametres/sauvegarde"]:
       await pg.goto(U+"#"+r); await pg.wait_for_timeout(1200)

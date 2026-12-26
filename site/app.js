@@ -45,6 +45,17 @@ var TIP_SRC=[["prof","Conseil d’un professeur"],["livre","D’après un livre"
 
 /* ------------------------------------------------------------ état */
 var S = {fam:null, plans:[], done:{}, extras:[], ideas:[], ideasMissing:false, stamps:[], sensei:[], stampsMissing:false, books:[], booksMissing:false, cancels:[], cancelsMissing:false, edtOpen:false, focus:null, ideaOpen:false, ideasPropMissing:false, installEvt:null, standalone:false, diff:{}, rate:null, diffMissing:false, meth:{}, methOpen:null, methMissing:false, notes:[], notesMissing:false, editNote:null, editStamp:null, editSensei:null, tips:[], tipsMissing:false, editTip:null, tipFilter:"jour",lastBk:null,imp:null,sst:null,sUndo:null,gSel:null, bookOpen:false, sync:null, mfa:null, view:null, day:null, msg:{}, bulk:{text:"",items:null}};
+/* Renommage (0.39) : ce que l'appareil gardait sous « kizuna-… » passe sous « kotsu-… » (copie hors ligne, coches en attente,
+   brouillons, visites déjà vues, code parent). On écrit la nouvelle clé, on la relit, puis seulement on efface l'ancienne.
+   Coches en attente : les deux listes sont réunies, la plus récente (l'ancienne appli) l'emporte. En préversion : simple copie, sans
+   toucher à l'appli de la famille ni reprendre ses coches en attente. */
+function renomme(st,copie){var ks=[];try{for(var i=0;i<st.length;i++)ks.push(st.key(i));}catch(e){return;}
+ ks.forEach(function(k){var m=/^(@[^|]*\|)?kizuna-(.+)$/.exec(k||"");if(!m)return;var n=(m[1]||"")+"kotsu-"+m[2],q=m[2]==="queue";if(q&&copie)return;
+  try{var o=st.getItem(k),v=o;
+   if(q){var a=[],b=[];try{a=JSON.parse(st.getItem(n)||"[]")||[];}catch(e){}try{b=JSON.parse(o)||[];}catch(e){}v=JSON.stringify(a.filter(function(x){return !b.some(function(y){return y.id===x.id;});}).concat(b));}
+   try{st.setItem(n,v);}catch(e){if(copie)return;st.removeItem(k);try{st.setItem(n,v);}catch(e2){st.setItem(k,o);return;}}   /* appareil plein : on libère la place d'abord, on remet si ça échoue */
+   if(!copie&&st.getItem(n)===v)st.removeItem(k);}catch(e){}});}
+["localStorage","sessionStorage"].forEach(function(s){try{renomme(window[s],/\/preview\//.test(location.pathname));}catch(e){}});
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -246,20 +257,20 @@ function bkMark(txt){
 /* rappel au-delà de 3 mois ; jamais de sauvegarde notée : seulement si l'Académie sert depuis plus de 3 mois */
 function bkLate(){if(S.offline||!S.plans.length)return false;return dDiff(TODAY,S.lastBk?S.lastBk.slice(0,10):S.plans[0].week_start)>92;}
 function doBackup(){
- var fin=function(d){var blob=new Blob([JSON.stringify(d,null,1)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kizuna-sauvegarde-"+TODAY+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+ var fin=function(d){var blob=new Blob([JSON.stringify(d,null,1)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kotsu-sauvegarde-"+TODAY+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
   var n=0;Object.keys(d.tables).forEach(function(k){n+=d.tables[k].length;});bkMark("Sauvegarde téléchargée : "+d.plans.length+" semaines et "+n+" lignes de données.");};
- if(DEMO||S.offline){var ck={};Object.keys(S.done).forEach(function(k){ck[k]=1;});fin({format:"kizuna-sauvegarde",version:1,at:new Date().toISOString(),settings:{famille:S.fam},plans:S.plans,checks:ck,tables:{extras:S.extras,ideas:S.ideas,stamps:S.stamps,books:S.books,teacher_notes:S.notes,tips:S.tips,reading:S.reading||[]}});return;}
+ if(DEMO||S.offline){var ck={};Object.keys(S.done).forEach(function(k){ck[k]=1;});fin({format:"kotsu-sauvegarde",version:1,at:new Date().toISOString(),settings:{famille:S.fam},plans:S.plans,checks:ck,tables:{extras:S.extras,ideas:S.ideas,stamps:S.stamps,books:S.books,teacher_notes:S.notes,tips:S.tips,reading:S.reading||[]}});return;}
  flash("backup","Préparation de la sauvegarde…");
  Promise.all([sb.from("settings").select("*"),sb.from("plans").select("*")].concat(BK_TABLES.map(function(t){return selectAll(t);}))).then(function(r){
   if(r[0].error||r[1].error){flash("backup","Erreur : "+(r[0].error||r[1].error).message,true);return;}
   var set={};r[0].data.forEach(function(x){set[x.key]=x.value;});var tb={},ck={};
   BK_TABLES.forEach(function(t,i){var x=r[i+2];tb[t]=x.error?[]:(x.data||[]);});
   tb.checks.forEach(function(x){ck[x.id]=1;});
-  fin({format:"kizuna-sauvegarde",version:1,at:new Date().toISOString(),settings:set,plans:r[1].data,checks:ck,tables:tb});
+  fin({format:"kotsu-sauvegarde",version:1,at:new Date().toISOString(),settings:set,plans:r[1].data,checks:ck,tables:tb});
  }).catch(function(e){flash("backup","Erreur : "+e.message,true);});}
 
 /* ------------------------------------------------------------ hors ligne (0.17) */
-var SNAP="kizuna-snap",QUEUE="kizuna-queue";
+var SNAP="kotsu-snap",QUEUE="kotsu-queue";
 function saveSnap(){if(DEMO||S.offline)return;try{var ck=Object.keys(S.done).map(function(id){var r={id:id};if(S.diff[id])r.difficulty=S.diff[id];if(S.meth[id]){r.method=S.meth[id].m.join(",");r.minutes=S.meth[id].min;}return r;});
  localStorage.setItem(SNAP,JSON.stringify({at:new Date().toISOString(),fam:S.fam,lock:S.lock,lastBk:S.lastBk,plans:S.plans,checks:ck,extras:S.extras,sync:S.sync,syncOk:S.syncOk||null,ideas:S.ideas,stamps:S.stamps,sensei:S.sensei,books:S.books,cancels:S.cancels,notes:S.notes,tips:S.tips,reading:S.reading}));}catch(e){}}
 function loadSnap(){var d=null;try{d=JSON.parse(localStorage.getItem(SNAP)||"null");}catch(e){}if(!d||!d.plans)return false;
@@ -296,7 +307,7 @@ function newDay(){var n=iso(new Date());if(n===TODAY)return false;var a=document
 document.addEventListener("visibilitychange",function(){if(!document.hidden)newDay();});
 setInterval(newDay,60000);
 
-/* ------------------------------------------------------------ rendu (Académie Kizuna) */
+/* ------------------------------------------------------------ rendu (Académie KOTSU) */
 var THEMES={
  "Lagon":{bg:"#0E5E6F",acc:"#FF6B4A",txt:"#FFFFFF"},
  "Sakura":{bg:"#C2366C",acc:"#FFD166",txt:"#FFFFFF"},
@@ -325,7 +336,9 @@ var DEFAULT_THEMES=["Lagon","Sakura","Améthyste","Émeraude","Brasier","Éclair
 function themeName(c){if(isOri(c))return ORI_PAP[oriPaper(c)][4];if(!c)return (S.fam&&S.fam.parents_theme)||"Graphite";var i=allKids().indexOf(c);return (c.theme&&THEMES[c.theme])?c.theme:DEFAULT_THEMES[i%DEFAULT_THEMES.length];}
 function theme(c){return THEMES[themeName(c)];}
 var SH="clip-path:polygon(50% 0,100% 14%,100% 58%,50% 100%,0 58%,0 14%)";
-function logo(size){size=size||44;return '<span class="logo" style="width:'+size+'px;height:'+size+'px;border-width:'+Math.max(2,Math.round(size/14))+'px"><span style="font-size:'+Math.round(size*.5)+'px">絆</span></span>';}
+/* Logo (choix du 26/12) : carré corail, cadre blanc, コツ blanc à ombre Lagon nette. En petit (44 px et moins), sans le cadre. */
+function logo(size){size=size||44;var g=size>44,k=function(x){return Math.round(size*x*10)/10;},o=k(g?.018:.03);
+ return '<span class="logo" aria-hidden="true" style="width:'+size+'px;height:'+size+'px;border-radius:'+k(.235)+'px"><span style="font-size:'+k(g?.27:.4)+'px;text-shadow:'+o+'px '+o+'px 0 #0E5E6F'+(g?';width:'+k(.695)+'px;height:'+k(.695)+'px;border:'+Math.max(2,k(.043))+'px solid #fff;border-radius:'+k(.14)+'px':'')+'">コツ</span></span>';}
 function stampHtml(size,kj){size=size||52;return '<span class="stamp" style="width:'+size+'px;height:'+size+'px"><span style="font-size:'+Math.round(size*.48)+'px">'+(kj||"絆")+'</span></span>';}
 var PICTO_OF={dev:"Devoir",rev:"Réviser",lec:"Lecture",app:"Apprendre",rel:"Relire",org:"Sac",cor:"Corvée",ran:"Rangement",repas:"Repas",dodo:"Coucher",loi:"Loisir"};
 function pictoName(b){
@@ -422,11 +435,11 @@ function gradeRow(c,g,t){var sel=S.gSel&&S.gSel.c===c.id?S.gSel.i:g.i,grey={acc:
  return '<section class="grcard"><div class="grow" role="group" aria-label="Les 6 grades de l’année">'+GRADES.map(function(gr,j){var st=j<g.i?"atteint":j===g.i?"ton grade":"à venir";
   return '<button type="button" class="gr'+(j<g.i?" done":j===g.i?" now":" next")+'" data-grade="'+j+'" aria-pressed="'+(j===sel)+'" aria-label="'+gr[0]+', '+st+'">'+insignia(j,j<=g.i?t:grey,"sm")+(j<g.i?'<i aria-hidden="true">✓</i>':'')+'</button>';}).join("")+'</div><p class="gr-t" role="status">'+gradeText(sel,g)+'</p></section>';}
 /* « Nouveau » : reçu depuis moins de 14 jours et pas encore ouvert sur cet appareil */
-function noteSeen(cid){try{return JSON.parse(lsGet("kizuna-retours-lus-"+cid)||"[]")||[];}catch(e){return [];}}
+function noteSeen(cid){try{return JSON.parse(lsGet("kotsu-retours-lus-"+cid)||"[]")||[];}catch(e){return [];}}
 function noteNew(cid,list){var s=noteSeen(cid),lim=addDays(TODAY,-14);return list.some(function(n){return (n.created_at||n.date||"").slice(0,10)>=lim&&s.indexOf(String(n.id))<0;});}
 function pcSeen(k){var m=/^pc-(msg|note)-(.+)$/.exec(k||"");if(!m)return;
- if(m[1]==="msg"){var l=mentorMsgs(m[2])[0];if(l)lsSet("kizuna-msg-lu-"+m[2],String(l.id));}
- else lsSet("kizuna-retours-lus-"+m[2],JSON.stringify(notesFor(m[2],true).map(function(n){return String(n.id);})));}
+ if(m[1]==="msg"){var l=mentorMsgs(m[2])[0];if(l)lsSet("kotsu-msg-lu-"+m[2],String(l.id));}
+ else lsSet("kotsu-retours-lus-"+m[2],JSON.stringify(notesFor(m[2],true).map(function(n){return String(n.id);})));}
 function pcLine(k,c,title,n,sub,body,neuf){var id="pc-"+k+"-"+c.id;return '<details class="pline pc-line" data-more="'+esc(id)+'"'+(S.open&&S.open[id]?" open":"")+'><summary><span class="al-t">'+title+(n==null?"":" ("+n+")")+(sub?'<small>'+sub+'</small>':'')+'</span>'+(neuf?'<em class="a-tag">Nouveau</em>':'')+'<span class="chev" aria-hidden="true">›</span></summary><div class="pl-body">'+body+'</div></details>';}
 function renderDossier(c,plan){
  var t=theme(c),g=gradeOf(c.id),st=stampsFor(c.id),gl=activeGoals(c.id),kn=notesFor(c.id,true),mm=mentorMsgs(c.id),sd={weekday:"short",day:"numeric",month:"short"};
@@ -515,11 +528,11 @@ function senseiFor(cid){var m=S.sensei.filter(function(x){return x.child===cid||
 function renderError(t){root.innerHTML='<div class="login"><div class="card"><h2>Problème</h2><p>'+esc(t)+'</p></div></div>';}
 /* 0.37.0 : une famille = un identifiant et un mot de passe. L'identifiant devient l'adresse du compte (identifiant@FAMILY_DOMAIN) ;
    une vraie adresse e-mail marche aussi. La base ne rend ensuite que les données de cette famille (règles d'accès de schema.sql). */
-var FKEY="kizuna-famille";
+var FKEY="kotsu-famille";
 function famMail(x){x=String(x||"").trim().toLowerCase();return x.indexOf("@")>0?x:famId(x)+"@"+CFG.FAMILY_DOMAIN;}
 function renderLogin(err,typed){
  var id=typed!=null?typed:lsGet(FKEY)||"";
- root.innerHTML='<div class="login"><form class="card f login-card" id="login">'+logo(84)+'<div class="brand-big"><span>ACADÉMIE</span><b>KIZUNA</b></div><p class="tagline">Devoirs, missions et organisation</p><label for="fid">Quelle famille ?<input id="fid" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Identifiant de la famille" required value="'+esc(id)+'"></label><label for="pw">Mot de passe familial<input id="pw" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Entrer à l’Académie</button>'+(err?'<p class="msg err" role="alert">'+esc(err)+'</p>':'')+'<p class="login-new">Première fois ? <button type="button" class="linkbtn" id="to-new">Créer mon identifiant</button></p></form></div>';
+ root.innerHTML='<div class="login"><form class="card f login-card" id="login">'+logo(84)+'<div class="brand-big"><span>ACADÉMIE</span><b>KOTSU</b></div><p class="tagline">Devoirs, missions et organisation</p><label for="fid">Quelle famille ?<input id="fid" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Identifiant de la famille" required value="'+esc(id)+'"></label><label for="pw">Mot de passe familial<input id="pw" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Entrer à l’Académie</button>'+(err?'<p class="msg err" role="alert">'+esc(err)+'</p>':'')+'<p class="login-new">Première fois ? <button type="button" class="linkbtn" id="to-new">Créer mon identifiant</button></p></form></div>';
  if(err)document.getElementById("pw").focus();
  document.getElementById("to-new").addEventListener("click",function(){renderSignup();});
  document.getElementById("login").addEventListener("submit",function(e){
@@ -570,14 +583,14 @@ function famTaken(d){var id=d.id,b=FALT.last===id?FALT.base:id,u=FALT.base===b?F
 function famIn(id){lsSet(FKEY,id);sb.rpc("current_family").then(function(q){if(!q.error&&q.data)famOwn(q.data);loadAll();});}
 /* Ce que l'appareil garde (copie hors ligne, coches en attente, brouillons, code parent) appartient à une famille.
    Quand une autre famille se connecte ici, on le met de côté à son nom, et on ressort ce qui était à elle. */
-var OWN="kizuna-chez",OWN_RE=/^kizuna-(snap$|queue$|unlock$|view$|brouillons$|meteo$|lecture-|msg-lu-|retours-lus-)/;
+var OWN="kotsu-chez",OWN_RE=/^kotsu-(snap$|queue$|unlock$|view$|brouillons$|meteo$|lecture-|msg-lu-|retours-lus-)/;
 function lsKeys(){var o=[];try{for(var i=0;i<localStorage.length;i++)o.push(localStorage.key(i));}catch(e){}return o;}
 function famMove(re,from,to){lsKeys().forEach(function(k){if(k.indexOf(from)!==0||!re.test(k.slice(from.length)))return;var v=lsGet(k),n=to+k.slice(from.length);lsSet(n,v);if(lsGet(n)===v)lsDel(k);});}
 function famOwn(uid){var o=lsGet(OWN);if(o===uid)return;
- if(o){famMove(OWN_RE,"","@"+o+"|");ssSet("kizuna-unlock",null);ssSet("planning-day",null);}
+ if(o){famMove(OWN_RE,"","@"+o+"|");ssSet("kotsu-unlock",null);ssSet("planning-day",null);}
  famMove(OWN_RE,"@"+uid+"|","");lsSet(OWN,uid);}
 /* Se déconnecter : plus de planning lisible hors ligne ; les coches pas encore parties sont gardées pour le retour */
-function famOut(){lsDel(SNAP);lsDel(BRK);ssSet("kizuna-unlock",null);lsDel("kizuna-unlock");ssSet("planning-day",null);}
+function famOut(){lsDel(SNAP);lsDel(BRK);ssSet("kotsu-unlock",null);lsDel("kotsu-unlock");ssSet("planning-day",null);}
 function noFamily(){root.innerHTML='<div class="login"><div class="card login-card"><h2>Ce compte n’a pas encore de famille</h2><p>La personne qui gère l’Académie doit terminer sa création.</p><button class="btn" type="button" data-act="logout">Se déconnecter</button></div></div>';}
 /* Famille qui vient d'arriver : aucun enfant, aucun réglage */
 function demoVide(){S.fam={children:[]};S.vide=true;S.plans=[];S.done={};S.sync=null;S.demoVide=true;start();}
@@ -603,8 +616,8 @@ function hex(b){return [].map.call(new Uint8Array(b),function(x){return ("0"+x.t
 function sha(t){if(!(window.crypto&&crypto.subtle))return Promise.reject(new Error("Ce navigateur ne permet pas d’utiliser le code parent."));return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(hex);}
 function newSalt(){var a=new Uint8Array(12);crypto.getRandomValues(a);return hex(a.buffer);}
 function lockOn(){return !!(S.lock&&S.lock.h);}
-function unlocked(){if(!lockOn())return true;return ssGet("kizuna-unlock")===S.lock.h||lsGet("kizuna-unlock")===S.lock.h;}
-function relock(){ssSet("kizuna-unlock",null);lsDel("kizuna-unlock");}
+function unlocked(){if(!lockOn())return true;return ssGet("kotsu-unlock")===S.lock.h||lsGet("kotsu-unlock")===S.lock.h;}
+function relock(){ssSet("kotsu-unlock",null);lsDel("kotsu-unlock");}
 function codeInput(id,lab,ac){return '<label for="'+id+'">'+lab+'<input id="'+id+'" class="codein" type="password" inputmode="numeric" autocomplete="'+ac+'" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required title="4 à 8 chiffres"></label>';}
 function renderLock(v){var wait=S.lockUntil&&Date.now()<S.lockUntil;
  var h='<div class="lockwrap"><section class="card lockcard"><span class="lk-ico">'+LOCK_SVG+'</span><h1>Parents</h1><p>'+(v==="parametres"?"Les Paramètres sont protégés":"L’espace Parents est protégé")+' par le code parent.</p>';
@@ -633,7 +646,7 @@ function banner(c,kicker,title,sub,right,withCard){
 
 function topbar(v){
  var c=child(v),sec=curSection();
- var h='<header class="topbar'+(c?" kidbar":"")+'"><a class="brand" href="#accueil" aria-label="Accueil de l’Académie">'+logo(40)+'<span class="wordmark"><span>ACADÉMIE</span><b>KIZUNA</b></span></a>';
+ var h='<header class="topbar'+(c?" kidbar":"")+'"><a class="brand" href="#accueil" aria-label="Accueil de l’Académie">'+logo(40)+'<span class="wordmark"><span>ACADÉMIE</span><b>KOTSU</b></span></a>';
  if(c){h+='<nav class="secnav" aria-label="Sections">'+(isOri(c)?ORI_SECS:SECTIONS).map(function(s){return '<a href="#'+esc(c.id)+(s[0]==="jour"?"":"/"+s[0])+'" class="sec"'+(isOri(c)&&s[0]==="jour"?' data-ori="today"':'')+' title="'+esc(s[1])+'" aria-current="'+(sec===s[0]?"page":"false")+'">'+'<span class="secpic">'+picto(s[2],30)+'</span><span class="sl">'+s[1]+'</span><span class="ss">'+s[3]+'</span></a>';}).join("")+'</nav>';}
  h+='<div class="who">';
  var cur=c||null,ct=cur?theme(cur):THEMES[themeName(null)];
@@ -948,7 +961,7 @@ function sheetOf(r){var s=sheetPrefill(r),m=r.sheet||{};Object.keys(m).forEach(f
 /* ---- saisie gardée toute seule (0.33.0) ----
    À chaque lettre : gardée sur l'appareil. Une seconde après : envoyée. Avant l'envoi, on relit la base et on réunit
    les deux versions champ par champ (RBASE = dernière version connue de la base), pour ne jamais écraser un autre appareil. */
-var RKEY="kizuna-lecture-",RBASE={},RST={},RTIM={},RBUSY={},RSEQ=0;
+var RKEY="kotsu-lecture-",RBASE={},RST={},RTIM={},RBUSY={},RSEQ=0;
 function rCopy(o){return JSON.parse(JSON.stringify(o));}
 function rTrim(v){return typeof v==="string"?v.trim():v==null?"":v;}
 function rClean(r){rNotes(r);var n={},s={};
@@ -1163,7 +1176,7 @@ function openLine(k,head,body,acts,del,cls){return '<details class="xl lo'+(cls?
 function firstN(list,n,k,row){var rest=list.slice(n);return list.slice(0,n).map(row).join("")+(rest.length?'<details class="more-notes"'+(S.open&&S.open[k]?" open":"")+' data-more="'+esc(k)+'"><summary>Voir '+(rest.length>1?"les "+rest.length+" autres":"1 autre")+'</summary>'+rest.map(row).join("")+'</details>':'');}
 /* ------------------------------------------------------------ brouillons des formulaires (0.33.0) */
 /* Ce qui est tapé reste sur l'appareil (14 jours au plus) ; rien n'est envoyé avant le bouton du formulaire. */
-var BRK="kizuna-brouillons";
+var BRK="kotsu-brouillons";
 function brAll(){if(S.br)return S.br;try{S.br=JSON.parse(lsGet(BRK)||"{}")||{};}catch(e){S.br={};}var lim=Date.now()-14*864e5;Object.keys(S.br).forEach(function(k){if(!S.br[k]||!(S.br[k].at>lim))delete S.br[k];});return S.br;}
 function brSave(){var b=brAll();if(Object.keys(b).length)lsSet(BRK,JSON.stringify(b));else lsDel(BRK);}
 function brDel(k){var b=brAll();if(b[k]){delete b[k];brSave();}}
@@ -1205,7 +1218,7 @@ function tourFind(sel){var el=null;
  else el=document.querySelector(sel);
  if(!el)return null;var r=el.getBoundingClientRect();if(!r.width||!r.height||el.offsetParent===null&&getComputedStyle(el).position!=="fixed")return null;return el;}
 function tourSteps(k){return (TOURS[k]||[]).filter(function(s){return tourFind(s[0]);});}
-function tourStart(k,auto){if(!TOURS[k]||S.focus)return;var steps=tourSteps(k);if(!steps.length)return;S.tour={k:k,i:0,steps:steps,back:document.activeElement};lsSet("kizuna-tour-"+k,"1");tourShow();}
+function tourStart(k,auto){if(!TOURS[k]||S.focus)return;var steps=tourSteps(k);if(!steps.length)return;S.tour={k:k,i:0,steps:steps,back:document.activeElement};lsSet("kotsu-tour-"+k,"1");tourShow();}
 function tourEnd(){var t=S.tour;S.tour=null;var o=document.getElementById("tour");if(o)o.remove();window.removeEventListener("resize",tourPlace);window.removeEventListener("scroll",tourPlace,true);var b=document.getElementById("tour-btn");if(b)b.focus();else if(t&&t.back&&t.back.focus)t.back.focus();}
 function tourShow(){var t=S.tour;if(!t)return;var s=t.steps[t.i];var el=tourFind(s[0]);if(!el){if(t.i<t.steps.length-1){t.i++;tourShow();}else tourEnd();return;}
  var o=document.getElementById("tour");if(!o){o=document.createElement("div");o.id="tour";o.innerHTML='<div class="tour-hole"></div><div class="tour-pop" role="dialog" aria-modal="true" aria-labelledby="tour-t" aria-describedby="tour-d"></div>';document.body.appendChild(o);
@@ -1226,7 +1239,7 @@ function tourPlace(){var t=S.tour;if(!t)return;var o=document.getElementById("to
  var below=top+h+12,above=top-12-ph,y;
  if(below+ph<window.innerHeight-8)y=below;else if(above>8)y=above;else y=Math.max(8,window.innerHeight-ph-(window.innerWidth<=900?96:16));
  var x=Math.min(Math.max(12,r.left+r.width/2-pw/2),window.innerWidth-pw-12);pop.style.top=y+"px";pop.style.left=x+"px";}
-function tourAuto(){if(S.tour||S.focus||!S.fam||!allKids().length)return;var k=tourKey();var v=curView();if((v==="parents"||v==="parametres")&&!unlocked())return;if(!TOURS[k]||lsGet("kizuna-tour-"+k))return;setTimeout(function(){if(!S.tour&&tourKey()===k)tourStart(k,true);},700);}
+function tourAuto(){if(S.tour||S.focus||!S.fam||!allKids().length)return;var k=tourKey();var v=curView();if((v==="parents"||v==="parametres")&&!unlocked())return;if(!TOURS[k]||lsGet("kotsu-tour-"+k))return;setTimeout(function(){if(!S.tour&&tourKey()===k)tourStart(k,true);},700);}
 function weekNum(){var d=new Date(TODAY+"T12:00:00");var j=new Date(d.getFullYear(),0,1);return Math.floor((d-j)/604800000);}
 function tipForm(){
  var t=S.editTip?S.tips.filter(function(x){return String(x.id)===String(S.editTip);})[0]||{}:(S.tipDraft||{});
@@ -1309,7 +1322,7 @@ function dayChip(c,d){var p=mprog(c.id,d.date);var full=p.t&&p.n===p.t,late=!ful
  return '<button class="dchip'+(today?" is-today":"")+'" data-day="'+d.date+'" aria-pressed="'+(d.date===S.day)+'" aria-label="'+esc(d.long)+(today?", aujourd’hui":"")+', '+(p.t?(full?"tout fait":p.n?p.n+" sur "+p.t+" fait"+(p.n>1?"s":""):"rien de coché"):"rien de prévu")+'"><span>'+esc(d.short.charAt(0))+'</span><b>'+d.num+'</b><i class="'+st+'">'+(full?"✓":"")+'</i></button>';}
 
 /* message du mentor : reste visible tant que l'enfant n'a pas touché « J'ai lu » (mémorisé sur l'appareil) */
-function msgUnread(cid,m){return !!m&&lsGet("kizuna-msg-lu-"+cid)!==String(m.id);}
+function msgUnread(cid,m){return !!m&&lsGet("kotsu-msg-lu-"+cid)!==String(m.id);}
 
 function renderForYou(c,m,unread){
  var nd=addDays(S.day,1),due=dueFor(c.id,nd),ev=evalsFor(c.id).filter(function(e){return e[0]>=S.day;})[0],td=tipOfDay(c),vc=offOf(S.day),gl=activeGoals(c.id);
@@ -1355,7 +1368,7 @@ function renderChild(c,plan){
  bl.forEach(function(b){h+=stepHtml(b,nk);});
  h+='</ol>';
  if(over.length){h+='<div class="overbox"><h3>Pas de place avant le coucher</h3><p>Trop de travail pour ce jour-là : voyez avec un parent pour le faire plus tôt, le matin ou en version courte.</p><ol class="path">';over.forEach(function(b){h+=stepHtml(b,nk);});h+='</ol></div>';}
- if(tasks.length&&!lsGet("kizuna-hint-check"))h+='<p class="hint">Touche le <b>rond</b> quand une mission est faite. Touche son <b>nom</b> pour l’ouvrir en grand. <button class="linkbtn" data-act="hint-ok">Compris</button></p>';
+ if(tasks.length&&!lsGet("kotsu-hint-check"))h+='<p class="hint">Touche le <b>rond</b> quand une mission est faite. Touche son <b>nom</b> pour l’ouvrir en grand. <button class="linkbtn" data-act="hint-ok">Compris</button></p>';
  if(left.length>1&&S.day<=TODAY)h+='<button type="button" class="cta sec point-btn" data-point="1">Je fais le point</button>';
  h+='</section>';
  h+=renderForYou(c,sm,unread);
@@ -2116,7 +2129,7 @@ function wxDemo(){var d={},c=[[3,4,9,20,15],[61,6,11,70,25],[0,2,8,0,10],[80,7,1
 function wxLoad(){
  if(DEMO){if(!WX.d)WX.d=wxDemo();return;}
  var m=wxConf();if(!m||WX.busy)return;var lat=(+m.lat).toFixed(2),lon=(+m.lon).toFixed(2),pos=lat+","+lon;
- if(!WX.d){try{var c=JSON.parse(lsGet("kizuna-meteo")||"null");if(c&&c.pos===pos){WX.d=c.d;WX.at=c.at;}}catch(e){}}
+ if(!WX.d){try{var c=JSON.parse(lsGet("kotsu-meteo")||"null");if(c&&c.pos===pos){WX.d=c.d;WX.at=c.at;}}catch(e){}}
  if(WX.d&&WX.pos!==undefined&&WX.pos!==pos)WX.d=null;
  if(WX.d&&Date.now()-WX.at<3*3600e3)return;
  if(Date.now()-WX.failAt<15*60e3)return;
@@ -2124,7 +2137,7 @@ function wxLoad(){
  fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FParis&forecast_days=8")
  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
  .then(function(j){var y=j.daily,d={};y.time.forEach(function(t,i){d[t]={c:y.weather_code[i],lo:Math.round(y.temperature_2m_min[i]),hi:Math.round(y.temperature_2m_max[i]),p:y.precipitation_probability_max[i]==null?null:y.precipitation_probability_max[i],w:Math.round(y.wind_speed_10m_max[i]||0)};});
-  WX.d=d;WX.at=Date.now();WX.pos=pos;WX.busy=false;lsSet("kizuna-meteo",JSON.stringify({pos:pos,at:WX.at,d:d}));softRender();})
+  WX.d=d;WX.at=Date.now();WX.pos=pos;WX.busy=false;lsSet("kotsu-meteo",JSON.stringify({pos:pos,at:WX.at,d:d}));softRender();})
  .catch(function(){WX.busy=false;WX.failAt=Date.now();});}
 function wxKind(c){if(c>=95)return ["orage","Orage"];if(c===85||c===86)return ["neige","Averses de neige"];if(c>=80)return ["pluie","Averses"];if(c>=71&&c<=77)return ["neige","Neige"];if(c===66||c===67)return ["pluie","Pluie verglaçante"];if(c>=61)return ["pluie","Pluie"];if(c>=51)return ["pluie","Bruine"];if(c===45||c===48)return ["brume","Brouillard"];if(c===3)return ["nuage","Nuageux"];if(c>=1)return ["eclaircie","Plutôt ensoleillé"];return ["soleil","Grand soleil"];}
 var WX_IC={
@@ -2357,7 +2370,7 @@ function bindForms(){
  if((f=document.getElementById("unlockf")))f.addEventListener("submit",function(e){
   e.preventDefault();var c=val("u-code");var keep=document.getElementById("u-keep").checked;
   sha(S.lock.s+":"+c).then(function(hh){
-   if(hh===S.lock.h){S.lockFails=0;ssSet("kizuna-unlock",hh);if(keep)lsSet("kizuna-unlock",hh);render();window.scrollTo(0,0);}
+   if(hh===S.lock.h){S.lockFails=0;ssSet("kotsu-unlock",hh);if(keep)lsSet("kotsu-unlock",hh);render();window.scrollTo(0,0);}
    else{S.lockFails=(S.lockFails||0)+1;if(S.lockFails>=5){S.lockFails=0;S.lockUntil=Date.now()+30000;setTimeout(render,30500);render();}else flash("unlock","Code incorrect.",true);}
   }).catch(function(er){flash("unlock",er.message,true);});
  });
@@ -2365,9 +2378,9 @@ function bindForms(){
   e.preventDefault();var c=val("l-code"),c2=val("l-code2");
   if(!/^[0-9]{4,8}$/.test(c)){flash("lock","Le code doit faire 4 à 8 chiffres.",true);return;}
   if(c!==c2){flash("lock","Les deux codes ne sont pas identiques.",true);return;}
-  var was=lockOn(),keep=lockOn()&&lsGet("kizuna-unlock")===S.lock.h;var salt=newSalt();
+  var was=lockOn(),keep=lockOn()&&lsGet("kotsu-unlock")===S.lock.h;var salt=newSalt();
   sha(salt+":"+c).then(function(hh){var v={h:hh,s:salt,at:TODAY};
-   saveLock(v,function(){ssSet("kizuna-unlock",hh);if(keep)lsSet("kizuna-unlock",hh);flash("lock",was?"Code changé. Les autres appareils le demanderont à la prochaine ouverture.":"Code activé. Notez-le : il sera demandé pour ouvrir l’espace Parents et les Paramètres.");});
+   saveLock(v,function(){ssSet("kotsu-unlock",hh);if(keep)lsSet("kotsu-unlock",hh);flash("lock",was?"Code changé. Les autres appareils le demanderont à la prochaine ouverture.":"Code activé. Notez-le : il sera demandé pour ouvrir l’espace Parents et les Paramètres.");});
   }).catch(function(er){flash("lock",er.message,true);});
  });
  var sel=document.getElementById("oldweek");
@@ -2423,7 +2436,7 @@ root.addEventListener("click",function(e){
  if(t.hasAttribute("data-ptok")){var pc=child(curView());if(pc)validPoint(pc);return;}
  if(t.hasAttribute("data-undo")){var u=S.undo;hideUndo();S.ask=null;S.rate=null;S.methOpen=null;if(u&&u.fn){u.fn();return;}if(u){u.ids.forEach(function(i){setDone(i,false);});}return;}
  if(t.hasAttribute("data-msgopen")){S.msgOpen=t.getAttribute("data-msgopen");render();var mr=document.querySelector("[data-read]");if(mr)mr.focus({preventScroll:true});return;}
- if(t.hasAttribute("data-read")){var cr=child(curView());if(cr){lsSet("kizuna-msg-lu-"+cr.id,t.getAttribute("data-read"));render();}return;}
+ if(t.hasAttribute("data-read")){var cr=child(curView());if(cr){lsSet("kotsu-msg-lu-"+cr.id,t.getAttribute("data-read"));render();}return;}
  if(t.hasAttribute("data-askpick")){if(S.ask){S.ask.id=t.getAttribute("data-askpick");render();var ap=document.querySelector('[data-askpick][aria-pressed="true"]');if(ap)ap.focus({preventScroll:true});}return;}
  if(t.hasAttribute("data-rate")){var rid=t.getAttribute("data-rate"),rn=+t.getAttribute("data-n");if(rn)setDiff(rid,rn);S.rate=null;if(S.ask&&S.ask.id===rid)S.ask=null;var cvr=child(curView()),bkr=cvr&&blockById(cvr.id,rid);
   if(S.focus&&S.askFocus===rid){S.askFocus=null;if(bkr&&METH_KINDS[bkr.k]&&!S.meth[rid])S.methFocus=rid;else{var nxr=cvr?nextTask(cvr.id,S.day):null;S.focus=nxr?keyOf(nxr):null;if(!nxr)S.msg.global={t:"Journée bouclée ! Tout est fait pour aujourd’hui.",e:false};}render();return;}
@@ -2494,7 +2507,7 @@ root.addEventListener("click",function(e){
  if(t.getAttribute("data-act")==="stamp-cancel"){brDel("stampf:"+(S.editStamp||""));S.editStamp=null;S.open=S.open||{};S.open.stampf=false;render();return;}
  if(t.getAttribute("data-act")==="sensei-cancel"){brDel("senseif:"+(S.editSensei||""));S.editSensei=null;S.open=S.open||{};S.open.senseif=false;render();return;}
  if(t.getAttribute("data-act")==="note-cancel"){brDel("notef:"+(S.editNote||""));S.editNote=null;S.open=S.open||{};S.open.notef=false;render();return;}
- if(t.getAttribute("data-act")==="hint-ok"){lsSet("kizuna-hint-check","1");render();return;}
+ if(t.getAttribute("data-act")==="hint-ok"){lsSet("kotsu-hint-check","1");render();return;}
  if(t.getAttribute("data-act")==="book-close"){brDel("bookf:"+curView());S.bookOpen=false;render();var ob=document.querySelector('[data-act="book-open"]');if(ob)ob.focus();return;}
  if(t.getAttribute("data-act")==="books-all"){S.bookAll=true;render();return;}
  if(t.hasAttribute("data-act")){famOut();sb.auth.signOut().then(function(){location.reload();});return;}
@@ -2513,7 +2526,7 @@ root.addEventListener("click",function(e){
 root.addEventListener("toggle",function(e){if(e.target.hasAttribute&&e.target.hasAttribute("data-rl")){S.rlOpen=S.rlOpen||{};S.rlOpen[e.target.getAttribute("data-rl")]=e.target.open;}if(e.target.hasAttribute&&e.target.hasAttribute("data-fold")){S.open=S.open||{};S.open[e.target.getAttribute("data-fold")]=e.target.open;actsOpen();if(e.target.open&&e.target.parentNode.classList.contains("acts")){var w0=e.target.closest(".acts-wrap");if(w0&&w0.getBoundingClientRect().top<0)w0.scrollIntoView({block:"start"});}}if(e.target.classList&&e.target.classList.contains("pmenu"))S.pmenu=e.target.open;if(e.target.classList&&e.target.classList.contains("edt"))S.edtOpen=e.target.open;if(e.target.classList&&e.target.classList.contains("pourtoi"))S.pourOpen=e.target.open;if(e.target.classList&&e.target.classList.contains("ki-mine"))S.kiOpen=e.target.open;},true);
  try{S.standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}catch(e){}
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();S.installEvt=e;if(curView()==="parametres")softRender();});
-window.addEventListener("appinstalled",function(){S.installEvt=null;S.standalone=true;flash("global","L’Académie est installée : retrouvez l’icône 絆 sur l’écran d’accueil.");});
+window.addEventListener("appinstalled",function(){S.installEvt=null;S.standalone=true;flash("global","L’Académie est installée : retrouvez l’icône コツ sur l’écran d’accueil.");});
 root.addEventListener("change",function(e){var x=e.target;if(!S.point||!x.hasAttribute||!x.hasAttribute("data-pt"))return;
  if(x.checked)S.point.sel[x.getAttribute("data-pt")]=1;else delete S.point.sel[x.getAttribute("data-pt")];
  var n=root.querySelectorAll("[data-pt]:checked").length,b=root.querySelector("[data-ptok]");if(b){b.disabled=!n;b.textContent=ptText(n);}});
@@ -2525,7 +2538,7 @@ root.addEventListener("keydown",function(e){
  if(e.key==="Tab"&&(S.focus||S.point)){var dlg=document.querySelector(".focus");if(dlg){var fs=[].slice.call(dlg.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter(function(x){return !x.disabled&&x.offsetParent!==null;});
   if(fs.length){var f0=fs[0],fl=fs[fs.length-1];if(!dlg.contains(document.activeElement)){e.preventDefault();f0.focus();return;}if(e.shiftKey&&document.activeElement===f0){e.preventDefault();fl.focus();return;}if(!e.shiftKey&&document.activeElement===fl){e.preventDefault();f0.focus();return;}}}}
  if(e.key==="Escape"&&S.focus){var fk=S.focus;S.focus=null;render();var back=document.querySelector('[data-focus="'+(fk||"").replace(/"/g,'\\"')+'"]');if(back)back.focus();return;}if(e.key==="Escape"&&S.bookOpen&&e.target.closest&&e.target.closest("#bookf")){S.bookOpen=false;render();var ob=document.querySelector('[data-act="book-open"]');if(ob)ob.focus();}});
-window.addEventListener("hashchange",function(){S.pmenu=false;if(S.sstKeep)S.sstKeep=false;else{S.sst=null;S.sUndo=null;}S.kdErr=null;S.imp=null;S.gSel=null;S.tipFilter="jour";if(RHIST.length&&RHIST[RHIST.length-1]===location.hash)RHIST.pop();rFlush();S.confBack=null;closeDel();S.rstartOpen=false;S.ideaOpen=false;S.mis=null;S.misEdit=null;var hv=(location.hash||"").replace("#","").split("/")[0];if(hv&&hv!=="parametres"&&hv!=="conseils")lsSet("kizuna-view",hv);S.bookOpen=false;S.focus=null;S.point=null;S.ask=null;S.askFocus=null;S.methFocus=null;S.oriP=null;if(S.undoKeep)S.undoKeep=false;else hideUndo();render();var ar=S.afterRender&&document.getElementById(S.afterRender);S.afterRender=null;if(ar)(ar.closest("details")||ar).scrollIntoView({block:"start"});else window.scrollTo(0,0);});
+window.addEventListener("hashchange",function(){S.pmenu=false;if(S.sstKeep)S.sstKeep=false;else{S.sst=null;S.sUndo=null;}S.kdErr=null;S.imp=null;S.gSel=null;S.tipFilter="jour";if(RHIST.length&&RHIST[RHIST.length-1]===location.hash)RHIST.pop();rFlush();S.confBack=null;closeDel();S.rstartOpen=false;S.ideaOpen=false;S.mis=null;S.misEdit=null;var hv=(location.hash||"").replace("#","").split("/")[0];if(hv&&hv!=="parametres"&&hv!=="conseils")lsSet("kotsu-view",hv);S.bookOpen=false;S.focus=null;S.point=null;S.ask=null;S.askFocus=null;S.methFocus=null;S.oriP=null;if(S.undoKeep)S.undoKeep=false;else hideUndo();render();var ar=S.afterRender&&document.getElementById(S.afterRender);S.afterRender=null;if(ar)(ar.closest("details")||ar).scrollIntoView({block:"start"});else window.scrollTo(0,0);});
 document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute("data-more")){S.open=S.open||{};S.open[d.getAttribute("data-more")]=d.open;if(d.open)pcSeen(d.getAttribute("data-more"));}},true);
 
 /* ------------------------------------------------------------ démarrage */
